@@ -9,6 +9,7 @@ decision:  # THX-02 decision layer (spec section 7, ADR 0006)
   base_url: https://api.hal-x.ai
   model: thx-02
   deadline_s: 2.5  # recipe default; no answer by then -> rule fallback
+  triage_deadline_s: 3.0  # alarm triage advice; no answer by then -> the bridge's rule advice
   request_timeout_s: 2.0
   rate_limit_per_min: 50  # decisions (questions) per minute; free tier: 60 per IP
   burst: 2

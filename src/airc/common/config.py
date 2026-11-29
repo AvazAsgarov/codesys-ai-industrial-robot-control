@@ -106,6 +106,7 @@ class DecisionConfig(_Frozen):
     base_url: str = ""  # API root; required for mode api
     model: str = "thx-02"
     deadline_s: float = Field(default=2.5, gt=0)  # recipe default; timeout -> fallback
+    triage_deadline_s: float = Field(default=3.0, gt=0)  # alarm triage; late -> rule advice
     request_timeout_s: float = Field(default=2.0, gt=0)  # per HTTP call
     # The free tier allows 60 decisions per minute per IP and counts every question, so one
     # part (two questions) costs two tokens: 50 per minute = 25 parts per minute.

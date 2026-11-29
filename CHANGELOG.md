@@ -6,6 +6,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Alarm triage (ADR 0006, "Alarm triage"): when the cell stops on an alarm, the bridge asks
+  THX-02 once per alarm episode for the operator's first corrective action (one text-only
+  question over eight actions, in the decision worker's thread, from the same rate-limit budget)
+  and writes it to `GVL_Bridge.stTriage` (`ST_TriageMsg`, `E_TriageAdvice`). Advisory only; the
+  PLC shows it on the HMI. Without THX-02 (off, failed, later than `triage_deadline_s` = 3 s)
+  the bridge's rule advice is written with `xAi` FALSE and confidence 1.0.
+- OPC UA tags `triage.seq`, `triage.alarm`, `triage.advice`, `triage.confidence`, `triage.ai`;
+  `BridgeClient.write_triage`; `TriageMsg`, `TriageAdvice`, `AlarmId`, `AlarmClass` mirrors of the
+  PLC types.
+- Triage exchanges are recorded in the run's JSONL (`"kind": "triage"`) and replayed by
+  `airc run --decision replay:<file>`; the run report prints triage requests, THX-02 answers
+  and rule fallbacks.
+- `tools/triage_live_check.py`: one live THX-02 triage per alarm type against the rule mapping
+  (`experiments/results/triage_thx02.json`: 12 of 13 agree; QueueOverflow -> EmptyBin).
+
+### Changed
+
+- The bridge reads the alarm summary (`diag.*`) in the same request as the other PLC outputs
+  every cycle (`PlcOutputs.diag`).
+
 ## [0.7.0] - 2026-11-25
 
 Phase 6 — Verification and validation.
