@@ -467,7 +467,7 @@ def _camera_mast(geo: CellGeometry, cfg: TwinConfig) -> list[str]:
 def _showcase(geo: CellGeometry, cfg: TwinConfig) -> str:
     """Visual-only dressing for the viewer and the video (geom group ``SHOWCASE_GROUP``)."""
     out = [
-        f'<geom type="plane" size="6 6 0.1" pos="{_f(0, 0, FLOOR_Z + 0.001)}" class="dress" '
+        f'<geom type="plane" size="25 25 0.1" pos="{_f(0, 0, FLOOR_Z + 0.001)}" class="dress" '
         f'material="dress_floor"/>',
         _rod((0, 0, FLOOR_Z), (0, 0, ROBOT_BASE_BOTTOM_Z), 0.17, "dress_frame"),
         _rod((0, 0, FLOOR_Z), (0, 0, FLOOR_Z + 0.03), 0.28, "dress_frame"),
