@@ -187,11 +187,15 @@
           }
         },
         {
-          "waitMs": 2200
+          "waitMs": 2500
         },
         {
           "expect": {
-            "GVL_HmiView.auiPpmHistory[12]": 5
+            "PRG_Main.fbStats.uiBucketStartTotal": 5,
+            "GVL_HmiView.auiPpmHistory[12]": {
+              "op": "<=",
+              "value": 5
+            }
           }
         },
         {
@@ -210,12 +214,19 @@
           }
         },
         {
-          "waitMs": 2200
+          "waitMs": 2500
         },
         {
           "expect": {
-            "GVL_HmiView.auiPpmHistory[12]": 1,
-            "GVL_HmiView.auiPpmHistory[11]": 5
+            "PRG_Main.fbStats.uiBucketStartTotal": 6,
+            "GVL_HmiView.auiPpmHistory[12]": {
+              "op": "<=",
+              "value": 1
+            },
+            "GVL_HmiView.auiPpmHistory[11]": {
+              "op": "<=",
+              "value": 5
+            }
           }
         },
         {

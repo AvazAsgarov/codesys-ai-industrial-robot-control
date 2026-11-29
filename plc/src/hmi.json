@@ -17,13 +17,12 @@
      "value": "GVL_HmiView.sMode"
     },
     {
-     "label": "Placed",
-     "value": "GVL_HmiView.uiPlaced",
-     "unit": "parts"
+     "label": "User",
+     "value": "GVL_HmiView.sUser"
     },
     {
-     "label": "Newest alarm",
-     "value": "GVL_HmiView.sNewestAlarm"
+     "label": "Message",
+     "value": "GVL_HmiView.sDenied"
     }
    ],
    "accent": "#2F5D8A",
@@ -99,7 +98,7 @@
       1,
       1,
       12,
-      2
+      3
      ],
      "title": "Line",
      "stations": [
@@ -109,8 +108,6 @@
        "symbol": "conveyor",
        "on": "GVL_HmiView.xBeltRunning",
        "fault": "GVL_HmiView.axAlarmActive[5]",
-       "value": "GVL_Bridge.lrBeltVel",
-       "unit": "mm/s",
        "screen": "Robot"
       },
       {
@@ -146,8 +143,6 @@
        "symbol": "bin",
        "on": "GVL_HmiView.xExecute",
        "warning": "GVL_HmiView.xAnyBinFull",
-       "value": "GVL_HmiView.uiPlaced",
-       "unit": "parts",
        "screen": "Alarms"
       }
      ]
@@ -156,119 +151,83 @@
      "type": "value",
      "at": [
       1,
-      3,
-      3,
-      3
+      4,
+      2,
+      2
      ],
-     "title": "Belt speed",
-     "icon": "speed",
-     "value": "GVL_Bridge.lrBeltVel",
-     "unit": "mm/s",
+     "title": "Type A (box)",
+     "value": "PRG_Main.fbCell.aBins[0].uiCount",
+     "unit": "pcs",
      "decimals": 0,
-     "min": 0,
-     "max": 150,
-     "trend": true
+     "bands": [
+      {
+       "from": 0,
+       "tone": "accent"
+      },
+      {
+       "from": 27,
+       "tone": "warn"
+      }
+     ]
     },
     {
      "type": "value",
      "at": [
+      3,
       4,
-      3,
-      3,
-      3
+      2,
+      2
      ],
-     "title": "Parts placed",
-     "icon": "count",
-     "value": "GVL_HmiView.uiPlaced",
-     "unit": "parts",
+     "title": "Type B (jar)",
+     "value": "PRG_Main.fbCell.aBins[1].uiCount",
+     "unit": "pcs",
      "decimals": 0,
-     "trend": true
+     "bands": [
+      {
+       "from": 0,
+       "tone": "accent"
+      },
+      {
+       "from": 27,
+       "tone": "warn"
+      }
+     ]
     },
     {
-     "type": "bar",
+     "type": "value",
+     "at": [
+      5,
+      4,
+      2,
+      2
+     ],
+     "title": "Type C (can)",
+     "value": "PRG_Main.fbCell.aBins[2].uiCount",
+     "unit": "pcs",
+     "decimals": 0,
+     "bands": [
+      {
+       "from": 0,
+       "tone": "accent"
+      },
+      {
+       "from": 27,
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "value",
      "at": [
       7,
-      3,
-      1,
-      3
-     ],
-     "title": "Type A",
-     "value": "PRG_Main.fbCell.aBins[0].uiCount",
-     "min": 0,
-     "max": 30,
-     "unit": "parts",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 27,
-       "tone": "warn"
-      }
-     ]
-    },
-    {
-     "type": "bar",
-     "at": [
-      8,
-      3,
-      1,
-      3
-     ],
-     "title": "Type B",
-     "value": "PRG_Main.fbCell.aBins[1].uiCount",
-     "min": 0,
-     "max": 30,
-     "unit": "parts",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 27,
-       "tone": "warn"
-      }
-     ]
-    },
-    {
-     "type": "bar",
-     "at": [
-      9,
-      3,
-      1,
-      3
-     ],
-     "title": "Type C",
-     "value": "PRG_Main.fbCell.aBins[2].uiCount",
-     "min": 0,
-     "max": 30,
-     "unit": "parts",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 27,
-       "tone": "warn"
-      }
-     ]
-    },
-    {
-     "type": "bar",
-     "at": [
-      10,
-      3,
-      1,
-      3
+      4,
+      2,
+      2
      ],
      "title": "Rework",
      "value": "PRG_Main.fbCell.aBins[3].uiCount",
-     "min": 0,
-     "max": 30,
-     "unit": "parts",
+     "unit": "pcs",
+     "decimals": 0,
      "bands": [
       {
        "from": 0,
@@ -281,18 +240,17 @@
      ]
     },
     {
-     "type": "bar",
+     "type": "value",
      "at": [
-      11,
-      3,
-      1,
-      3
+      9,
+      4,
+      2,
+      2
      ],
      "title": "Scrap",
      "value": "PRG_Main.fbCell.aBins[4].uiCount",
-     "min": 0,
-     "max": 30,
-     "unit": "parts",
+     "unit": "pcs",
+     "decimals": 0,
      "bands": [
       {
        "from": 0,
@@ -305,18 +263,17 @@
      ]
     },
     {
-     "type": "bar",
+     "type": "value",
      "at": [
-      12,
-      3,
-      1,
-      3
+      11,
+      4,
+      2,
+      2
      ],
      "title": "Quarantine",
      "value": "PRG_Main.fbCell.aBins[5].uiCount",
-     "min": 0,
-     "max": 30,
-     "unit": "parts",
+     "unit": "pcs",
+     "decimals": 0,
      "bands": [
       {
        "from": 0,
@@ -324,6 +281,93 @@
       },
       {
        "from": 27,
+       "tone": "warn"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      1,
+      6,
+      2,
+      3
+     ],
+     "title": "Efficiency (OEE)",
+     "icon": "power",
+     "value": "GVL_HmiView.rOeePct",
+     "unit": "%",
+     "decimals": 0,
+     "min": 0,
+     "max": 100
+    },
+    {
+     "type": "value",
+     "at": [
+      3,
+      6,
+      2,
+      3
+     ],
+     "title": "Parts per minute",
+     "icon": "speed",
+     "value": "GVL_HmiView.rPartsPerMin",
+     "unit": "/min",
+     "decimals": 1,
+     "min": 0,
+     "max": 10
+    },
+    {
+     "type": "status",
+     "at": [
+      5,
+      6,
+      3,
+      3
+     ],
+     "title": "Camera sees",
+     "icon": "info",
+     "items": [
+      {
+       "label": "Box",
+       "on": "GVL_HmiView.axVisionClass[0]",
+       "tone": "accent"
+      },
+      {
+       "label": "Jar",
+       "on": "GVL_HmiView.axVisionClass[1]",
+       "tone": "accent"
+      },
+      {
+       "label": "Can",
+       "on": "GVL_HmiView.axVisionClass[2]",
+       "tone": "accent"
+      }
+     ]
+    },
+    {
+     "type": "status",
+     "at": [
+      8,
+      6,
+      2,
+      3
+     ],
+     "title": "AI quality",
+     "icon": "check",
+     "items": [
+      {
+       "label": "Good",
+       "on": "GVL_HmiView.axDecisionQuality[1]"
+      },
+      {
+       "label": "Rework",
+       "on": "GVL_HmiView.axDecisionQuality[2]",
+       "tone": "warn"
+      },
+      {
+       "label": "Scrap",
+       "on": "GVL_HmiView.axDecisionQuality[3]",
        "tone": "warn"
       }
      ]
@@ -331,13 +375,13 @@
     {
      "type": "status",
      "at": [
-      1,
+      10,
       6,
       3,
       3
      ],
-     "title": "Safety and links",
-     "icon": "info",
+     "title": "Safety",
+     "icon": "warning",
      "items": [
       {
        "label": "E-stop released",
@@ -350,131 +394,14 @@
        "on": "GVL_Bridge.xDoorClosed"
       },
       {
-       "label": "Twin bridge active",
-       "off": "Twin bridge off",
+       "label": "Twin connected",
+       "off": "Twin off",
        "on": "GVL_Bridge.xTwinActive"
       },
       {
-       "label": "Vacuum OK",
-       "off": "No vacuum",
-       "on": "GVL_Bridge.xVacuumOk"
-      },
-      {
-       "label": "Part at PE-1",
-       "off": "PE-1 free",
-       "on": "GVL_Bridge.xPE1"
-      }
-     ]
-    },
-    {
-     "type": "status",
-     "at": [
-      4,
-      6,
-      3,
-      3
-     ],
-     "title": "Safety alarms",
-     "icon": "alarm",
-     "items": [
-      {
-       "label": "P1 Emergency stop pressed",
-       "on": "GVL_HmiView.axAlarm[1]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P1 Safety door opened in automatic mode",
-       "on": "GVL_HmiView.axAlarm[2]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P1 Connection to the digital twin bridge lost",
-       "on": "GVL_HmiView.axAlarm[3]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P1 Robot axis group error",
-       "on": "GVL_HmiView.axAlarm[4]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P2 Conveyor axis error",
-       "on": "GVL_HmiView.axAlarm[5]",
-       "tone": "alarm"
-      }
-     ]
-    },
-    {
-     "type": "status",
-     "at": [
-      7,
-      6,
-      3,
-      3
-     ],
-     "title": "Process alarms",
-     "icon": "alarm",
-     "items": [
-      {
-       "label": "P1 Joint following error above fault limit",
-       "on": "GVL_HmiView.axAlarm[7]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P1 Joint feedback not updated",
-       "on": "GVL_HmiView.axAlarm[8]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P2 Vacuum not reached - part not gripped",
-       "on": "GVL_HmiView.axAlarm[9]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P2 Vacuum lost while carrying a part",
-       "on": "GVL_HmiView.axAlarm[10]",
-       "tone": "alarm"
-      },
-      {
-       "label": "P3 A bin is full - cell suspended until it is emptied",
-       "on": "GVL_HmiView.axAlarm[12]",
+       "label": "Alarm pending",
+       "on": "GVL_HmiView.xAnyAlarm",
        "tone": "warn"
-      }
-     ]
-    },
-    {
-     "type": "buttons",
-     "at": [
-      10,
-      6,
-      3,
-      3
-     ],
-     "title": "Commands",
-     "items": [
-      {
-       "label": "Acknowledge",
-       "variable": "GVL_HmiPanel.xAckAll",
-       "action": "tap",
-       "icon": "check"
-      },
-      {
-       "label": "Suspend",
-       "variable": "GVL_HmiPanel.xSuspend",
-       "action": "tap",
-       "icon": "pause"
-      },
-      {
-       "label": "Unsuspend",
-       "variable": "GVL_HmiPanel.xUnsuspend",
-       "action": "tap",
-       "icon": "play"
-      },
-      {
-       "label": "Clear",
-       "variable": "GVL_HmiPanel.xClear",
-       "action": "tap",
-       "icon": "reset"
       }
      ]
     }
@@ -483,7 +410,7 @@
   {
    "name": "Robot",
    "title": "Robot",
-   "subtitle": "6-axis arm R-1, joint space",
+   "subtitle": "6-axis arm R-1",
    "theme": "light",
    "icon": "machine",
    "info": [
@@ -496,13 +423,12 @@
      "value": "GVL_HmiView.sMode"
     },
     {
-     "label": "Placed",
-     "value": "GVL_HmiView.uiPlaced",
-     "unit": "parts"
+     "label": "User",
+     "value": "GVL_HmiView.sUser"
     },
     {
-     "label": "Newest alarm",
-     "value": "GVL_HmiView.sNewestAlarm"
+     "label": "Message",
+     "value": "GVL_HmiView.sDenied"
     }
    ],
    "accent": "#2F5D8A",
@@ -577,252 +503,84 @@
      "at": [
       1,
       1,
-      1,
+      2,
       3
      ],
-     "title": "J1",
+     "title": "Joint 1",
      "value": "GVL_Bridge.aJointPosSp[1]",
      "min": -180,
      "max": 180,
-     "unit": "°"
-    },
-    {
-     "type": "bar",
-     "at": [
-      2,
-      1,
-      1,
-      3
-     ],
-     "title": "J2",
-     "value": "GVL_Bridge.aJointPosSp[2]",
-     "min": -180,
-     "max": 180,
-     "unit": "°"
+     "unit": "deg"
     },
     {
      "type": "bar",
      "at": [
       3,
       1,
-      1,
+      2,
       3
      ],
-     "title": "J3",
-     "value": "GVL_Bridge.aJointPosSp[3]",
+     "title": "Joint 2",
+     "value": "GVL_Bridge.aJointPosSp[2]",
      "min": -180,
      "max": 180,
-     "unit": "°"
-    },
-    {
-     "type": "bar",
-     "at": [
-      4,
-      1,
-      1,
-      3
-     ],
-     "title": "J4",
-     "value": "GVL_Bridge.aJointPosSp[4]",
-     "min": -360,
-     "max": 360,
-     "unit": "°"
+     "unit": "deg"
     },
     {
      "type": "bar",
      "at": [
       5,
       1,
-      1,
+      2,
       3
      ],
-     "title": "J5",
-     "value": "GVL_Bridge.aJointPosSp[5]",
+     "title": "Joint 3",
+     "value": "GVL_Bridge.aJointPosSp[3]",
      "min": -180,
      "max": 180,
-     "unit": "°"
-    },
-    {
-     "type": "bar",
-     "at": [
-      6,
-      1,
-      1,
-      3
-     ],
-     "title": "J6",
-     "value": "GVL_Bridge.aJointPosSp[6]",
-     "min": -360,
-     "max": 360,
-     "unit": "°"
+     "unit": "deg"
     },
     {
      "type": "bar",
      "at": [
       7,
       1,
-      1,
+      2,
       3
      ],
-     "title": "J1 error",
-     "value": "GVL_Bridge.aFollowingError[1]",
-     "min": 0,
-     "max": 6,
-     "unit": "°",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 2,
-       "tone": "warn"
-      },
-      {
-       "from": 5,
-       "tone": "alarm"
-      }
-     ]
-    },
-    {
-     "type": "bar",
-     "at": [
-      8,
-      1,
-      1,
-      3
-     ],
-     "title": "J2 error",
-     "value": "GVL_Bridge.aFollowingError[2]",
-     "min": 0,
-     "max": 6,
-     "unit": "°",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 2,
-       "tone": "warn"
-      },
-      {
-       "from": 5,
-       "tone": "alarm"
-      }
-     ]
+     "title": "Joint 4",
+     "value": "GVL_Bridge.aJointPosSp[4]",
+     "min": -360,
+     "max": 360,
+     "unit": "deg"
     },
     {
      "type": "bar",
      "at": [
       9,
       1,
-      1,
+      2,
       3
      ],
-     "title": "J3 error",
-     "value": "GVL_Bridge.aFollowingError[3]",
-     "min": 0,
-     "max": 6,
-     "unit": "°",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 2,
-       "tone": "warn"
-      },
-      {
-       "from": 5,
-       "tone": "alarm"
-      }
-     ]
-    },
-    {
-     "type": "bar",
-     "at": [
-      10,
-      1,
-      1,
-      3
-     ],
-     "title": "J4 error",
-     "value": "GVL_Bridge.aFollowingError[4]",
-     "min": 0,
-     "max": 6,
-     "unit": "°",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 2,
-       "tone": "warn"
-      },
-      {
-       "from": 5,
-       "tone": "alarm"
-      }
-     ]
+     "title": "Joint 5",
+     "value": "GVL_Bridge.aJointPosSp[5]",
+     "min": -180,
+     "max": 180,
+     "unit": "deg"
     },
     {
      "type": "bar",
      "at": [
       11,
       1,
-      1,
+      2,
       3
      ],
-     "title": "J5 error",
-     "value": "GVL_Bridge.aFollowingError[5]",
-     "min": 0,
-     "max": 6,
-     "unit": "°",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 2,
-       "tone": "warn"
-      },
-      {
-       "from": 5,
-       "tone": "alarm"
-      }
-     ]
-    },
-    {
-     "type": "bar",
-     "at": [
-      12,
-      1,
-      1,
-      3
-     ],
-     "title": "J6 error",
-     "value": "GVL_Bridge.aFollowingError[6]",
-     "min": 0,
-     "max": 6,
-     "unit": "°",
-     "bands": [
-      {
-       "from": 0,
-       "tone": "accent"
-      },
-      {
-       "from": 2,
-       "tone": "warn"
-      },
-      {
-       "from": 5,
-       "tone": "alarm"
-      }
-     ]
+     "title": "Joint 6",
+     "value": "GVL_Bridge.aJointPosSp[6]",
+     "min": -360,
+     "max": 360,
+     "unit": "deg"
     },
     {
      "type": "buttons",
@@ -832,37 +590,37 @@
       3,
       3
      ],
-     "title": "Jog J1-J3 (Manual)",
+     "title": "Jog J1 to J3",
      "icon": "manual",
      "items": [
       {
        "label": "J1 -",
-       "variable": "GVL_Hmi.axJogMinus[1]",
+       "variable": "GVL_HmiPanel.axJogMinus[1]",
        "action": "tap"
       },
       {
        "label": "J1 +",
-       "variable": "GVL_Hmi.axJogPlus[1]",
+       "variable": "GVL_HmiPanel.axJogPlus[1]",
        "action": "tap"
       },
       {
        "label": "J2 -",
-       "variable": "GVL_Hmi.axJogMinus[2]",
+       "variable": "GVL_HmiPanel.axJogMinus[2]",
        "action": "tap"
       },
       {
        "label": "J2 +",
-       "variable": "GVL_Hmi.axJogPlus[2]",
+       "variable": "GVL_HmiPanel.axJogPlus[2]",
        "action": "tap"
       },
       {
        "label": "J3 -",
-       "variable": "GVL_Hmi.axJogMinus[3]",
+       "variable": "GVL_HmiPanel.axJogMinus[3]",
        "action": "tap"
       },
       {
        "label": "J3 +",
-       "variable": "GVL_Hmi.axJogPlus[3]",
+       "variable": "GVL_HmiPanel.axJogPlus[3]",
        "action": "tap"
       }
      ]
@@ -875,37 +633,37 @@
       3,
       3
      ],
-     "title": "Jog J4-J6 (Manual)",
+     "title": "Jog J4 to J6",
      "icon": "manual",
      "items": [
       {
        "label": "J4 -",
-       "variable": "GVL_Hmi.axJogMinus[4]",
+       "variable": "GVL_HmiPanel.axJogMinus[4]",
        "action": "tap"
       },
       {
        "label": "J4 +",
-       "variable": "GVL_Hmi.axJogPlus[4]",
+       "variable": "GVL_HmiPanel.axJogPlus[4]",
        "action": "tap"
       },
       {
        "label": "J5 -",
-       "variable": "GVL_Hmi.axJogMinus[5]",
+       "variable": "GVL_HmiPanel.axJogMinus[5]",
        "action": "tap"
       },
       {
        "label": "J5 +",
-       "variable": "GVL_Hmi.axJogPlus[5]",
+       "variable": "GVL_HmiPanel.axJogPlus[5]",
        "action": "tap"
       },
       {
        "label": "J6 -",
-       "variable": "GVL_Hmi.axJogMinus[6]",
+       "variable": "GVL_HmiPanel.axJogMinus[6]",
        "action": "tap"
       },
       {
        "label": "J6 +",
-       "variable": "GVL_Hmi.axJogPlus[6]",
+       "variable": "GVL_HmiPanel.axJogPlus[6]",
        "action": "tap"
       }
      ]
@@ -922,14 +680,14 @@
      "icon": "info",
      "items": [
       {
-       "label": "Jog permitted",
+       "label": "Jog allowed",
        "off": "Jog locked",
        "on": "GVL_HmiView.xJogPermitted",
        "tone": "accent"
       },
       {
-       "label": "Robot moving",
-       "off": "Robot at rest",
+       "label": "Moving",
+       "off": "At rest",
        "on": "GVL_HmiView.xRobotMoving"
       },
       {
@@ -938,14 +696,9 @@
        "on": "GVL_Bridge.xVacuumOn"
       },
       {
-       "label": "Following error warning",
+       "label": "Following error",
        "on": "GVL_HmiView.axAlarmActive[6]",
        "tone": "warn"
-      },
-      {
-       "label": "Following error fault",
-       "on": "GVL_HmiView.axAlarmActive[7]",
-       "tone": "alarm"
       }
      ]
     },
@@ -959,7 +712,7 @@
      ],
      "title": "Speed override",
      "icon": "speed",
-     "variable": "GVL_Hmi.rOverride",
+     "variable": "GVL_HmiPanel.rOverride",
      "min": 0.1,
      "max": 1,
      "step": 0.1,
@@ -970,60 +723,49 @@
      "at": [
       1,
       7,
-      3,
+      6,
       2
      ],
-     "title": "Worst joint",
+     "title": "Largest following error, last minute",
      "icon": "machine",
-     "value": "GVL_Bridge.iWorstJoint",
+     "value": "GVL_HmiView.arFollowErrHistory[12]",
+     "unit": "deg",
+     "decimals": 2,
+     "bands": [
+      {
+       "from": 0,
+       "tone": "accent"
+      },
+      {
+       "from": 2,
+       "tone": "warn"
+      },
+      {
+       "from": 5,
+       "tone": "alarm"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      7,
+      7,
+      6,
+      2
+     ],
+     "title": "Belt speed",
+     "icon": "speed",
+     "value": "GVL_Bridge.lrBeltVel",
+     "unit": "mm/s",
      "decimals": 0
-    },
-    {
-     "type": "value",
-     "at": [
-      4,
-      7,
-      3,
-      2
-     ],
-     "title": "Vision class (0 box, 1 jar, 2 can)",
-     "icon": "info",
-     "value": "GVL_Bridge.stVision.usiClass",
-     "decimals": 0
-    },
-    {
-     "type": "value",
-     "at": [
-      7,
-      7,
-      3,
-      2
-     ],
-     "title": "Vision confidence",
-     "icon": "info",
-     "value": "GVL_Bridge.stVision.rConfidence",
-     "decimals": 2
-    },
-    {
-     "type": "value",
-     "at": [
-      10,
-      7,
-      3,
-      2
-     ],
-     "title": "Vision position x",
-     "icon": "info",
-     "value": "GVL_Bridge.stVision.lrX",
-     "unit": "mm",
-     "decimals": 1
     }
    ]
   },
   {
    "name": "Alarms",
    "title": "Alarms",
-   "subtitle": "ISA-18.2 priorities: P1 critical, P2 error, P3 warning",
+   "subtitle": "P1 critical, P2 error, P3 warning",
    "theme": "light",
    "icon": "alarm",
    "info": [
@@ -1036,13 +778,12 @@
      "value": "GVL_HmiView.sMode"
     },
     {
-     "label": "Placed",
-     "value": "GVL_HmiView.uiPlaced",
-     "unit": "parts"
+     "label": "User",
+     "value": "GVL_HmiView.sUser"
     },
     {
-     "label": "Newest alarm",
-     "value": "GVL_HmiView.sNewestAlarm"
+     "label": "Message",
+     "value": "GVL_HmiView.sDenied"
     }
    ],
    "accent": "#2F5D8A",
@@ -1117,39 +858,39 @@
      "at": [
       1,
       1,
-      3,
-      5
+      4,
+      4
      ],
      "title": "P1 critical",
      "icon": "alarm",
      "items": [
       {
-       "label": "P1 Emergency stop pressed",
+       "label": "Emergency stop pressed",
        "on": "GVL_HmiView.axAlarm[1]",
        "tone": "alarm"
       },
       {
-       "label": "P1 Safety door opened in automatic mode",
+       "label": "Safety door open",
        "on": "GVL_HmiView.axAlarm[2]",
        "tone": "alarm"
       },
       {
-       "label": "P1 Connection to the digital twin bridge lost",
+       "label": "Twin bridge lost",
        "on": "GVL_HmiView.axAlarm[3]",
        "tone": "alarm"
       },
       {
-       "label": "P1 Robot axis group error",
+       "label": "Robot axis error",
        "on": "GVL_HmiView.axAlarm[4]",
        "tone": "alarm"
       },
       {
-       "label": "P1 Joint following error above fault limit",
+       "label": "Following error fault",
        "on": "GVL_HmiView.axAlarm[7]",
        "tone": "alarm"
       },
       {
-       "label": "P1 Joint feedback not updated",
+       "label": "Joint feedback stale",
        "on": "GVL_HmiView.axAlarm[8]",
        "tone": "alarm"
       }
@@ -1158,31 +899,31 @@
     {
      "type": "status",
      "at": [
-      4,
+      5,
       1,
-      3,
-      5
+      4,
+      4
      ],
      "title": "P2 error",
      "icon": "alarm",
      "items": [
       {
-       "label": "P2 Conveyor axis error",
+       "label": "Conveyor axis error",
        "on": "GVL_HmiView.axAlarm[5]",
        "tone": "alarm"
       },
       {
-       "label": "P2 Vacuum not reached - part not gripped",
+       "label": "No vacuum at grip",
        "on": "GVL_HmiView.axAlarm[9]",
        "tone": "alarm"
       },
       {
-       "label": "P2 Vacuum lost while carrying a part",
+       "label": "Vacuum lost in transfer",
        "on": "GVL_HmiView.axAlarm[10]",
        "tone": "alarm"
       },
       {
-       "label": "P2 Part queue full",
+       "label": "Part queue full",
        "on": "GVL_HmiView.axAlarm[16]",
        "tone": "alarm"
       }
@@ -1191,65 +932,106 @@
     {
      "type": "status",
      "at": [
-      7,
+      9,
       1,
-      3,
-      5
+      4,
+      4
      ],
      "title": "P3 warning",
      "icon": "warning",
      "items": [
       {
-       "label": "P3 Joint following error above warning limit",
+       "label": "Following error warning",
        "on": "GVL_HmiView.axAlarm[6]",
        "tone": "warn"
       },
       {
-       "label": "P3 Part left the pick window unpicked",
+       "label": "Part passed unpicked",
        "on": "GVL_HmiView.axAlarm[11]",
        "tone": "warn"
       },
       {
-       "label": "P3 A bin is full - cell suspended until it is emptied",
+       "label": "A bin is full",
        "on": "GVL_HmiView.axAlarm[12]",
        "tone": "warn"
       },
       {
-       "label": "P3 No vision result for a captured part",
+       "label": "No vision result",
        "on": "GVL_HmiView.axAlarm[13]",
        "tone": "warn"
       },
       {
-       "label": "P3 AI decision late - fallback rule used",
+       "label": "AI decision late",
        "on": "GVL_HmiView.axAlarm[14]",
        "tone": "warn"
       },
       {
-       "label": "P3 Low detection confidence - part quarantined",
+       "label": "Low vision confidence",
        "on": "GVL_HmiView.axAlarm[15]",
        "tone": "warn"
       }
      ]
     },
     {
-     "type": "value",
+     "type": "status",
      "at": [
       1,
-      6,
-      9,
-      3
+      5,
+      8,
+      4
      ],
-     "title": "Newest alarm",
-     "icon": "alarm",
-     "value": "GVL_HmiView.sNewestAlarm"
+     "title": "AI advice for the alarm",
+     "icon": "info",
+     "items": [
+      {
+       "label": "Release the emergency stop",
+       "on": "GVL_HmiView.axTriage[1]",
+       "tone": "accent"
+      },
+      {
+       "label": "Close the safety door",
+       "on": "GVL_HmiView.axTriage[2]",
+       "tone": "accent"
+      },
+      {
+       "label": "Check the twin bridge",
+       "on": "GVL_HmiView.axTriage[3]",
+       "tone": "accent"
+      },
+      {
+       "label": "Empty the full bin",
+       "on": "GVL_HmiView.axTriage[4]",
+       "tone": "accent"
+      },
+      {
+       "label": "Check the gripper",
+       "on": "GVL_HmiView.axTriage[5]",
+       "tone": "accent"
+      },
+      {
+       "label": "Check the camera",
+       "on": "GVL_HmiView.axTriage[6]",
+       "tone": "accent"
+      },
+      {
+       "label": "Check the robot",
+       "on": "GVL_HmiView.axTriage[7]",
+       "tone": "accent"
+      },
+      {
+       "label": "Call maintenance",
+       "on": "GVL_HmiView.axTriage[8]",
+       "tone": "accent"
+      }
+     ]
     },
     {
      "type": "buttons",
      "at": [
-      10,
-      1,
-      3,
-      3
+      9,
+      5,
+      4,
+      4
      ],
      "title": "Alarm handling",
      "items": [
@@ -1272,59 +1054,262 @@
        "icon": "stop"
       }
      ]
+    }
+   ]
+  },
+  {
+   "name": "System",
+   "title": "System",
+   "subtitle": "Login and recipes",
+   "theme": "light",
+   "icon": "settings",
+   "info": [
+    {
+     "label": "State",
+     "value": "GVL_HmiView.sState"
+    },
+    {
+     "label": "Mode",
+     "value": "GVL_HmiView.sMode"
+    },
+    {
+     "label": "User",
+     "value": "GVL_HmiView.sUser"
+    },
+    {
+     "label": "Message",
+     "value": "GVL_HmiView.sDenied"
+    }
+   ],
+   "accent": "#2F5D8A",
+   "machine": {
+    "states": [
+     {
+      "on": "GVL_HmiView.xAborted",
+      "text": "Aborted",
+      "tone": "alarm",
+      "icon": "fault"
+     },
+     {
+      "on": "GVL_HmiView.xHeld",
+      "text": "Suspended",
+      "tone": "warn",
+      "icon": "pause"
+     },
+     {
+      "on": "GVL_HmiView.xActing",
+      "text": "Changing state",
+      "tone": "warn"
+     },
+     {
+      "on": "GVL_HmiView.xManual",
+      "text": "Manual",
+      "tone": "accent",
+      "icon": "manual"
+     },
+     {
+      "on": "GVL_HmiView.xExecute",
+      "text": "Execute",
+      "tone": "neutral",
+      "icon": "play"
+     },
+     {
+      "on": "GVL_HmiView.xIdle",
+      "text": "Idle",
+      "tone": "neutral"
+     }
+    ],
+    "idle": {
+     "text": "Stopped",
+     "tone": "neutral",
+     "icon": "stop"
+    },
+    "detail": "GVL_HmiView.sPickStep",
+    "start": "GVL_HmiPanel.xStart",
+    "stop": "GVL_HmiPanel.xStop",
+    "reset": "GVL_HmiPanel.xReset",
+    "mode": {
+     "variable": "GVL_HmiPanel.iModeSelect",
+     "options": [
+      "Production",
+      "Maintenance",
+      "Manual"
+     ],
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    }
+   },
+   "size": "1920x1080",
+   "grid": [
+    12,
+    8
+   ],
+   "widgets": [
+    {
+     "type": "mode",
+     "at": [
+      1,
+      1,
+      6,
+      2
+     ],
+     "title": "Role",
+     "icon": "user",
+     "variable": "GVL_HmiPanel.iLoginRole",
+     "options": [
+      "Operator",
+      "Maintenance",
+      "Engineer"
+     ],
+     "values": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "type": "setpoint",
+     "at": [
+      1,
+      3,
+      3,
+      3
+     ],
+     "title": "PIN",
+     "icon": "login",
+     "variable": "GVL_HmiPanel.diPin",
+     "min": 0,
+     "max": 9999,
+     "step": 1,
+     "decimals": 0
+    },
+    {
+     "type": "buttons",
+     "at": [
+      4,
+      3,
+      3,
+      3
+     ],
+     "title": "Session",
+     "icon": "user",
+     "items": [
+      {
+       "label": "Log in",
+       "variable": "GVL_HmiPanel.xLogin",
+       "action": "tap",
+       "icon": "login"
+      },
+      {
+       "label": "Log out",
+       "variable": "GVL_HmiPanel.xLogout",
+       "action": "tap",
+       "icon": "user"
+      }
+     ]
     },
     {
      "type": "status",
      "at": [
-      10,
-      4,
-      3,
+      7,
+      1,
+      6,
       5
      ],
-     "title": "Conditions present",
-     "icon": "warning",
+     "title": "Logged in as",
+     "icon": "user",
      "items": [
       {
-       "label": "E-stop pressed",
-       "on": "GVL_HmiView.axAlarmActive[1]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Door open",
-       "on": "GVL_HmiView.axAlarmActive[2]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Bridge lost",
-       "on": "GVL_HmiView.axAlarmActive[3]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Axis group error",
-       "on": "GVL_HmiView.axAlarmActive[4]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Following error fault",
-       "on": "GVL_HmiView.axAlarmActive[7]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Feedback stale",
-       "on": "GVL_HmiView.axAlarmActive[8]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Vacuum lost",
-       "on": "GVL_HmiView.axAlarmActive[10]",
-       "tone": "alarm"
-      },
-      {
-       "label": "Bin full",
-       "on": "GVL_HmiView.axAlarmActive[12]",
+       "label": "Nobody: only Stop and Abort",
+       "on": "GVL_HmiView.xLoggedOut",
        "tone": "warn"
+      },
+      {
+       "label": "Operator: runs the cell",
+       "on": "GVL_HmiView.xRoleOperator",
+       "tone": "accent"
+      },
+      {
+       "label": "Maintenance: + mode, jog, recipes",
+       "on": "GVL_HmiView.xRoleMaintenance",
+       "tone": "accent"
+      },
+      {
+       "label": "Engineer: all rights",
+       "on": "GVL_HmiView.xRoleEngineer",
+       "tone": "accent"
       }
      ]
+    },
+    {
+     "type": "mode",
+     "at": [
+      1,
+      6,
+      4,
+      3
+     ],
+     "title": "Recipe",
+     "icon": "recipe",
+     "variable": "GVL_HmiPanel.iRecipeSelect",
+     "options": [
+      "Standard",
+      "High speed"
+     ],
+     "values": [
+      "0",
+      "1"
+     ]
+    },
+    {
+     "type": "buttons",
+     "at": [
+      5,
+      6,
+      2,
+      3
+     ],
+     "title": "Load recipe",
+     "icon": "recipe",
+     "items": [
+      {
+       "label": "Apply",
+       "variable": "GVL_HmiPanel.xRecipeApply",
+       "action": "tap",
+       "icon": "check"
+      }
+     ]
+    },
+    {
+     "type": "value",
+     "at": [
+      7,
+      6,
+      3,
+      3
+     ],
+     "title": "Belt speed",
+     "icon": "speed",
+     "value": "GVL_HmiView.rBeltSpeed",
+     "unit": "mm/s",
+     "decimals": 0
+    },
+    {
+     "type": "value",
+     "at": [
+      10,
+      6,
+      3,
+      3
+     ],
+     "title": "Robot speed",
+     "icon": "speed",
+     "value": "GVL_HmiView.rLinVelocity",
+     "unit": "mm/s",
+     "decimals": 0
     }
    ]
   }
