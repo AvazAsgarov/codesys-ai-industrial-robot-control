@@ -10,6 +10,7 @@ THX-02 decision layer, MuJoCo digital twin, ISA-101 HMI. University final projec
 - Phase plans: `docs/plans/`
 - Decisions: `docs/adr/`
 - PLC workflow: `plc/scripts/README.md`
+- Setting up a new computer: `docs/user-guide/setup.md`, `AGENTS.md`, `python tools/check_setup.py`
 
 ## Hard rules
 

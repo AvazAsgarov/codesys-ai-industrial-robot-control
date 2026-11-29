@@ -13,7 +13,9 @@ python tools/uv_run.py airc plc start                                       # CO
 python tools/uv_run.py airc plc deploy                                      # download the PLC application (~3 min)
 ```
 
-The soft-PLC runs in demo mode for about 2 hours; after that, `airc plc start` again.
+The soft-PLC runs in demo mode for about 2 hours; after that, `airc plc stop` and `airc plc start`
+again (no new deploy). Close other heavy programs and extra HMI browser tabs before the demo: the
+twin, the camera model and CODESYS share the laptop, and an overloaded laptop makes the twin lag.
 
 ## The demo
 
@@ -21,7 +23,7 @@ The soft-PLC runs in demo mode for about 2 hours; after that, `airc plc start` a
    rework with a stain, 15 % scrap with a burn mark):
 
    ```powershell
-   python tools/uv_run.py --group vision airc run --vision yoloe --scenario config/scenarios/p6_quality.yaml --viewer --duration 900
+   python tools/uv_run.py --group vision airc run --vision yoloe --decision thx02 --scenario config/scenarios/p6_quality.yaml --viewer --duration 900
    ```
 
 2. **Open the operator HMI** in a browser: <http://127.0.0.1:8081/webvisu.htm>
