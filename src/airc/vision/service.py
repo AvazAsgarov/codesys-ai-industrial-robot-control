@@ -359,13 +359,14 @@ class VisionWorker:
             y_mm=y,
             theta_deg=theta,
         )
-        return VisionResult(msg, latency, len(detections), self._crop(roi.rgb, det), job=job)
+        return VisionResult(msg, latency, len(detections), crop_part(roi.rgb, det), job=job)
 
-    @staticmethod
-    def _crop(rgb: NDArray[np.uint8], det: Detection) -> NDArray[np.uint8]:
-        x0, y0, x1, y1 = det.box_xyxy
-        mx, my = (x1 - x0) * CROP_MARGIN, (y1 - y0) * CROP_MARGIN
-        h, w = rgb.shape[:2]
-        r0, r1 = max(int(y0 - my), 0), min(int(y1 + my) + 1, h)
-        c0, c1 = max(int(x0 - mx), 0), min(int(x1 + mx) + 1, w)
-        return rgb[r0:r1, c0:c1].copy()
+
+def crop_part(rgb: NDArray[np.uint8], det: Detection) -> NDArray[np.uint8]:
+    """The crop of a detected part sent to THX-02: its box plus ``CROP_MARGIN`` on each side."""
+    x0, y0, x1, y1 = det.box_xyxy
+    mx, my = (x1 - x0) * CROP_MARGIN, (y1 - y0) * CROP_MARGIN
+    h, w = rgb.shape[:2]
+    r0, r1 = max(int(y0 - my), 0), min(int(y1 + my) + 1, h)
+    c0, c1 = max(int(x0 - mx), 0), min(int(x1 + mx) + 1, w)
+    return rgb[r0:r1, c0:c1].copy()

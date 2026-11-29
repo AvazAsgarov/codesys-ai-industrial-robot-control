@@ -157,14 +157,14 @@ def match_frame(
     return out
 
 
-def _clean(value: Any) -> Any:  # noqa: ANN401 - JSON tree
+def json_ready(value: Any) -> Any:  # noqa: ANN401 - JSON tree
     """NaN -> None and rounding, so the result is valid, readable JSON."""
     if isinstance(value, float):
         return None if math.isnan(value) else round(value, 4)
     if isinstance(value, Mapping):
-        return {str(k): _clean(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
+        return {str(k): json_ready(v) for k, v in value.items()}  # pyright: ignore[reportUnknownVariableType, reportUnknownArgumentType]
     if isinstance(value, list | tuple):
-        return [_clean(v) for v in value]  # pyright: ignore[reportUnknownVariableType]
+        return [json_ready(v) for v in value]  # pyright: ignore[reportUnknownVariableType]
     return value
 
 
@@ -246,7 +246,7 @@ class Scorer:
             "theta_deg": percentile_summary(self._theta),
             "latency_ms": percentile_summary(self._latencies),
         }
-        return _clean(result)
+        return json_ready(result)
 
 
 def evaluate(

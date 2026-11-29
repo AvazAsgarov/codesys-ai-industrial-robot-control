@@ -494,3 +494,121 @@ def eval_vision(  # noqa: PLR0913, PLR0917 - one parameter per CLI option
         f"{detector}: mAP@0.5 {record['mAP50']}, pose {record['pose_mm']['mean']} mm mean, "
         f"latency {record['latency_ms']['p50']} ms p50 -> {path}"
     )
+
+
+QUALITY_DEADLINE_S = 120.0  # per part: the benchmark waits out the rate limit, no fallback
+QUALITY_TIMEOUT_S = 10.0  # per HTTP call: the benchmark measures judgement, not latency
+
+
+@eval_app.command("quality")
+def eval_quality(  # noqa: PLR0913, PLR0917 - one parameter per CLI option
+    seed: Annotated[int, typer.Option(help="Sample seed (prompt tuning 400, test 401).")] = 401,
+    parts: Annotated[int, typer.Option(help="Rendered parts (ok/rework/scrap in thirds).")] = 60,
+    replay: Annotated[
+        Path | None,
+        typer.Option(help="Answer from this recording instead of calling the THX-02 API."),
+    ] = None,
+    detector: Annotated[
+        str, typer.Option(help="yoloe-visual (the cell's, gives the crop box) or oracle.")
+    ] = "yoloe-visual",
+    device: Annotated[str, typer.Option(help="OpenVINO device.")] = "intel:cpu",
+    out: Annotated[
+        Path | None,
+        typer.Option(help="Result JSON (default: experiments/results/quality_thx02_<seed>.json)."),
+    ] = None,
+) -> None:
+    """Ask THX-02 about rendered ok/rework/scrap parts and score its quality answers.
+
+    Live, every exchange is recorded next to the result (``<out>.jsonl``) so the evaluation can
+    be replayed offline with ``--replay``.
+    """
+    import asyncio  # noqa: PLC0415
+
+    from airc.evaluation.metrics import percentile_summary  # noqa: PLC0415
+    from airc.evaluation.quality_eval import (  # noqa: PLC0415 - rendering, models
+        api_latencies,
+        ask_all,
+        render_quality_samples,
+        score,
+    )
+    from airc.evaluation.vision_eval import json_ready, make_detector  # noqa: PLC0415
+    from airc.vision.detector import ModelsMissingError  # noqa: PLC0415
+
+    if detector not in ("yoloe-visual", "oracle") or parts < 1:
+        typer.echo("error: --detector yoloe-visual|oracle, --parts >= 1", err=True)
+        raise typer.Exit(EXIT_CONFIG_ERROR)
+    path = out if out is not None else Path(f"experiments/results/quality_thx02_{seed}.json")
+    recording = path.with_suffix(".jsonl")
+    try:
+        base = load_config().decision
+        choice = f"replay:{replay}" if replay is not None else "thx02"
+        cfg = _decision_config(base, choice)
+        assert cfg is not None
+        if cfg.mode == "api":
+            cfg = cfg.model_copy(
+                update={
+                    "record_dir": recording.parent,
+                    "request_timeout_s": max(cfg.request_timeout_s, QUALITY_TIMEOUT_S),
+                }
+            )
+        twin_cfg = TwinConfig.load(parts="catalogue")
+        det = None if detector == "oracle" else make_detector(detector, "", twin_cfg, device=device)
+    except (ConfigError, OSError, ValueError, ModelsMissingError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(EXIT_CONFIG_ERROR) from None
+    if cfg.mode == "api":
+        recording.unlink(missing_ok=True)  # a fresh recording for a fresh live run
+        key = "set" if os.environ.get(cfg.api_key_env) else "not set, free tier"
+        typer.echo(
+            f"asking {cfg.model} at {cfg.base_url} (${cfg.api_key_env}: {key}), at most "
+            f"{cfg.rate_limit_per_min:g} decisions/min; recording -> {recording}"
+        )
+    names = [c.name for c in twin_cfg.parts.classes]
+    service = DecisionService.from_config(cfg, run_id=recording.stem, seed=seed)
+
+    async def ask() -> Any:  # noqa: ANN401 - the outcomes
+        try:
+            samples = render_quality_samples(seed, parts, twin_cfg, det)
+            return await ask_all(service, samples, names, QUALITY_DEADLINE_S)
+        finally:
+            await service.aclose()
+
+    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    outcomes = asyncio.run(ask())
+    command = f"airc eval quality --seed {seed} --parts {parts} --detector {detector}" + (
+        f" --replay {replay.as_posix()}" if replay is not None else ""
+    )
+    record: dict[str, Any] = {
+        "command": command,
+        "seed": seed,
+        "parts": parts,
+        "detector": detector,
+        "classes": names,
+        "mode": cfg.mode,
+        "model": cfg.model,
+        "started": started,
+        "recording": (replay if replay is not None else recording).as_posix(),
+        **score(outcomes),
+        "api_latency_ms": percentile_summary(
+            api_latencies(replay or recording, [o.part_id for o in outcomes if o.predicted])
+        ),
+        "outcomes": [
+            {
+                "part_id": o.part_id,
+                "cls": o.cls,
+                "quality": o.quality,
+                "detected_cls": o.detected_cls,
+                "predicted": o.predicted,
+                "quality_prob": o.quality_prob,
+                "reason": o.reason,
+            }
+            for o in outcomes
+        ],
+    }
+    record = json_ready(record)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    typer.echo(
+        f"THX-02 quality: accuracy {record['accuracy']} ({record['answered']}/{record['asked']} "
+        f"answered), confusion {record['confusion']['matrix']} -> {path}"
+    )
