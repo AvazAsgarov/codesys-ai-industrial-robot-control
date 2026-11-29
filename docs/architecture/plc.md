@@ -10,12 +10,13 @@ kinematics are in [`plc/scripts/README.md`](../../plc/scripts/README.md); design
 | Folder | Objects | Role |
 |---|---|---|
 | `Config` | `GVL_CellGeometry`, `GVL_Params` (RETAIN), `GVL_Config`, `GVL_AlarmDefs`, `GVL_Constants` | Geometry, process parameters, alarm definitions |
-| `Types` | `E_PackMLState`, `E_PackMLMode`, `E_PackMLCommand`, `E_AlarmClass`, `E_AlarmId`, `E_Bin`, `E_Quality`, `E_DecisionSource`, `E_PartState`, `E_RobotCmd`, `E_PickStep`, `ST_PartRecord`, `ST_Alarm`, `ST_AlarmDef`, `ST_VisionMsg`, `ST_DecisionMsg`, `ST_CaptureMsg` | Data types |
+| `Types` | `E_PackMLState`, `E_PackMLMode`, `E_PackMLCommand`, `E_AlarmClass`, `E_AlarmId`, `E_Bin`, `E_Quality`, `E_DecisionSource`, `E_PartState`, `E_RobotCmd`, `E_PickStep`, `ST_PartRecord`, `ST_Alarm`, `ST_AlarmDef`, `ST_VisionMsg`, `ST_DecisionMsg`, `ST_CaptureMsg`, `E_UserRole`, `E_TriageAdvice`, `ST_TriageMsg` | Data types |
 | `Interfaces` | `I_Equipment`, `I_AlarmSink` | Contracts |
 | `Framework` | `FB_PackMLStateMachine`, `FB_AlarmHandler`, `FB_PartQueue` | Reusable building blocks |
 | `Equipment` | `FB_Robot`, `FB_Conveyor`, `FB_VacuumGripper`, `FB_PhotoEye`, `FB_Bin`, `FB_SafetyMonitor`, `FB_JointMonitor`, `FB_CameraTrigger` | One FB per physical module |
-| `Process` | `FB_SortingCell`, `FB_PickSequence`, `FB_PartTracker`, `F_SelectBin` | Cell logic |
+| `Process` | `FB_SortingCell`, `FB_PickSequence`, `FB_PartTracker`, `F_SelectBin`, `FB_ProductionStats` | Cell logic, production statistics (OEE) |
 | `Comm` | `GVL_Bridge`, `GVL_Hmi`, `FB_MessageIntake`, `FB_BridgeWatchdog` | Exchange with the Python bridge and the HMI |
+| `Hmi` | `FB_HmiAccess`, `FB_HmiPanel`, `FB_HmiView`, `GVL_HmiPanel`, `GVL_HmiView` | Login and roles, operator commands, display data ([ADR 0010](../adr/0010-operator-hmi.md)) |
 | `Programs` | `PRG_Main`, `PRG_Comm` | Thin entry programs |
 | `Tests` | `PRG_Test*`, `PRG_Tests` | Simulation test harnesses |
 | *(root)* | `PRG_Recipe_Cell`, `GVL_Recipe_Cell`, `ST_Recipe_Cell` | Generated recipes |
@@ -103,7 +104,11 @@ simulation (see `plc/scripts/README.md`).
 | `cell.json` | 9 | **end-to-end cell (exit test)**, E-stop recovery, door, bin full, operator suspend, restart after vacuum loss, bridge loss, manual jog |
 | `hmi.json` | 7 | operator panel buttons and mode selector, view texts and signals, alarm rows |
 | `recipes.json` | 2 | Standard / HighSpeed |
-| **Total** | **78** | all passing on the Phase 5 build |
+| `hmi_access.json` | 7 | login with role and PIN, wrong PIN, rights per role, auto-logout |
+| `production.json` | 3 | good/scrap counts, OEE, history buckets, shift reset |
+| `hmi_ai.json` | 3 | camera and AI decision lamps, alarm advice shown only while its alarm is pending |
+| `hmi_review.json` | 5 | jog refused without Maintenance, stuck jog button after a new login, emptying a bin, unknown alarm id, advice of a previous alarm episode |
+| **Total** | **96** | |
 
 Time-based cases use real-time waits; CODESYS's simulation slows down under CPU load, so the waits
 have margin and expectations check steady states.

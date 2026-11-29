@@ -17,26 +17,33 @@ The soft-PLC runs in demo mode for about 2 hours; after that, `airc plc start` a
 
 ## The demo
 
-1. **Start the twin** (with the 3D view):
+1. **Start the twin** (with the 3D view). The quality scenario mixes in defective parts (15 %
+   rework with a stain, 15 % scrap with a burn mark):
 
    ```powershell
-   python tools/uv_run.py --group vision airc run --vision yoloe --viewer --duration 900
+   python tools/uv_run.py --group vision airc run --vision yoloe --scenario config/scenarios/p6_quality.yaml --viewer --duration 900
    ```
 
 2. **Open the operator HMI** in a browser: <http://127.0.0.1:8081/webvisu.htm>
-   (native CODESYS visualization, served by the soft-PLC).
-3. On the HMI press **Reset** (state goes Stopped → Idle), then **Start** (Starting → Execute;
-   the robot homes and goes to its ready pose, the belt starts).
-4. Parts arrive on the belt. At photo-eye PE1 the PLC asks the camera; YOLOE answers with the
-   class and position; the robot picks the moving part and drops it into its bin. The bin bars
-   on the Overview count up; the Robot page shows joint positions, following errors and the last
-   vision answer.
-5. **Show a fault:** the fault scenario injects an E-stop, a full bin, a lost bridge and an open
-   door: `airc run --vision yoloe --scenario config/scenarios/p2_faults.yaml --viewer`. The cell
-   aborts (E-stop, door, bridge) or suspends (full bin); the alarm lamps light on the Alarms page.
-   Recover from the HMI: **Acknowledge**, **Clear** (Alarms page), **Reset**, **Start**.
-6. **Manual mode:** Stop, select **Manual**, Reset, Start; the jog buttons on the Robot page move
-   single joints (only in Manual and Execute, `Jog permitted` lamp).
+   (native CODESYS visualization, served by the soft-PLC). Four pages on the left rail:
+   Overview, Robot, Alarms, System.
+3. **Log in** on the System page: choose the role, type the PIN, press **Log in**. Demo PINs:
+   Operator 1111, Maintenance 2222, Engineer 3333 (`GVL_Config`). The top bar shows the user.
+   Without a login only Stop and Abort work; a refused command shows its reason in the top bar.
+4. On the bottom bar press **Reset** (state goes Stopped → Idle), then **Start** (Starting →
+   Execute; the robot homes and goes to its ready pose, the belt starts).
+5. Parts arrive on the belt. At photo-eye PE1 the PLC asks the camera; YOLOE answers with the
+   class and position, THX-02 with the quality (ok / rework / scrap); the PLC picks the bin and
+   the robot picks the moving part. On the Overview the bin counters, OEE and parts per minute
+   count up, and the "Camera sees" and "AI quality" lamps show the last answers.
+6. **Show a fault:** press the E-stop in the twin's fault scenario
+   (`--scenario config/scenarios/p2_faults.yaml`) or Abort on the HMI. The cell aborts and the
+   alarm lamp lights on the Alarms page; under it, **AI advice for the alarm** shows the first
+   corrective action (THX-02, or the rule mapping if THX-02 is off or late). Recover:
+   **Acknowledge all**, **Clear** (needs Maintenance), **Reset**, **Start**.
+7. **Manual mode** (Maintenance login): Stop, select **Manual** in the bottom bar, Reset, Start;
+   the jog buttons on the Robot page move single joints (`Jog allowed` lamp). The speed override
+   and the recipe (System page: Standard / High speed, only when stopped) also need Maintenance.
 
 ## Recording a video instead
 
@@ -55,6 +62,7 @@ and placed parts.
 - CODESYS SoftMotion: a 6-axis kinematic group, conveyor tracking, `MC_` motion blocks.
 - Alarm handling after ISA-18.2 (priorities P1-P3, acknowledge, newest alarm in the top bar).
 - Watchdogs: bridge heartbeat (500 ms), joint following-error monitor, stale feedback.
-- ISA-101 HMI: grey screens, colour only for abnormal states, role-gated commands.
-- Tests: 70+ PLC test cases run in the CODESYS simulation (`tests/plc/*.json`) plus end-to-end
+- ISA-101 HMI: grey screens, colour only for abnormal states; login with roles and auto-logout
+  in Structured Text (`FB_HmiAccess`, `FB_HmiPanel`), OEE in `FB_ProductionStats`.
+- Tests: 90+ PLC test cases run in the CODESYS simulation (`tests/plc/*.json`) plus end-to-end
   tests on the real soft-PLC.
