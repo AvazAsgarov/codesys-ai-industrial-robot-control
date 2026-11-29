@@ -20,7 +20,7 @@ import mujoco
 import numpy as np
 from numpy.typing import NDArray
 
-from airc.twin.scene import PART_GROUP
+from airc.twin.scene import DEFECT_GROUP, PART_GROUP
 from airc.twin.twin import Twin
 
 WIDTH_PX = 1280
@@ -194,6 +194,7 @@ class VideoRecorder:
         options = mujoco.MjvOption()
         options.geomgroup[:] = 0
         options.geomgroup[: PART_GROUP + 1] = 1  # the cell and the parts, not the calib board
+        options.geomgroup[DEFECT_GROUP] = 1  # the parts' defect marks
         data = mujoco.MjData(self._model)
         try:
             while (snap := self._jobs.get()) is not None:

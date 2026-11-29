@@ -1,0 +1,16 @@
+# Phase 6 quality sorting: the p2_demo supply with defective parts (about 15 % rework, 15 % scrap).
+# A rework part carries a dark stain on its top, a scrap part a charred burn over about half of it;
+# the cell must sort by type AND quality: ok parts to their type bin, the others to Rework or Scrap.
+# Run with --vision yoloe --decision thx02 (or replay:<recording>): without a quality decision the
+# PLC's fallback rule sends every identified part to its type bin.
+name: p6_quality
+seed: 46
+duration_s: 300
+bin_capacity: 30
+spawn:
+  pitch_mm: 1000
+  jitter_mm: 100
+  mix: [1, 1, 1]         # Type A, B, C
+  y_offset_mm: 50
+  theta_deg: 30
+  defects: {rework: 0.15, scrap: 0.15}
