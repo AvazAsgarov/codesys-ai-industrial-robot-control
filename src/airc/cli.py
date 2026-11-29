@@ -5,7 +5,7 @@ import os
 import threading
 import time
 from pathlib import Path
-from typing import Annotated, Any, Protocol
+from typing import TYPE_CHECKING, Annotated, Any, Protocol
 
 import typer
 import yaml
@@ -22,6 +22,9 @@ from airc.runner import Runner, RunReport, raise_priority, run_precise
 from airc.twin.config import TwinConfig
 from airc.twin.scenario import Scenario
 from airc.twin.twin import Twin
+
+if TYPE_CHECKING:
+    import mujoco.viewer
 from airc.vision.service import VisionWorker
 
 app = typer.Typer(
@@ -152,6 +155,25 @@ def plc_deploy(
     typer.echo(log.rstrip())
 
 
+def _open_viewer(twin: Twin) -> "mujoco.viewer.Handle":
+    """The MuJoCo viewer on the twin: 3D view only, with the parts and their defect marks.
+
+    The side panels start hidden (Tab / Shift+Tab show them). The viewer shows geom groups 0-2
+    by default; the parts and the defect marks live in their own groups.
+    """
+    import mujoco.viewer  # noqa: PLC0415 - GUI libraries only when asked for
+
+    from airc.twin.scene import DEFECT_GROUP, PART_GROUP  # noqa: PLC0415
+
+    handle = mujoco.viewer.launch_passive(
+        twin.model, twin.data, show_left_ui=False, show_right_ui=False
+    )
+    with handle.lock():
+        handle.opt.geomgroup[PART_GROUP] = 1
+        handle.opt.geomgroup[DEFECT_GROUP] = 1
+    return handle
+
+
 @app.command("run")
 def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
     scenario: Annotated[
@@ -220,9 +242,7 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
     runner = Runner(client, twin, scen, vision=worker, decision=decider, recorder=recorder)
     handle = None
     if viewer:
-        import mujoco.viewer  # noqa: PLC0415 - GUI libraries only when asked for
-
-        handle = mujoco.viewer.launch_passive(twin.model, twin.data)
+        handle = _open_viewer(twin)
         runner.after_cycle = handle.sync
     raise_priority()
     try:
