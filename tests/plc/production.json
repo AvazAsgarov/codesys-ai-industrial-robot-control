@@ -5,7 +5,7 @@
       "steps": [
         {"write": {"PRG_TestCell.xActive": true, "GVL_Config.xCellEnabled": true}},
         {"waitMs": 300},
-        {"write": {"GVL_HmiPanel.iLoginRole": 2, "GVL_HmiPanel.diPin": 2222, "GVL_HmiPanel.xLogin": true}},
+        {"write": {"GVL_HmiPanel.iLoginRole": 3, "GVL_HmiPanel.diPin": 3333, "GVL_HmiPanel.xLogin": true}},
         {"waitMs": 300},
         {"write": {"GVL_HmiPanel.xShiftReset": true}},
         {"waitMs": 300},

@@ -478,12 +478,12 @@ system = page(
                     "tone": "accent",
                 },
                 {
-                    "label": "Maintenance: + mode, jog, recipes",
+                    "label": "Maintenance: + mode, jog, speed",
                     "on": "GVL_HmiView.xRoleMaintenance",
                     "tone": "accent",
                 },
                 {
-                    "label": "Engineer: all rights",
+                    "label": "Engineer: + recipes, shift reset",
                     "on": "GVL_HmiView.xRoleEngineer",
                     "tone": "accent",
                 },
