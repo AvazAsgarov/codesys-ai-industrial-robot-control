@@ -136,12 +136,20 @@ class DecisionConfig(_Frozen):
         return self
 
 
+class VisionConfig(_Frozen):
+    """Vision service. Absent from the file: the defaults."""
+
+    # a class detection below this is ignored (= the PLC's GVL_Params.rConfidenceThreshold)
+    min_confidence: float = Field(default=0.6, ge=0, le=1)
+
+
 class CellConfig(_Frozen):
     """Root of the cell configuration."""
 
     project: ProjectInfo
     plc: PlcInfo
     decision: DecisionConfig = DecisionConfig()
+    vision: VisionConfig = VisionConfig()
 
 
 def _format_validation_error(err: ValidationError) -> str:

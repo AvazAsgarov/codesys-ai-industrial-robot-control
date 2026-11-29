@@ -231,7 +231,7 @@ def test_e2e_faults_abort_and_recover(plc: str) -> None:
 def _yoloe(twin: Twin) -> VisionWorker:
     from airc.cli import _vision_worker  # noqa: PLC0415 - the same service as `airc run --vision yoloe`
 
-    return _vision_worker(twin)
+    return _vision_worker(twin, load_config().vision.min_confidence)
 
 
 def test_e2e_picks_at_vision_positions(plc: str) -> None:

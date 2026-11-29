@@ -216,7 +216,7 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(EXIT_CONFIG_ERROR) from None
     recorder = _video_recorder(twin, record, record_fps, record_camera)
-    worker = _vision_worker(twin) if vision == "yoloe" else None
+    worker = _vision_worker(twin, cfg.vision.min_confidence) if vision == "yoloe" else None
     runner = Runner(client, twin, scen, vision=worker, decision=decider, recorder=recorder)
     handle = None
     if viewer:
@@ -327,14 +327,18 @@ def _wait_for_vision(worker: _Ready, timeout_s: float = VISION_WARMUP_S) -> bool
     return False
 
 
-def _vision_worker(twin: Twin) -> "VisionWorker":
+def _vision_worker(twin: Twin, min_confidence: float) -> "VisionWorker":
     """Camera + YOLOE (visual prompts) on OpenVINO, in its own thread."""
     from airc.twin.catalogue import PartCatalogue  # noqa: PLC0415
     from airc.vision import models  # noqa: PLC0415
     from airc.vision.detector import LabelMap, OpenVinoDetector  # noqa: PLC0415
 
     labels = LabelMap.for_slugs(PartCatalogue.load())
-    worker = VisionWorker(twin, lambda: OpenVinoDetector(models.yoloe_dir("visual"), labels))
+    worker = VisionWorker(
+        twin,
+        lambda: OpenVinoDetector(models.yoloe_dir("visual"), labels),
+        min_confidence=min_confidence,
+    )
     _wait_for_vision(worker)  # the first part must not wait for the model to load
     return worker
 

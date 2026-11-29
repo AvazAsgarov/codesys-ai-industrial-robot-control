@@ -121,3 +121,11 @@ def test_decision_rate_limit_above_free_tier_rejected(write_yaml):
 def test_decision_replay_file_resolves_against_config_folder(write_yaml, tmp_path: Path):
     text = VALID_YAML + "decision:\n  mode: replay\n  replay_file: rec/run.jsonl\n"
     assert load_config(write_yaml(text)).decision.replay_file == tmp_path / "rec" / "run.jsonl"
+
+
+def test_vision_min_confidence_matches_the_plc_threshold():
+    assert load_config().vision.min_confidence == pytest.approx(0.6)
+
+
+def test_vision_defaults_when_absent(write_yaml):
+    assert load_config(write_yaml(VALID_YAML)).vision.min_confidence == pytest.approx(0.6)

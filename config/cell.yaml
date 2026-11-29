@@ -4,6 +4,8 @@ project:
 plc:
   project_file: plc/RobotCell.project
   opcua_endpoint: opc.tcp://127.0.0.1:4840  # IPv4: OPC UA is bound to 127.0.0.1 only
+vision:
+  min_confidence: 0.6  # class detections below are ignored (= GVL_Params.rConfidenceThreshold)
 decision:  # THX-02 decision layer (spec section 7, ADR 0006)
   mode: api  # api | replay | off
   base_url: https://api.hal-x.ai

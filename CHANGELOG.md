@@ -46,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Vision ignores class detections below `vision.min_confidence` (0.6, the PLC's
+  `rConfidenceThreshold`) before choosing the part nearest PE1, so a low-confidence fragment
+  (a "can" on a burn mark) no longer hides the real part or sends a guessed class (wrong grip
+  height, "No vacuum at grip"); with nothing confident left the part is answered "not seen".
 - The twin's parked pool parts are transparent, so the showcase camera no longer shows them as
   dropped parts next to the cell.
 - Alarm triage follows the PLC's episode: it ends when no Error/Critical alarm is pending (a
