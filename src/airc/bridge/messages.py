@@ -54,6 +54,17 @@ class Quality(IntEnum):
     SCRAP = 3
 
 
+class Bin(IntEnum):
+    """``E_Bin`` of the PLC: one bin per good part type, then the quality bins."""
+
+    TYPE_A = 0
+    TYPE_B = 1
+    TYPE_C = 2
+    REWORK = 3
+    SCRAP = 4
+    QUARANTINE = 5
+
+
 class DecisionSource(IntEnum):
     """``E_DecisionSource`` of the PLC: where a part's quality decision came from."""
 

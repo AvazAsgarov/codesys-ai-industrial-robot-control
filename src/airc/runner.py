@@ -22,20 +22,27 @@ import statistics
 import sys
 import time
 from collections import deque
-from collections.abc import Callable, Coroutine, Generator
+from collections.abc import Callable, Coroutine, Generator, Iterable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
 from airc.bridge.client import BridgeClient, BridgeDisconnectedError
-from airc.bridge.messages import DecisionSource, PackMLState, PlcInputs, PlcOutputs, Six
+from airc.bridge.messages import (
+    Bin,
+    DecisionSource,
+    PackMLState,
+    PlcInputs,
+    PlcOutputs,
+    Six,
+)
 from airc.bridge.oracle import GroundTruthOracle
 from airc.decision.result import Decision
 from airc.decision.worker import DecisionJob, DecisionWorker
 from airc.plc.runtime import disable_timer_throttling
 from airc.twin.scenario import FaultEvent, FaultTimeline, Scenario, SpawnSchedule
-from airc.twin.twin import MAX_STEP_S, Twin, TwinState
+from airc.twin.twin import MAX_STEP_S, PartQuality, PartTruth, Twin, TwinState
 from airc.vision.service import CaptureJob, VisionResult
 
 if TYPE_CHECKING:
@@ -135,7 +142,9 @@ class RunReport:
     spawn_skipped: int = 0
     captures: int = 0
     bin_counts: tuple[int, ...] = ()
-    wrong_bin: int = 0
+    wrong_bin: int = 0  # placed in a bin other than its expected bin (type and quality)
+    quality_correct: int = 0  # in a bin of its quality: type bin if ok, Rework, Scrap
+    quality_wrong: int = 0  # defective in a type bin, ok in Rework/Scrap, rework <-> scrap
     missed: int = 0  # ran off the end of the belt without being picked
     lost: int = 0  # on the floor anywhere else (e.g. missed a bin on release)
     cycle_ms: list[float] = field(default_factory=list[float])
@@ -171,6 +180,46 @@ class RunReport:
     def decision_latency_ms_p95(self) -> float:
         """95th percentile of the decision latency (ms), fallbacks included."""
         return _percentile([d.latency_ms for d in self.decisions], 0.95)
+
+
+TYPE_BINS = (Bin.TYPE_A, Bin.TYPE_B, Bin.TYPE_C)  # GVL_Params.aClassToBin
+QUALITY_BIN: dict[PartQuality, Bin] = {"rework": Bin.REWORK, "scrap": Bin.SCRAP}
+BELOW_BELT_MM = 100.0  # a part this far below the belt surface fell off
+
+
+def expected_bin(cls: int, quality: PartQuality) -> Bin:
+    """The bin a part belongs in (``F_SelectBin``): its type bin if ok, else Rework or Scrap."""
+    return QUALITY_BIN[quality] if quality != "ok" else TYPE_BINS[cls]
+
+
+def _bin_quality(bin_: int) -> PartQuality | None:
+    """The quality a bin stands for (``None``: Quarantine, which judges no quality)."""
+    if bin_ in TYPE_BINS:
+        return "ok"
+    return next((q for q, b in QUALITY_BIN.items() if b == bin_), None)
+
+
+def judge_parts(
+    report: "RunReport", parts: Iterable[PartTruth], belt_top_mm: float, belt_length_mm: float
+) -> None:
+    """Count where the run put its parts against their ground truth (class and quality).
+
+    A part in a bin other than :func:`expected_bin` is a ``wrong_bin``. Quality is judged for
+    parts in a type, Rework or Scrap bin (not Quarantine): right when the bin's quality is the
+    part's. A part off the belt and in no bin is ``missed`` (past the belt's end) or ``lost``.
+    """
+    for part in parts:
+        if part.in_bin is not None:
+            report.wrong_bin += part.in_bin != expected_bin(part.cls, part.quality)
+            judged = _bin_quality(part.in_bin)
+            if judged is not None:
+                report.quality_correct += judged == part.quality
+                report.quality_wrong += judged != part.quality
+        elif part.z_mm < belt_top_mm - BELOW_BELT_MM:
+            if part.x_mm > belt_length_mm:
+                report.missed += 1
+            else:
+                report.lost += 1
 
 
 def _state_name(state: int) -> str:
@@ -421,15 +470,12 @@ class Runner:
         report = self._report
         state = self.twin.state()
         report.bin_counts = state.bin_counts
-        belt_top = self.twin.geo.belt_surface_z
-        for part in self.twin.parts():
-            if part.in_bin is not None and part.in_bin != part.cls:
-                report.wrong_bin += 1
-            elif part.in_bin is None and part.z_mm < belt_top - 100.0:
-                if part.x_mm > self.twin.cfg.belt.length_mm:
-                    report.missed += 1
-                else:
-                    report.lost += 1
+        judge_parts(
+            report,
+            self.twin.parts(),
+            self.twin.geo.belt_surface_z,
+            self.twin.cfg.belt.length_mm,
+        )
         return report
 
     async def run(
