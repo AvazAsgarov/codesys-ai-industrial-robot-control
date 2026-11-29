@@ -64,6 +64,12 @@ true masks give 1.8 mm, because the centre of a tilted view is not the centre of
 Results: `experiments/results/vision_*_301.json`, summary `vision_summary.md`. Tuning used
 another seed (300); seed 301 was run once for the final numbers.
 
+## Defective parts
+
+Rework and scrap parts carry visible marks on their top face; the detector still finds them with
+the right class. How they are made and how THX-02 judges their crops:
+[quality sorting](quality.md).
+
 ## Running it
 
 ```powershell

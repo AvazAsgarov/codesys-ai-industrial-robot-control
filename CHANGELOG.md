@@ -6,6 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Defective parts in the twin: `PartSpec`/`PartTruth` carry a quality (`ok`, `rework`, `scrap`)
+  and a scenario can supply defects (`spawn.defects: {rework, scrap}`, own seeded stream, default
+  none). Defects are visible to the cameras: a dark stain (rework) or a charred burn over about
+  half of the top (scrap), as visual-only geoms shown per spawn. New scenario `p6_quality`
+  (15 % rework, 15 % scrap).
+- The run report judges bins by type and quality: expected bin = type bin for ok parts, Rework or
+  Scrap for defective ones; new counts `quality_correct` and `quality_wrong`.
+- `airc eval quality`: THX-02's ok/rework/scrap answers on rendered vision crops, with confusion
+  matrix and accuracy, recorded and replayable (`--replay`). First result on seed 401: accuracy
+  0.42 (ok 20/20, rework 5/20, scrap 0/20), see `docs/architecture/quality.md`.
+
+### Fixed
+
+- The twin's parked pool parts are transparent, so the showcase camera no longer shows them as
+  dropped parts next to the cell.
+
 ## [0.7.0] - 2026-11-25
 
 Phase 6 — Verification and validation.

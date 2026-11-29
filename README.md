@@ -23,7 +23,8 @@ PLC: 78 test cases in the CODESYS simulation (`tests/plc/`).
 
 Design: [`docs/specs/2026-11-23-system-design.md`](docs/specs/2026-11-23-system-design.md);
 architecture: [PLC](docs/architecture/plc.md), [twin and bridge](docs/architecture/twin-bridge.md),
-[vision](docs/architecture/vision.md); decisions in [`docs/adr/`](docs/adr/).
+[vision](docs/architecture/vision.md), [quality sorting](docs/architecture/quality.md);
+decisions in [`docs/adr/`](docs/adr/).
 
 ## Quick start (Windows, CODESYS V3.5 SP22 Patch 4 installed)
 
