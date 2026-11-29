@@ -47,3 +47,19 @@ def test_node_id_uses_the_codesys_prefix() -> None:
 def test_unknown_tag_raises() -> None:
     with pytest.raises(KeyError, match="no_such_tag"):
         TagMap.load().node_id("no_such_tag")
+
+
+TRIAGE_TAGS = {
+    "triage.seq": ("GVL_Bridge.stTriage.udiSeq", "UInt32"),
+    "triage.alarm": ("GVL_Bridge.stTriage.eAlarm", "Int32"),
+    "triage.advice": ("GVL_Bridge.stTriage.eAdvice", "Int32"),
+    "triage.confidence": ("GVL_Bridge.stTriage.rConfidence", "Float"),
+    "triage.ai": ("GVL_Bridge.stTriage.xAi", "Boolean"),
+}
+
+
+def test_triage_tags_map_st_triage_msg() -> None:
+    # GVL_Bridge.stTriage : ST_TriageMsg is added on the PLC side; the map must match it exactly
+    tags = TagMap.load()
+    got = {n: (t.path, t.variant) for n, t in tags.tags.items() if n.startswith("triage.")}
+    assert got == TRIAGE_TAGS

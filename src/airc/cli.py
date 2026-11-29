@@ -18,7 +18,7 @@ from airc.decision.service import DecisionService
 from airc.decision.worker import DecisionWorker
 from airc.plc import runtime
 from airc.plc.runtime import RuntimeSettings, load_runtime_settings
-from airc.runner import Runner, raise_priority, run_precise
+from airc.runner import Runner, RunReport, raise_priority, run_precise
 from airc.twin.config import TwinConfig
 from airc.twin.scenario import Scenario
 from airc.twin.twin import Twin
@@ -173,10 +173,10 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
         str,
         typer.Option(
             "--decision",
-            help="Quality decisions: 'thx02' (hosted API, config/cell.yaml decision block; "
-            "optional key from the environment variable named there), 'replay:<path>' "
-            "(answer from a recording) or 'off' (the PLC's fallback rule decides). "
-            "Needs --vision yoloe.",
+            help="Quality decisions and alarm triage: 'thx02' (hosted API, config/cell.yaml "
+            "decision block; optional key from the environment variable named there), "
+            "'replay:<path>' (answer both from a recording) or 'off' (the PLC's fallback rule "
+            "decides parts, the bridge's rule gives the alarm advice). Needs --vision yoloe.",
         ),
     ] = "off",
     record: Annotated[
@@ -240,6 +240,10 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
         if recorder is not None:  # closed by the runner already, unless it never started
             recorder.close()
             typer.echo(f"video: {recorder.frames_written} frames -> {record}")
+    _print_report(report, decisions=decider is not None)
+
+
+def _print_report(report: RunReport, *, decisions: bool) -> None:
     typer.echo(
         f"cycles {report.cycles}, overruns {report.overruns}, reconnects {report.reconnects}, "
         f"cycle {report.cycle_ms_mean:.1f} ms mean / {report.cycle_ms_p95:.1f} ms p95, "
@@ -250,13 +254,17 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
         f"{report.captures}, bins {report.bin_counts}, wrong bin {report.wrong_bin}, "
         f"missed {report.missed}, lost {report.lost}"
     )
-    if decider is not None:
+    if decisions:
         typer.echo(
             f"decisions requested {report.decision_requests}, answered {len(report.decisions)}, "
             f"written {report.decisions_written}, fallbacks {report.decision_fallbacks}, "
             f"dropped {report.decisions_dropped}, latency {report.decision_latency_ms_p50:.0f} ms "
             f"p50 / {report.decision_latency_ms_p95:.0f} ms p95"
         )
+    typer.echo(
+        f"alarm triage requested {report.triage_requests}, THX-02 {report.triage_ai}, "
+        f"rule {report.triage_fallbacks}"
+    )
 
 
 def _decision_config(base: DecisionConfig, choice: str) -> DecisionConfig | None:
@@ -288,6 +296,7 @@ def _decision_worker(cfg: DecisionConfig, scen: Scenario) -> DecisionWorker:
     return DecisionWorker(
         lambda: DecisionService.from_config(cfg, run_id=run_id, seed=scen.seed),
         deadline_s=cfg.deadline_s,
+        triage_deadline_s=cfg.triage_deadline_s,
     )
 
 

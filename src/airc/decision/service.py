@@ -2,7 +2,9 @@
 
 ``decide`` never raises for API trouble: a missed deadline, a timeout, a 429, an error status or
 an answer that does not fit the schema all give the rule fallback (source ``FALLBACK``) with the
-reason. Modes (``config/cell.yaml``, ``decision.mode``):
+reason. ``triage`` does the same for an alarm (advice, see :mod:`airc.decision.triage`); both
+share the client, the rate limit and the recording. Modes (``config/cell.yaml``,
+``decision.mode``):
 
 - ``api``: ask the hosted API under the client-side rate limit and record every exchange;
 - ``replay``: answer from a recording, so a run can be repeated without calling the API;
@@ -13,7 +15,8 @@ import asyncio
 import logging
 import os
 import time
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from typing import Any
 
 import cv2
@@ -25,7 +28,7 @@ from airc.bridge.messages import DecisionSource
 from airc.common.config import DecisionConfig
 from airc.decision.fallback import fallback_decision
 from airc.decision.ratelimit import TokenBucket
-from airc.decision.recorder import Recorder, ReplaySource, payload_sha256
+from airc.decision.recorder import KIND_PART, KIND_TRIAGE, Recorder, ReplaySource, payload_sha256
 from airc.decision.result import Decision
 from airc.decision.thx02 import (
     DECISIONS_PER_PART,
@@ -36,6 +39,14 @@ from airc.decision.thx02 import (
     Thx02TimeoutError,
     build_request,
     parse_response,
+)
+from airc.decision.triage import (
+    DECISIONS_PER_TRIAGE,
+    Triage,
+    TriageContext,
+    build_triage_request,
+    fallback_triage,
+    parse_triage_response,
 )
 
 _log = logging.getLogger(__name__)
@@ -209,16 +220,47 @@ class DecisionService:
         self, part: PartRequest, body: dict[str, Any], t0: float, deadline_s: float
     ) -> Decision:
         assert self._client is not None
+        client = self._client
+        answer, reason = await self._ask(
+            body,
+            client.parse,
+            cost=DECISIONS_PER_PART,
+            subject=part.part_id,
+            kind=KIND_PART,
+            deadline_s=deadline_s,
+            t0=t0,
+        )
+        if answer is None:
+            return self._fallback(part, reason or "no answer", t0)
+        return _ai(part.part_id, answer, _ms_since(t0))
+
+    async def _ask[T](  # noqa: PLR0913 - one exchange's parameters
+        self,
+        body: dict[str, Any],
+        parse: Callable[[dict[str, Any], float], T],
+        *,
+        cost: int,
+        subject: int,
+        kind: str,
+        deadline_s: float,
+        t0: float,
+    ) -> tuple[T | None, str | None]:
+        """One API exchange under the rate limit and deadline, recorded; never raises.
+
+        Returns:
+            The parsed answer, or ``None`` and the fallback reason.
+        """
+        assert self._client is not None
         raw: dict[str, Any] | None = None
         api_ms = 0.0
         reason: str | None = None
-        answer: PartDecision | None = None
+        answer: T | None = None
         try:
             async with asyncio.timeout(deadline_s):
                 if self._limiter is not None:
-                    await self._limiter.acquire(DECISIONS_PER_PART)
+                    await self._limiter.acquire(cost)
                 raw, api_ms = await self._client.post(body)
-            answer = self._client.parse(raw, api_ms)
+            answer = parse(raw, api_ms)
         except TimeoutError:
             reason = "deadline"
         except Thx02TimeoutError:
@@ -231,16 +273,66 @@ class DecisionService:
             reason = f"error: {exc}"
         if self._recorder is not None:
             await self._recorder.record(
-                part.part_id,
+                subject,
                 body,
                 response=raw,
                 error=reason,
                 latency_ms=api_ms if raw is not None else _ms_since(t0),
                 model=self.cfg.model,
+                kind=kind,
             )
+        return answer, reason
+
+    async def triage(self, ctx: TriageContext, *, deadline_s: float | None = None) -> Triage:
+        """Suggest the corrective action for the alarm in ``ctx``.
+
+        Args:
+            ctx: The cell context at the alarm.
+            deadline_s: Time budget (default ``cfg.triage_deadline_s``), including the wait for
+                the rate limit.
+
+        Returns:
+            THX-02's advice, or the rule advice with the reason.
+        """
+        t0 = time.perf_counter()
+        if self.cfg.mode == "off":
+            return fallback_triage(ctx.alarm, reason="mode off")
+        body = build_triage_request(ctx, model=self.cfg.model)
+        if self.cfg.mode == "replay":
+            return self._triage_from_replay(ctx, body, t0)
+
+        def parse(raw: dict[str, Any], latency_ms: float) -> Triage:
+            return parse_triage_response(raw, alarm=ctx.alarm, latency_ms=latency_ms)
+
+        answer, reason = await self._ask(
+            body,
+            parse,
+            cost=DECISIONS_PER_TRIAGE,
+            subject=ctx.alarm,
+            kind=KIND_TRIAGE,
+            deadline_s=deadline_s or self.cfg.triage_deadline_s,
+            t0=t0,
+        )
         if answer is None:
-            return self._fallback(part, reason or "no answer", t0)
-        return _ai(part.part_id, answer, _ms_since(t0))
+            return self._triage_fallback(ctx, reason or "no answer", t0)
+        return replace(answer, latency_ms=_ms_since(t0))
+
+    def _triage_from_replay(self, ctx: TriageContext, body: dict[str, Any], t0: float) -> Triage:
+        assert self._replay is not None
+        hit = self._replay.lookup_triage(payload_sha256(body), ctx.alarm)
+        if hit is None:
+            return self._triage_fallback(ctx, "not recorded", t0)
+        if hit.error is not None or hit.response is None:
+            return self._triage_fallback(ctx, hit.error or "no response", t0)
+        try:
+            return parse_triage_response(hit.response, alarm=ctx.alarm, latency_ms=hit.latency_ms)
+        except Thx02Error as exc:
+            return self._triage_fallback(ctx, f"error: {exc}", t0)
+
+    @staticmethod
+    def _triage_fallback(ctx: TriageContext, reason: str, t0: float) -> Triage:
+        _log.warning("alarm %d: THX-02 triage fallback (%s)", ctx.alarm, reason)
+        return fallback_triage(ctx.alarm, reason=reason, latency_ms=_ms_since(t0))
 
     @staticmethod
     def _fallback(part: PartRequest, reason: str, t0: float) -> Decision:

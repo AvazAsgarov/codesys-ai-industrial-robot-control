@@ -11,6 +11,14 @@ With a decision worker (Phase 4), each valid vision result with a crop is also s
 in the worker's thread; an AI decision that comes back for a part still before the pick
 window is written to the PLC (at most one per cycle). Fallbacks are never written: the PLC's
 own deadline rule (alarm ``DecisionFallback``) decides those parts (ADR 0006).
+
+Alarm triage (advisory, ADR 0006): when the cell leaves Execute on an alarm (to Aborting,
+Aborted, Stopping, Stopped, Suspending or Suspended with an Error or Critical alarm active, or
+suspended by a full bin) or a new Error/Critical alarm appears, the runner asks for one advice
+for the PLC's newest alarm, once per episode: again only for another alarm or after the cell
+has been back in Execute. THX-02 answers in the decision worker's thread; without a worker, or
+when no answer comes within the triage deadline plus a grace, the bridge's rule advice is
+written instead. The advice goes to ``GVL_Bridge.stTriage``; the PLC only shows it on the HMI.
 """
 
 import asyncio
@@ -28,10 +36,19 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 
-from airc.bridge.client import BridgeClient, BridgeDisconnectedError
-from airc.bridge.messages import DecisionSource, PackMLState, PlcInputs, PlcOutputs, Six
+from airc.bridge.client import BridgeClient, BridgeDisconnectedError, UnknownTagError
+from airc.bridge.messages import (
+    AlarmClass,
+    AlarmId,
+    DecisionSource,
+    PackMLState,
+    PlcInputs,
+    PlcOutputs,
+    Six,
+)
 from airc.bridge.oracle import GroundTruthOracle
 from airc.decision.result import Decision
+from airc.decision.triage import Triage, TriageContext, alarm_class, alarm_name, fallback_triage
 from airc.decision.worker import DecisionJob, DecisionWorker
 from airc.plc.runtime import disable_timer_throttling
 from airc.twin.scenario import FaultEvent, FaultTimeline, Scenario, SpawnSchedule
@@ -46,6 +63,10 @@ BLOCKED_DAMPING = 1e7  # N·m·s/rad: a blocked joint
 GAP_LOG_MS = 200.0  # log a cycle longer than this (the PLC's bridge watchdog is 500 ms)
 RECORDER_CYCLES = 50  # flight recorder: cycles kept, dumped when the cell leaves Execute
 _STOPPED_BY_FAULT = {PackMLState.ABORTING, PackMLState.ABORTED, PackMLState.STOPPING}
+_SUSPENDED = {PackMLState.SUSPENDING, PackMLState.SUSPENDED}
+_LEFT_EXECUTE = {*_STOPPED_BY_FAULT, PackMLState.STOPPED, *_SUSPENDED}
+TRIAGE_EVENTS = 8  # state and alarm changes sent with a triage
+TRIAGE_GRACE_S = 0.5  # after the triage deadline the runner writes the rule advice itself
 
 _log = logging.getLogger(__name__)
 
@@ -146,6 +167,8 @@ class RunReport:
     decisions: list[Decision] = field(default_factory=list[Decision])  # all answers, AI or not
     decisions_written: int = 0  # AI decisions written to the PLC
     decisions_dropped: int = 0  # AI decisions too late (part at the pick window) or unknown part
+    triage_requests: int = 0  # alarm episodes that asked for an advice
+    triages: list[Triage] = field(default_factory=list[Triage])  # advice written, in order
 
     @property
     def cycle_ms_mean(self) -> float:
@@ -161,6 +184,16 @@ class RunReport:
     def decision_fallbacks(self) -> int:
         """Decisions that came back as the rule fallback (never written to the PLC)."""
         return sum(d.source != DecisionSource.AI for d in self.decisions)
+
+    @property
+    def triage_ai(self) -> int:
+        """Advice written that THX-02 gave."""
+        return sum(t.ai for t in self.triages)
+
+    @property
+    def triage_fallbacks(self) -> int:
+        """Advice written from the bridge's rule (THX-02 off, late or failed)."""
+        return sum(not t.ai for t in self.triages)
 
     @property
     def decision_latency_ms_p50(self) -> float:
@@ -244,6 +277,14 @@ class Runner:
         self._last_state = 0
         self._dt_s: float | None = None  # real duration of the last cycle (None: nominal)
         self._last_start: float | None = None
+        self._last_exchange: float | None = None  # start of the last cycle (kept across faults)
+        self._events: deque[tuple[float, str]] = deque(maxlen=TRIAGE_EVENTS)
+        self._seen: tuple[int, int] | None = None  # (state, newest alarm) of the last cycle
+        self._triaged_alarm: int | None = None  # alarm of the open episode
+        self._triage_wait: tuple[int, int, float] | None = None  # (job, alarm, requested at)
+        self._triage_out: deque[Triage] = deque()  # advice not yet written
+        self._triage_seq = 0
+        self._triage_writable = True  # False: the PLC application has no stTriage
         self._report = RunReport()
 
     def _inputs(self, out: PlcOutputs, state: TwinState) -> PlcInputs:
@@ -277,6 +318,9 @@ class Runner:
             )
             self._pending = None
         t1 = time.perf_counter()
+        gap_ms = 0.0 if self._last_exchange is None else (t0 - self._last_exchange) * 1000.0
+        self._last_exchange = t0
+        self._watch_alarms(out, t0, gap_ms)
         state = self.twin.step(
             np.radians(np.array(out.joint_sp_deg)),
             out.belt_pos_mm * MM,
@@ -313,6 +357,7 @@ class Runner:
             await self.client.write_vision(vision)
             self._last_capture = out.capture.seq  # only once written: a lost write is re-sent
             self._report.captures += 1
+        await self._handle_triage(t0)
         self._pending = self._inputs(out, state)
         t3 = time.perf_counter()
         if (t3 - t0) * 1000.0 > GAP_LOG_MS:
@@ -369,6 +414,98 @@ class Runner:
             self._report.decisions.append(decision)
             if write:
                 break  # one write per cycle: the PLC sees every sequence number
+
+    def _watch_alarms(self, out: PlcOutputs, now: float, gap_ms: float) -> None:
+        """Ask for one triage per alarm episode (see the module docstring); never waits."""
+        diag, state, alarm = out.diag, out.state, out.diag.newest_alarm
+        if self._seen is None:  # first cycle: whatever happened before the run is not triaged
+            self._events.append((now, f"state {_state_name(state)}"))
+            self._seen = (state, alarm)
+            return
+        last_state, last_alarm = self._seen
+        self._seen = (state, alarm)
+        if state != last_state:
+            self._events.append((now, f"state {_state_name(state)}"))
+        changed = alarm != last_alarm
+        if changed:
+            cls = alarm_class(alarm).name.title()
+            self._events.append((now, f"alarm {alarm_name(alarm)} ({cls})"))
+        flagged = diag.error_active or diag.critical_active
+        left = last_state == PackMLState.EXECUTE and state in _LEFT_EXECUTE
+        cause = alarm != AlarmId.NONE and (
+            (left and (flagged or state in _SUSPENDED))
+            or (changed and alarm_class(alarm) >= AlarmClass.ERROR)
+        )
+        if cause and alarm != self._triaged_alarm:
+            self._request_triage(out, now, gap_ms)
+        elif state == PackMLState.EXECUTE and not flagged:
+            self._triaged_alarm = None  # back in Execute: the episode is over
+
+    def _request_triage(self, out: PlcOutputs, now: float, gap_ms: float) -> None:
+        """Hand the alarm to the decision worker, or queue the rule advice without one."""
+        diag = out.diag
+        self._triaged_alarm = diag.newest_alarm
+        self._report.triage_requests += 1
+        ctx = TriageContext(
+            alarm=diag.newest_alarm,
+            state=out.state,
+            mode=out.mode,
+            error_active=diag.error_active,
+            critical_active=diag.critical_active,
+            pick_step=diag.pick_step,
+            worst_joint=diag.worst_joint,
+            following_error_deg=diag.following_error_deg,
+            events=tuple(f"{t - now:+.2f} s {text}" for t, text in self._events),
+            bridge_gap_ms=gap_ms,
+            bridge_reconnects=self._report.reconnects,
+        )
+        _log.info("alarm %s: triage requested", alarm_name(ctx.alarm))
+        if self._triage_wait is not None:
+            _log.info("alarm %d: triage superseded by a newer alarm", self._triage_wait[1])
+            self._triage_wait = None
+        if self.decision is None:
+            self._triage_out.append(fallback_triage(ctx.alarm, reason="mode off"))
+            return
+        self._triage_wait = (self.decision.submit_triage(ctx), ctx.alarm, now)
+
+    async def _handle_triage(self, now: float) -> None:
+        """Collect the advice (or stop waiting for it) and write the next one (never waits)."""
+        if self.decision is not None:
+            for job, triage in self.decision.poll_triage():
+                if self._triage_wait is not None and job == self._triage_wait[0]:
+                    self._triage_out.append(triage)
+                    self._triage_wait = None
+                else:
+                    _log.info("alarm %d: late or superseded triage dropped", triage.alarm)
+            limit_s = self.decision.triage_deadline_s + TRIAGE_GRACE_S
+            if self._triage_wait is not None and now - self._triage_wait[2] > limit_s:
+                _, alarm, at = self._triage_wait
+                late = fallback_triage(alarm, reason="late", latency_ms=(now - at) * 1000.0)
+                self._triage_out.append(late)
+                self._triage_wait = None
+        if not self._triage_out:
+            return
+        if not self._triage_writable:
+            self._triage_out.clear()
+            return
+        triage = self._triage_out[0]
+        self._triage_seq += 1
+        try:  # a lost connection raises here: the advice stays first and is re-sent
+            await self.client.write_triage(triage.to_msg(self._triage_seq))
+        except UnknownTagError as exc:
+            _log.warning("alarm triage disabled, the PLC has no stTriage: %s", exc)
+            self._triage_writable = False
+            self._triage_out.clear()
+            return
+        self._triage_out.popleft()
+        self._report.triages.append(triage)
+        _log.info(
+            "alarm %s: advice %s (%s, %.2f)",
+            alarm_name(triage.alarm),
+            triage.advice.plc_name,
+            "THX-02" if triage.ai else f"rule: {triage.reason}",
+            triage.confidence,
+        )
 
     def _record(self, out: PlcOutputs, state: TwinState) -> None:
         """Flight recorder: keep the last cycles; dump them when the cell leaves Execute."""

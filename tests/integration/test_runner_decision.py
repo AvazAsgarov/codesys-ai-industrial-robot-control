@@ -15,6 +15,7 @@ from airc.bridge.messages import DecisionSource, Quality, VisionMsg
 from airc.bridge.tags import TagMap
 from airc.decision.result import Decision
 from airc.decision.service import PartRequest
+from airc.decision.triage import Triage, TriageContext, fallback_triage
 from airc.decision.worker import DecisionWorker
 from airc.runner import Runner, RunReport, run_precise
 from airc.twin.scenario import Scenario
@@ -77,6 +78,9 @@ class FakeDecisionService:
             latency_ms=self.delay_s * 1000.0,
             reason="deadline" if fallback else None,
         )
+
+    async def triage(self, ctx: TriageContext, *, deadline_s: float | None = None) -> Triage:
+        return fallback_triage(ctx.alarm, reason="not used here")
 
     async def aclose(self) -> None:
         self.closed = True
