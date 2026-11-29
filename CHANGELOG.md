@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A missing or read-only node on any write other than the triage advice is again a lost
   connection that the runner reconnects from (CODESYS answers BadNodeIdUnknown for a short time
   after a download or online change); only `write_triage` raises `UnknownTagError`.
+- Long runs judge every part: a pool body recycled for a new spawn keeps its part's ground truth
+  (`Twin.recycled_parts`, as it was when recycled), so `quality_correct`, `quality_wrong`,
+  `wrong_bin`, `missed` and `lost` add up to all parts again, not only the last eight per class.
 
 ## [0.7.0] - 2026-11-25
 

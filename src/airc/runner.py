@@ -627,7 +627,7 @@ class Runner:
         report.bin_counts = state.bin_counts
         judge_parts(
             report,
-            self.twin.parts(),
+            [*self.twin.recycled_parts(), *self.twin.parts()],  # recycled bodies: no part lost
             self.twin.geo.belt_surface_z,
             self.twin.cfg.belt.length_mm,
         )

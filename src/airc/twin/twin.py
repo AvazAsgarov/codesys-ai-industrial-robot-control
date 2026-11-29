@@ -146,6 +146,7 @@ class Twin:
         self._kv_over_kp = np.array(self.cfg.servo.kv) / np.array(self.cfg.servo.kp)
         self._nsub = max(1, round(self.cfg.bridge_period_s / self.cfg.physics_timestep_s))
         self._active: dict[int, _Active] = {}
+        self._recycled: list[PartTruth] = []  # truth of recycled parts, as they were recycled
         self._next_pid = 1
         self._held: int | None = None
         self._grip_blocked = False
@@ -194,6 +195,7 @@ class Twin:
             if self._slots[a.slot].cls != cls or pid == self._held:
                 continue
             if a.in_bin is not None or self._part_pos(a.slot)[2] < self.belt_top_m - 0.1:
+                self._recycled.append(self.part(pid))  # its final bin (or spot on the floor)
                 self._park(a.slot)
                 del self._active[pid]
                 return a.slot
@@ -296,8 +298,16 @@ class Twin:
         )
 
     def parts(self) -> list[PartTruth]:
-        """Ground truth of every spawned part."""
+        """Ground truth of every spawned part still in the cell (see :meth:`recycled_parts`)."""
         return [self.part(pid) for pid in sorted(self._active)]
+
+    def recycled_parts(self) -> list[PartTruth]:
+        """Ground truth of the parts whose body was recycled for a new spawn, oldest first.
+
+        The pool has ``pool_per_class`` bodies per class; when it runs out, the oldest part in a
+        bin or on the floor is parked and spawned again. Its truth is kept as it was then.
+        """
+        return list(self._recycled)
 
     # --- robot ----------------------------------------------------------------------------------
     def joint_positions_rad(self) -> FloatArray:
