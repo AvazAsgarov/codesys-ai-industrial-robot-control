@@ -18,8 +18,10 @@ Design: spec §9.
 
 ## Screens
 
-1 Overview · 2 Robot · 3 Vision & AI · 4 Alarms · 5 Trends · 6 Recipes · 7 Production · 8 System.
-Roles: Operator / Maintenance / Engineer (VisuUserMgmt).
+Built (ADR 0010): four pages, Overview ("Sorting cell") · Robot · Alarms · System, generated from
+`hmi/build_screens.py`. The spec's eight screens (adding Vision & AI, Trends, Recipes, Production)
+were not built. Roles: Operator / Maintenance / Engineer, as a PIN login in Structured Text
+(`FB_HmiAccess`, `FB_HmiPanel`), not VisuUserMgmt.
 
 ## Workflow
 

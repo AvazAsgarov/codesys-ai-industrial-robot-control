@@ -133,9 +133,10 @@ the HMI:
 1. **System** page: choose the role, type the PIN on the keypad, press **Log in**.
    Demo PINs (classroom values in `GVL_Config`): Operator **1111**, Maintenance **2222**,
    Engineer **3333**. The top bar shows the user. Each role has the rights of the one before it:
-   Operator runs the cell (Reset, Start, Suspend, Acknowledge); Maintenance adds Clear, the mode,
-   jog and the speed override; Engineer adds the recipes and the shift reset. Stop and Abort work
-   for everyone.
+   Operator runs the cell (Reset, Start, Acknowledge); Maintenance adds Clear, the mode, jog and
+   the speed override; Engineer adds the recipes. Stop and Abort work for everyone. (Suspend,
+   Unsuspend and the shift reset of the statistics are rights in the PLC but have no button on the
+   four pages.)
 2. Bottom bar: **Reset** (Stopped → Idle), then **Start** (Starting → Execute).
 3. Parts come along the belt; the robot sorts them. Overview shows the bin counters, OEE,
    parts per minute, the camera's class and the AI's quality decision.
@@ -155,29 +156,34 @@ Other useful options:
 
 The full classroom demo with what to point out is in [`docs/demo.md`](../demo.md).
 
-THX-02 needs no key (free tier, 60 decisions per minute per IP). With a key, set the environment
-variable `HALX_API_KEY`.
+THX-02 needs internet but no key (free tier, 60 decisions per minute per IP; the hosted model is
+not version-pinned). With a key, set the environment variable `HALX_API_KEY`. Offline, the PLC's
+rule decides every part after the 2.5 s deadline and defective parts are not sorted out (see
+[`docs/demo.md`](../demo.md)).
 
 ## 6. Check that it works
 
 ```powershell
-python tools/uv_run.py pytest                      # ~350 Python tests, a few minutes
+python tools/uv_run.py pytest                      # ~360 Python tests, a few minutes
 python tools/uv_run.py pytest -m codesys tests/integration/test_e2e_local.py -k sorts_by_class -s
 ```
 
 The second command runs a 5-minute end-to-end test against the running soft-PLC (it starts the
-twin and the cell by itself). Expected: about 29 parts spawned, 28 placed, `wrong 0`.
+twin and the cell by itself). Expected: about 30 parts spawned, 29 placed, `wrong 0` (the v0.7.0
+record is in [`docs/verification.md`](../verification.md)).
 
-The PLC itself is tested in CODESYS's simulation with the specs in `tests/plc/*.json` (99 cases);
-those run through the CODESYS MCP toolkit used during development (see
-[`plc/scripts/README.md`](../../plc/scripts/README.md)), not through pytest.
+The PLC itself is tested in CODESYS's simulation with the specs in `tests/plc/*.json` (99 cases
+in 16 files; the last full run, 78/78, was on v0.7.0); those run through the CODESYS MCP toolkit
+used during development (see [`plc/scripts/README.md`](../../plc/scripts/README.md)), not through
+pytest.
 
 ## 7. Daily use and troubleshooting
 
 | Situation | What to do |
 |---|---|
 | HMI page does not load | `airc plc status`; if the PLC is not running: `airc plc start` |
-| Soft-PLC stopped after ~2 h | demo licence: `airc plc stop`, then `airc plc start` (no new deploy needed) |
+| Soft-PLC stopped after ~2 h | demo licence: `airc plc stop`, then `airc plc start` (no new deploy needed); before a demo, restart it anyway |
+| "AI decision late" on every part, AI quality lamps dark | THX-02 is not reachable: check the internet connection, or run with `--decision off` |
 | `plc start` refuses: firewall rule | section 2.3 |
 | Port 8081 or 4840 already in use | another program uses it; stop it, or change `WebServerPortNr` in `config/runtime.yaml` |
 | HMI shows the old screens | the browser cached them: reload the page (Ctrl+F5) |
@@ -203,7 +209,9 @@ into the project as native CODESYS visualizations ([ADR 0010](../adr/0010-operat
 powershell -ExecutionPolicy Bypass -File tools\build_paper.ps1
 ```
 
-Needs Tectonic on `PATH`. Output: `paper\build\main.pdf`.
+Needs Tectonic on `PATH`. Output: `paper\build\main.pdf`. The paper is a draft, not finished: the
+author block, the abstract, the introduction, the related work and the conclusion are placeholders,
+and parts of the other sections still describe the v0.7.0 build (three HMI pages, 78 PLC tests).
 
 ## Configuration reference
 

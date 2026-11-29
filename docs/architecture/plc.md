@@ -31,6 +31,7 @@ kinematics are in [`plc/scripts/README.md`](../../plc/scripts/README.md); design
 | `MainTask` | 4 ms, prio 1, bus cycle task → `PRG_Main`, `PRG_Tests`, `PRG_Recipe_Cell` |
 | `SoftMotion_PlanningTask` | freewheeling, prio 15 |
 | `CommTask` | 50 ms, prio 10 → `PRG_Comm` |
+| `VISU_TASK` | 100 ms, prio 31 → `VisuElems.Visu_Prg` and the generated `PRG_HMI_*` of the four pages |
 
 ## PackML state actions (`FB_SortingCell`)
 
@@ -112,3 +113,7 @@ simulation (see `plc/scripts/README.md`).
 
 Time-based cases use real-time waits; CODESYS's simulation slows down under CPU load, so the waits
 have margin and expectations check steady states.
+
+Recorded results are in [`docs/verification.md`](../verification.md): the last full run is 78/78 on
+v0.7.0 (2026-11-25, the first 12 files); since then single files were re-run (latest on
+2026-11-30), and no run of all 99 cases is recorded yet.

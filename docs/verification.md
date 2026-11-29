@@ -1,12 +1,19 @@
 # Verification and validation (Phase 6)
 
-What was checked on the final build, how, and with what result. Every number comes from a run
-on this laptop (Core Ultra 7 255U, 16 GB, no GPU; CODESYS V3.5 SP22 Patch 4) or from CI.
+What was checked, how, and with what result. Sections 1 to 5 were recorded on the v0.7.0 build
+(2026-11-25); section 6 and the PLC re-runs in section 1 are later (v0.8.0, 2026-11-29/30). Every
+number comes from a run on this laptop (Core Ultra 7 255U, 16 GB, no GPU; CODESYS V3.5 SP22
+Patch 4) or from CI.
 
 ## 1. PLC logic in the CODESYS simulation
 
-78 test cases in 12 files (`tests/plc/*.json`), run with the CODESYS simulation (real compiler,
-real SoftMotion libraries), each file in its own simulation session:
+The specs in `tests/plc/*.json` now hold **99 test cases in 16 files**
+([PLC architecture](architecture/plc.md#simulation-tests)). They run in the CODESYS simulation
+(real compiler, real SoftMotion libraries), each file in its own simulation session, through the
+CODESYS MCP toolkit (not in CI).
+
+**Latest full run: 78 / 78 passed on v0.7.0 (2026-11-25)**, the 78 cases in 12 files that
+existed then:
 
 | File | Cases | Result |
 |---|---|---|
@@ -26,6 +33,16 @@ real SoftMotion libraries), each file in its own simulation session:
 
 Full run of the 77 cases on the Phase 5 build (about 28 minutes), then `hmi` (7/7, one new
 case) and `cell` (9/9) again after the review fixes to the operator panel.
+
+**Since then** (v0.8.0) the files `hmi_access`, `production`, `hmi_ai` and `hmi_review` were
+added and `hmi_access` grew to 10 cases. Recorded runs: `hmi_access` 7/7 (2026-11-29);
+`hmi_access` 10/10, `hmi` 7/7, `production` 3/3 and `hmi_review` 5/5 (2026-11-30, Engineer role,
+PR #15). **No run of all 99 cases is recorded yet**; quote "78/78 passed (v0.7.0, 2026-11-25)"
+for the last full run.
+
+The `HighSpeed` recipe (belt 200 mm/s, robot 800 mm/s) is tested only for writing its values
+(`recipes.json`, `hmi_access.json`); no production run with it is recorded. At about 9 s per pick
+and one part per 1000 mm of belt, 200 mm/s brings a part every 5 s, faster than one robot picks.
 
 ## 2. Python: unit and integration tests
 
@@ -66,7 +83,24 @@ The PLC's bridge watchdog is 500 ms; no run lost the bridge.
 YOLOE visual prompts mAP@0.5 0.997, position error 2.0 mm mean / 3.1 mm p95, box orientation
 1.0° p95; text prompts 0.138; YOLO26 COCO 0.058 (`docs/architecture/vision.md`).
 
-## 6. Reviews
+The end-to-end tests in section 3 and the live runs in section 4 ran without THX-02 (the PLC's
+rule sorted by class) and without defective parts.
+
+## 6. THX-02, live on the free tier (v0.8.0, 2026-11-29)
+
+THX-02 was called live, without an API key, on the hosted free tier:
+
+- Quality on rendered crops of held-out parts (60 parts per seed, 20 ok / 20 rework / 20 scrap),
+  with a reference image of a good part: accuracy 0.92 (seed 401) and 0.95 (seed 402), rework
+  recall 1.00, no good part called defective; API round trip p50 174-177 ms
+  (`experiments/results/quality_thx02_ref_40{1,2}.json`, [quality sorting](architecture/quality.md)).
+- Alarm triage, one synthetic context per alarm type: THX-02 chose the rule's action for 12 of
+  13 (`experiments/results/triage_thx02.json`, [ADR 0006](adr/0006-thx02-hosted-decision-layer.md)).
+
+The cell runs live with THX-02 and defective parts (`p6_quality`, [demo](demo.md)), but no
+end-to-end run of it is recorded as a results file.
+
+## 7. Reviews
 
 Each phase ended with an independent review of the whole branch; findings were fixed test-first
 or recorded. Phase 5: no high-severity findings; the mode selector, the vision warm-up and the
@@ -89,6 +123,11 @@ test harness's decision flag were fixed.
 
 - Simulation only: no real robot, camera or field bus. The vision results hold for rendered
   images; transfer to a real camera is not shown.
-- THX-02 was not run live (no API key on this machine); its request format is checked against
-  one recorded call.
+- Safety is modelled, not certified: the E-stop, door, watchdog and following-error logic is
+  Structured Text in the ordinary PLC tasks, driven by simulated signals
+  ([architecture](architecture/architecture.md#safety-and-security-what-this-is-and-is-not)).
+- OPC UA is anonymous and unencrypted on the loopback interface only
+  ([ADR 0008](adr/0008-softplc-runtime-and-opcua-security.md)).
+- THX-02 is a hosted model that is not version-pinned: its numbers hold for the date they were
+  measured (2026-11-29). It needs internet; offline, the PLC's rule decides.
 - The soft-PLC runs under the CODESYS demo licence (stops after about 2 hours).

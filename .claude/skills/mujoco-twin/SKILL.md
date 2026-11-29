@@ -10,13 +10,17 @@ Design: spec §8, §4.2; ADR 0002.
 ## Conventions
 
 - SI units everywhere (m, kg, s, rad). Z up. World origin at the robot base.
-- MJCF lives in `assets/mjcf/`; names follow `<part>_<role>` (`belt_surface`, `pe1_site`, `cam_overhead`).
+- The MJCF is generated from the PLC geometry by `src/airc/twin/scene.py` (`build_mjcf`); names are
+  short and lower case (`belt`, `cup`, `tcp`, `link1`); cameras `cam_inspect` and `cam_showcase`.
 - Joint servos are position actuators with explicit `kp`, damping, armature, `forcerange`
   (torque limit) and gear. Never teleport joints.
-- Suction gripper: an equality (weld) constraint, active only when vacuum is on and the cup touches a part.
-- Photo-eyes: ray or site sensors. Bins: occupancy from contacts. All are booleans to the PLC.
-- Belt: kinematic surface velocity taken from the PLC conveyor axis.
-- Physics step 2 ms; overhead camera rendered offscreen at about 15 Hz; a showcase camera for the demo video.
+- Suction gripper: an equality (weld) constraint, active only when vacuum is on and a ray down from
+  the cup finds a part top within 5 mm.
+- Photo-eyes: rays across the belt. Bins: a part counts when it rests inside the bin; full at the
+  configured capacity. All are booleans to the PLC.
+- Belt: parts lying on it are moved by the change of the PLC conveyor position.
+- Physics step 2 ms; the inspection camera (25° tilt at PE1) is rendered offscreen once per capture;
+  a showcase camera for the viewer and the demo video.
 
 ## Sync rules
 

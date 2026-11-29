@@ -22,9 +22,9 @@ Structured Text.
 
 ![Operator HMI, live](docs/images/hmi_overview_live.png)
 
-| Digital twin (showcase camera) | Robot page |
+| Digital twin (showcase dressing) | Robot page |
 |---|---|
-| ![Twin](docs/images/twin_showcase_clean.png) | ![Robot page](docs/images/hmi_robot_live.png) |
+| ![Twin](docs/images/twin_cell_render.png) | ![Robot page](docs/images/hmi_robot_live.png) |
 
 | Alarms with AI advice | System: login and recipes |
 |---|---|
@@ -32,18 +32,26 @@ Structured Text.
 
 ## Results
 
-- **Sorting (end to end on the soft-PLC, 5 minutes):**
-  - simulator ground truth: 29 parts, 28 placed, 0 wrong;
-  - camera + YOLOE: 29 parts, 28 placed, 0 wrong.
-- **Quality sorting with defective parts** (camera + YOLOE + THX-02, started from the HMI):
-  26 parts, 23 placed, 22 judged correctly, no stop.
-- **THX-02 quality, measured on held-out parts:** accuracy 0.92 and 0.95. The rework recall is
-  1.00 and the scrap recall is 0.75 and 0.85
-  ([quality architecture](docs/architecture/quality.md)).
+- **Sorting (end to end on the soft-PLC, 5 minutes, v0.7.0):**
+  - simulator ground truth: 30 parts spawned, 29 placed, 0 wrong, 0 missed, 0 lost;
+  - camera + YOLOE: 30 parts captured, 28 placed, 0 wrong, 0 missed, 0 lost.
+- **Live from the HMI (camera + YOLOE, 20 minutes):** 87 parts captured, 78 sorted, 0 wrong,
+  0 missed, 0 lost ([verification](docs/verification.md)).
+- **THX-02 quality, measured on held-out parts (live, 2026-11-29):** accuracy 0.92 and 0.95. The
+  rework recall is 1.00 and the scrap recall is 0.75 and 0.85
+  ([quality architecture](docs/architecture/quality.md)). Alarm triage: THX-02 chose the rule's
+  action for 12 of 13 alarm types.
 - **Vision benchmark (951 rendered parts):** mAP@0.5 of 0.997 and a mean position error of 2.0 mm.
 - **Tests:**
-  - 97 PLC test cases run in the CODESYS simulation (`tests/plc/`);
-  - about 350 Python tests.
+  - 99 PLC test cases in 16 files for the CODESYS simulation (`tests/plc/`); the last full run
+    is 78/78 on v0.7.0 (2026-11-25); later runs are recorded per file
+    ([verification](docs/verification.md));
+  - about 360 Python tests (CI).
+
+Runs end on a timer, so the last parts are still on the belt. Quality sorting with defective
+parts and THX-02 runs live (see the demo), but no end-to-end run of it is recorded as a results
+file yet. Safety logic is modelled, not certified; see
+[safety and security](docs/architecture/architecture.md#safety-and-security-what-this-is-and-is-not).
 
 ## Set it up
 
@@ -51,7 +59,9 @@ Structured Text.
 - Windows 10/11 x64;
 - CODESYS V3.5 SP22 Patch 4 with SoftMotion 4.20 (free, demo mode);
 - Git;
-- uv.
+- uv;
+- internet for THX-02 (free tier, 60 decisions per minute per IP); without it the PLC's rule
+  decides.
 
 The full step-by-step guide is [**docs/user-guide/setup.md**](docs/user-guide/setup.md). AI
 coding agents should also read [**AGENTS.md**](AGENTS.md).
@@ -81,7 +91,7 @@ The classroom demo, and what to point out in it, is in [`docs/demo.md`](docs/dem
 
 - Design: [`docs/specs/2026-11-23-system-design.md`](docs/specs/2026-11-23-system-design.md)
 - Architecture:
-  - [overview](docs/architecture/architecture.md)
+  - [overview, safety and security, glossary](docs/architecture/architecture.md)
   - [PLC](docs/architecture/plc.md)
   - [twin and bridge](docs/architecture/twin-bridge.md)
   - [vision](docs/architecture/vision.md)
