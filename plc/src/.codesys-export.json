@@ -1,6 +1,6 @@
 {
   "project": "C:\\dev\\airc-hmi\\plc\\RobotCell.project",
-  "exported": "2026-11-29T14:18:00.830Z",
+  "exported": "2026-11-29T14:38:21.999Z",
   "files": [
     "Comm/FB_BridgeWatchdog.st",
     "Comm/FB_MessageIntake.st",

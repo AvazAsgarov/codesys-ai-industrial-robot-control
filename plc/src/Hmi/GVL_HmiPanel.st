@@ -14,7 +14,10 @@ VAR_GLOBAL
     iModeSelect : INT := 1;                                // 1 Production, 2 Maintenance, 3 Manual
     // login (FB_HmiAccess)
     iLoginRole : INT := 1;                                 // 1 Operator, 2 Maintenance, 3 Engineer
-    diPin : DINT;                                          // cleared after every login attempt
+    axPinKey : ARRAY[0..9] OF BOOL;                        // keypad digits
+    xPinClear : BOOL;                                      // keypad C: start the PIN again
+    diPin : DINT;                                          // typed PIN, cleared after every login attempt
+    iPinDigits : INT;                                      // digits typed so far (the screen shows only this)
     xLogin : BOOL;
     xLogout : BOOL;
     // maintenance
