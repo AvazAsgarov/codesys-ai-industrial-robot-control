@@ -12,6 +12,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from airc.twin.config import TwinConfig
+from airc.twin.scene import SHOWCASE_GROUP
 
 _GEOM = 5  # mjtObj.mjOBJ_GEOM in the segmentation image
 
@@ -88,6 +89,7 @@ class FrameRenderer:
         self._seg.enable_segmentation_rendering()
         self._options = mujoco.MjvOption()
         self._options.geomgroup[:] = 1  # parts are in their own geom group
+        self._options.geomgroup[SHOWCASE_GROUP] = 0  # the viewer's dressing is not in the image
 
     def render(self, data: mujoco.MjData, rand: Randomisation | None = None) -> Frame:
         """Render the camera for the current state of ``data``."""

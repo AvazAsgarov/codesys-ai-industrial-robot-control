@@ -159,7 +159,8 @@ def _open_viewer(twin: Twin) -> "mujoco.viewer.Handle":
     """The MuJoCo viewer on the twin: 3D view only, with the parts and their defect marks.
 
     The side panels start hidden (Tab / Shift+Tab show them). The viewer shows geom groups 0-2
-    by default; the parts and the defect marks live in their own groups.
+    by default (the cell and its showcase dressing); the parts and the defect marks live in
+    their own groups.
     """
     import mujoco.viewer  # noqa: PLC0415 - GUI libraries only when asked for
 
@@ -213,6 +214,15 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
     record_camera: Annotated[
         str, typer.Option("--record-camera", help="Scene camera to record.")
     ] = "cam_showcase",
+    showcase: Annotated[
+        bool | None,
+        typer.Option(
+            "--showcase/--plain",
+            help="Visual-only dressing for the viewer and the video: stands, photo-eye bodies, "
+            "the camera on its mast, a tiled floor and a sky (default: on with --viewer or "
+            "--record). The inspection camera's images do not change.",
+        ),
+    ] = None,
 ) -> None:
     """Run the digital twin against the soft-PLC through the OPC UA bridge."""
     try:
@@ -228,7 +238,11 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
     if decision_cfg is not None and vision != "yoloe":
         typer.echo("error: --decision needs --vision yoloe (the oracle has no image)", err=True)
         raise typer.Exit(EXIT_CONFIG_ERROR)
-    twin = Twin(cfg=TwinConfig.load(parts=scen.parts), bin_capacity=scen.bin_capacity)
+    twin = Twin(
+        cfg=TwinConfig.load(parts=scen.parts),
+        bin_capacity=scen.bin_capacity,
+        showcase=use_showcase(showcase, viewer=viewer, record=record),
+    )
     client = BridgeClient(
         cfg.plc.opcua_endpoint, TagMap.load(), timeout_s=twin.cfg.bridge_timeout_s
     )
@@ -261,6 +275,11 @@ def run_cell(  # noqa: PLR0913, PLR0917 - one parameter per command-line option
             recorder.close()
             typer.echo(f"video: {recorder.frames_written} frames -> {record}")
     _print_report(report, decisions=decider is not None)
+
+
+def use_showcase(choice: bool | None, *, viewer: bool, record: Path | None) -> bool:
+    """Whether the twin gets the showcase dressing: as chosen, else with a viewer or a video."""
+    return choice if choice is not None else viewer or record is not None
 
 
 def _print_report(report: RunReport, *, decisions: bool) -> None:

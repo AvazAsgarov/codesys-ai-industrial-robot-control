@@ -17,13 +17,31 @@ class _Contacts:
     geom1: _I32
     geom2: _I32
 
+class _Statistic:
+    extent: float
+    center: _F64
+
+class mjtGeom:  # noqa: N801 - MuJoCo's name
+    mjGEOM_CYLINDER: int  # noqa: N815 - MuJoCo's name
+
 class MjModel:
+    stat: _Statistic
+    nq: int
     ngeom: int
     geom_bodyid: _I32
     geom_group: _I32
+    geom_type: _I32
     geom_contype: _I32
     geom_conaffinity: _I32
     geom_pos: _F64
+    geom_size: _F64
+    body_mass: _F64
+    body_ipos: _F64
+    body_iquat: _F64
+    body_inertia: _F64
+    site_bodyid: _I32
+    site_pos: _F64
+    site_quat: _F64
     geom_rgba: NDArray[np.float32]
     body_mocapid: _I32
     nlight: int
@@ -105,5 +123,6 @@ def mj_ray(
     geomid: _I32,
 ) -> float: ...
 def mju_mat2Quat(quat: _F64, mat: _F64) -> None: ...  # noqa: N802 - MuJoCo's name
+def mju_quat2Mat(res: _F64, quat: _F64) -> None: ...  # noqa: N802 - MuJoCo's name
 def mju_negQuat(res: _F64, quat: _F64) -> None: ...  # noqa: N802 - MuJoCo's name
 def mju_mulQuat(res: _F64, quat1: _F64, quat2: _F64) -> None: ...  # noqa: N802 - MuJoCo's name

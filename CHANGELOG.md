@@ -6,6 +6,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Showcase dressing of the twin for the viewer and the video (`airc run --showcase/--plain`, on
+  by default with `--viewer` or `--record`): stands under the robot, the belt and the bins, the
+  photo-eye bodies with their beams, the inspection camera on its mast at the exact `cam_inspect`
+  pose, a tiled floor and a sky. Visual only (geom group 2, no collisions, no new bodies); the
+  inspection camera's renderer leaves that group out and the model keeps the plain model's
+  extent and centre, so `cam_inspect` images stay the same pixel for pixel.
+
+### Changed
+
+- The suction gripper is visible: the flange capsule that hid the cup is shortened and a steel
+  flange plate, a thin tool body with a vacuum port and black rubber bellows lead to the cup.
+  Visual only: the cup geom, the TCP site and the flange body's mass properties are unchanged
+  (explicit inertial of the former plain tool), so the suction ray, the PLC kinematics and the
+  servo dynamics stay as they were. The TCP marker site moved to site group 4 (hidden by default).
+
 ## [0.8.0] - 2026-11-29
 
 ### Added
