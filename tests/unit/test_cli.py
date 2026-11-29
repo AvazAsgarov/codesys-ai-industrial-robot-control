@@ -3,7 +3,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 import airc
-from airc.cli import _decision_config, _decision_worker, app
+from airc.cli import _decision_config, _decision_worker, app, use_showcase
 from airc.common.config import load_config
 from airc.twin.scenario import Scenario
 from tests.conftest import VALID_YAML
@@ -108,3 +108,12 @@ def test_run_goes_on_if_the_warm_up_hangs(capsys):
 
     assert not _wait_for_vision(_Warming(None), timeout_s=0.2)
     assert "not ready" in capsys.readouterr().out
+
+
+def test_showcase_is_on_for_the_viewer_and_the_video(tmp_path):
+    video = tmp_path / "demo.mp4"
+    assert not use_showcase(None, viewer=False, record=None)
+    assert use_showcase(None, viewer=True, record=None)
+    assert use_showcase(None, viewer=False, record=video)
+    assert not use_showcase(False, viewer=True, record=video)  # --plain
+    assert use_showcase(True, viewer=False, record=None)  # --showcase

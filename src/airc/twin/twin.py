@@ -112,6 +112,7 @@ class Twin:
         cfg: TwinConfig | None = None,
         geo: CellGeometry | None = None,
         bin_capacity: int | None = None,
+        showcase: bool = False,
     ) -> None:
         """Build the model.
 
@@ -119,10 +120,14 @@ class Twin:
             cfg: Twin configuration (default: ``config/twin.yaml``).
             geo: Cell geometry (default: from the PLC sources).
             bin_capacity: Override of ``cfg.bins.capacity``.
+            showcase: Add the visual-only showcase dressing (viewer and video; the inspection
+                camera's images do not change).
         """
         self.cfg = cfg if cfg is not None else TwinConfig.load()
         self.geo = geo if geo is not None else CellGeometry.from_plc_sources()
-        self.model = mujoco.MjModel.from_xml_string(build_mjcf(self.geo, self.cfg))
+        self.model = mujoco.MjModel.from_xml_string(
+            build_mjcf(self.geo, self.cfg, showcase=showcase)
+        )
         self.data = mujoco.MjData(self.model)
         self.capacity = bin_capacity if bin_capacity is not None else self.cfg.bins.capacity
         self._slots: list[PartSlot] = part_slots(self.cfg)
