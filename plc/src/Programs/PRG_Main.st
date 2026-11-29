@@ -75,7 +75,9 @@ IF xAlarmAck THEN
     GVL_Hmi.xAlarmAck := FALSE;
 END_IF
 fbStats(eState := fbCell.eState,
-        uiGoodBins := fbCell.BinCount(E_Bin.TypeA) + fbCell.BinCount(E_Bin.TypeB) + fbCell.BinCount(E_Bin.TypeC),
+        uiTypeABin := fbCell.BinCount(E_Bin.TypeA),
+        uiTypeBBin := fbCell.BinCount(E_Bin.TypeB),
+        uiTypeCBin := fbCell.BinCount(E_Bin.TypeC),
         uiReworkBin := fbCell.BinCount(E_Bin.Rework),
         uiScrapBin := fbCell.BinCount(E_Bin.Scrap),
         uiQuarantineBin := fbCell.BinCount(E_Bin.Quarantine),

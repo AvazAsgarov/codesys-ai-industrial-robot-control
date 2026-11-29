@@ -96,32 +96,32 @@
    ],
    "items": [
     {
-     "label": "P1 Emergency stop pressed",
+     "label": "Emergency stop pressed",
      "on": "GVL_HmiView.axAlarm[1]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Safety door open",
+     "label": "Safety door open",
      "on": "GVL_HmiView.axAlarm[2]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Twin bridge lost",
+     "label": "Twin bridge lost",
      "on": "GVL_HmiView.axAlarm[3]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Robot axis group error",
+     "label": "Robot axis error",
      "on": "GVL_HmiView.axAlarm[4]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Following error fault",
+     "label": "Following error fault",
      "on": "GVL_HmiView.axAlarm[7]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Joint feedback stale",
+     "label": "Joint feedback stale",
      "on": "GVL_HmiView.axAlarm[8]",
      "tone": "alarm"
     }
@@ -139,22 +139,22 @@
    ],
    "items": [
     {
-     "label": "P2 Conveyor axis error",
+     "label": "Conveyor axis error",
      "on": "GVL_HmiView.axAlarm[5]",
      "tone": "alarm"
     },
     {
-     "label": "P2 No vacuum at grip",
+     "label": "No vacuum at grip",
      "on": "GVL_HmiView.axAlarm[9]",
      "tone": "alarm"
     },
     {
-     "label": "P2 Vacuum lost in transfer",
+     "label": "Vacuum lost in transfer",
      "on": "GVL_HmiView.axAlarm[10]",
      "tone": "alarm"
     },
     {
-     "label": "P2 Part queue full",
+     "label": "Part queue full",
      "on": "GVL_HmiView.axAlarm[16]",
      "tone": "alarm"
     }
@@ -172,32 +172,32 @@
    ],
    "items": [
     {
-     "label": "P3 Following error warning",
+     "label": "Following error warning",
      "on": "GVL_HmiView.axAlarm[6]",
      "tone": "warn"
     },
     {
-     "label": "P3 Part passed unpicked",
+     "label": "Part passed unpicked",
      "on": "GVL_HmiView.axAlarm[11]",
      "tone": "warn"
     },
     {
-     "label": "P3 A bin is full",
+     "label": "A bin is full",
      "on": "GVL_HmiView.axAlarm[12]",
      "tone": "warn"
     },
     {
-     "label": "P3 No vision result",
+     "label": "No vision result",
      "on": "GVL_HmiView.axAlarm[13]",
      "tone": "warn"
     },
     {
-     "label": "P3 AI decision late",
+     "label": "AI decision late",
      "on": "GVL_HmiView.axAlarm[14]",
      "tone": "warn"
     },
     {
-     "label": "P3 Low vision confidence",
+     "label": "Low vision confidence",
      "on": "GVL_HmiView.axAlarm[15]",
      "tone": "warn"
     }
@@ -205,7 +205,7 @@
   },
   {
    "type": "status",
-   "title": "AI advice for the alarm (THX-02 or rule)",
+   "title": "AI advice for the alarm",
    "icon": "info",
    "at": [
     1,

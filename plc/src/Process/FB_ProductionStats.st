@@ -6,6 +6,8 @@
               performance = parts per minute / GVL_Params.rNominalPartsPerMin (max 1);
               quality = good parts (type bins) / all placed parts.
               History: parts placed and the largest following error per bucket (tBucket), last 12.
+              Counts grow by the parts placed into each bin; emptying a bin adds nothing and
+              keeps the shift's counts.
     Inputs  : eState; cumulative bin counts (good = TypeA..C); lrFollowErr (worst joint) [deg];
               xReset (shift reset, one cycle); tBucket (history bucket, default 1 minute)
     Outputs : counts, rates and history (see VAR_OUTPUT)
@@ -13,7 +15,9 @@
 FUNCTION_BLOCK FB_ProductionStats
 VAR_INPUT
     eState : E_PackMLState;
-    uiGoodBins : UINT;
+    uiTypeABin : UINT;
+    uiTypeBBin : UINT;
+    uiTypeCBin : UINT;
     uiReworkBin : UINT;
     uiScrapBin : UINT;
     uiQuarantineBin : UINT;
@@ -38,10 +42,9 @@ VAR_OUTPUT
 END_VAR
 VAR
     xInit : BOOL;
-    uiBaseGood : UINT;
-    uiBaseRework : UINT;
-    uiBaseScrap : UINT;
-    uiBaseQuarantine : UINT;
+    auiLast : ARRAY[1..6] OF UINT;      // bin counts last cycle: TypeA, TypeB, TypeC, Rework, Scrap, Quarantine
+    auiNow : ARRAY[1..6] OF UINT;
+    auiAdded : ARRAY[1..6] OF UINT;     // parts placed since the last cycle
     tNow : TIME;
     tLast : TIME;
     tDelta : TIME;
@@ -58,11 +61,18 @@ VAR CONSTANT
 END_VAR
 
 tNow := TIME();
+auiNow[1] := uiTypeABin;
+auiNow[2] := uiTypeBBin;
+auiNow[3] := uiTypeCBin;
+auiNow[4] := uiReworkBin;
+auiNow[5] := uiScrapBin;
+auiNow[6] := uiQuarantineBin;
 IF NOT xInit OR xReset THEN
-    uiBaseGood := uiGoodBins;
-    uiBaseRework := uiReworkBin;
-    uiBaseScrap := uiScrapBin;
-    uiBaseQuarantine := uiQuarantineBin;
+    auiLast := auiNow;
+    uiGood := 0;
+    uiRework := 0;
+    uiScrap := 0;
+    uiQuarantine := 0;
     tExecute := T#0S;
     tPlanned := T#0S;
     tInBucket := T#0S;
@@ -75,16 +85,19 @@ IF NOT xInit OR xReset THEN
     tLast := tNow;
     xInit := TRUE;
 END_IF
-// a bin emptied below its baseline: count from its new level
-IF uiGoodBins < uiBaseGood THEN uiBaseGood := uiGoodBins; END_IF
-IF uiReworkBin < uiBaseRework THEN uiBaseRework := uiReworkBin; END_IF
-IF uiScrapBin < uiBaseScrap THEN uiBaseScrap := uiScrapBin; END_IF
-IF uiQuarantineBin < uiBaseQuarantine THEN uiBaseQuarantine := uiQuarantineBin; END_IF
-
-uiGood := uiGoodBins - uiBaseGood;
-uiRework := uiReworkBin - uiBaseRework;
-uiScrap := uiScrapBin - uiBaseScrap;
-uiQuarantine := uiQuarantineBin - uiBaseQuarantine;
+// parts placed since the last cycle; a count that went down (bin emptied) adds nothing
+FOR i := 1 TO 6 DO
+    IF auiNow[i] > auiLast[i] THEN
+        auiAdded[i] := auiNow[i] - auiLast[i];
+    ELSE
+        auiAdded[i] := 0;
+    END_IF
+END_FOR
+auiLast := auiNow;
+uiGood := uiGood + auiAdded[1] + auiAdded[2] + auiAdded[3];
+uiRework := uiRework + auiAdded[4];
+uiScrap := uiScrap + auiAdded[5];
+uiQuarantine := uiQuarantine + auiAdded[6];
 uiTotal := uiGood + uiRework + uiScrap + uiQuarantine;
 
 tDelta := tNow - tLast;
@@ -132,4 +145,7 @@ IF tBucket > T#0S AND tInBucket >= tBucket THEN
     uiBucketStartTotal := uiTotal;
     rBucketMaxErr := 0;
     tInBucket := tInBucket - tBucket;
+    IF tInBucket >= tBucket THEN   // a long pause or a shorter bucket: start afresh, no catch-up
+        tInBucket := T#0S;
+    END_IF
 END_IF

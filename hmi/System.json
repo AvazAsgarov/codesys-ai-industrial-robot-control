@@ -125,6 +125,7 @@
   {
    "type": "buttons",
    "title": "Session",
+   "icon": "user",
    "at": [
     4,
     3,
@@ -156,12 +157,12 @@
    ],
    "items": [
     {
-     "label": "Not logged in: Stop and Abort only",
+     "label": "Nobody: only Stop and Abort",
      "on": "GVL_HmiView.xLoggedOut",
      "tone": "warn"
     },
     {
-     "label": "Operator: run the cell",
+     "label": "Operator: runs the cell",
      "on": "GVL_HmiView.xRoleOperator",
      "tone": "accent"
     },
@@ -190,7 +191,7 @@
    "variable": "GVL_HmiPanel.iRecipeSelect",
    "options": [
     "Standard",
-    "HighSpeed"
+    "High speed"
    ],
    "values": [
     "0",
@@ -199,7 +200,8 @@
   },
   {
    "type": "buttons",
-   "title": "Recipe",
+   "title": "Load recipe",
+   "icon": "recipe",
    "at": [
     5,
     6,
@@ -216,7 +218,7 @@
   },
   {
    "type": "value",
-   "title": "Belt speed (recipe)",
+   "title": "Belt speed",
    "icon": "speed",
    "at": [
     7,
@@ -230,7 +232,7 @@
   },
   {
    "type": "value",
-   "title": "Robot speed (recipe)",
+   "title": "Robot speed",
    "icon": "speed",
    "at": [
     10,

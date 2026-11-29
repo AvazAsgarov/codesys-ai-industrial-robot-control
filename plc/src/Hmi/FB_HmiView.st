@@ -9,7 +9,9 @@
               (all read only)
     Outputs : GVL_HmiView
     Triage  : the advice is shown only while the alarm it answers is pending (active or not yet
-              acknowledged).
+              acknowledged); an unknown alarm id is ignored. When that alarm stops being pending
+              the advice is consumed (set to None), so a recurrence of the alarm shows nothing
+              until the bridge sends new advice.
 *)
 FUNCTION_BLOCK FB_HmiView
 VAR_IN_OUT
@@ -21,6 +23,9 @@ VAR
     i : INT;
     stAlarm : ST_Alarm;
     stTriageAlarm : ST_Alarm;
+    iTriageRow : INT;           // ALARM_ROWS index of the triaged alarm, 0 = unknown id
+    xTriagePending : BOOL;
+    xTriageWasPending : BOOL;
 END_VAR
 VAR CONSTANT
     BELT_RUNNING_MM_S : LREAL := 1.0;  // the belt counts as running above this speed
@@ -174,18 +179,31 @@ GVL_HmiView.rDecisionProbPct := GVL_Bridge.stDecision.rQualityProb * 100.0;
 GVL_HmiView.udiAiDecisions := Cell.AiDecisions();
 GVL_HmiView.udiFallbacks := Cell.Fallbacks();
 
-// alarm triage: advisory, shown while its alarm is pending
-stTriageAlarm := Cell.AlarmState(GVL_Bridge.stTriage.eAlarm);
-GVL_HmiView.xTriageValid := GVL_Bridge.stTriage.eAdvice <> E_TriageAdvice.None
-                            AND GVL_Bridge.stTriage.eAlarm <> E_AlarmId.None
-                            AND (stTriageAlarm.xActive OR NOT stTriageAlarm.xAcked);
+// alarm triage: advisory, shown while its alarm is pending (the id comes over OPC UA: look it
+// up instead of indexing with it)
+iTriageRow := 0;
+FOR i := 1 TO 16 DO
+    IF ALARM_ROWS[i] = GVL_Bridge.stTriage.eAlarm THEN
+        iTriageRow := i;
+    END_IF
+END_FOR
+xTriagePending := FALSE;
+IF iTriageRow > 0 THEN
+    stTriageAlarm := Cell.AlarmState(ALARM_ROWS[iTriageRow]);
+    xTriagePending := stTriageAlarm.xActive OR NOT stTriageAlarm.xAcked;
+END_IF
+IF xTriageWasPending AND NOT xTriagePending THEN
+    GVL_Bridge.stTriage.eAdvice := E_TriageAdvice.None;    // episode over: consume the advice
+END_IF
+xTriageWasPending := xTriagePending;
+GVL_HmiView.xTriageValid := xTriagePending AND GVL_Bridge.stTriage.eAdvice <> E_TriageAdvice.None;
 FOR i := 1 TO 8 DO
     GVL_HmiView.axTriage[i] := GVL_HmiView.xTriageValid AND GVL_Bridge.stTriage.eAdvice = TRIAGE_ROWS[i];
 END_FOR
 GVL_HmiView.rTriageConfPct := GVL_Bridge.stTriage.rConfidence * 100.0;
 GVL_HmiView.xTriageAi := GVL_HmiView.xTriageValid AND GVL_Bridge.stTriage.xAi;
 IF GVL_HmiView.xTriageValid THEN
-    GVL_HmiView.sTriageAlarm := GVL_AlarmDefs.aDefs[GVL_Bridge.stTriage.eAlarm].sText;
+    GVL_HmiView.sTriageAlarm := GVL_AlarmDefs.aDefs[ALARM_ROWS[iTriageRow]].sText;
 ELSE
     GVL_HmiView.sTriageAlarm := 'No alarm to advise on';
 END_IF

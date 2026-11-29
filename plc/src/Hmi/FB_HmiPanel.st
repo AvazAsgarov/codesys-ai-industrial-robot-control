@@ -7,6 +7,9 @@
     Rights  : everyone: Stop, Abort (safety). Operator: Reset, Start, Suspend, Unsuspend,
               Acknowledge. Maintenance and Engineer: + Clear, mode, jog, speed override,
               recipe apply, shift reset. A refused command sets sDenied with the reason.
+    Jog     : the panel's jog buttons act only after all of them were released once since the
+              login, so a button stuck from a lost web client never moves the robot by itself;
+              a press counts as activity, a held button does not keep the session alive.
     Modes   : iModeSelect 1 Production, 2 Maintenance, 3 Manual; requested only in Stopped, Idle
               or Aborted; the selector always shows GVL_Hmi.eModeRequest.
     Recipes : ApplyRecipe writes GVL_Recipe_Cell.aRecipes[i] to GVL_Params (Stopped or Idle only).
@@ -22,7 +25,7 @@ VAR_OUTPUT
     axJogPlus : ARRAY[1..6] OF BOOL;
     axJogMinus : ARRAY[1..6] OF BOOL;
     xShiftReset : BOOL;
-    iActiveRecipe : INT;       // 0 Standard (the parameters' defaults), 1 HighSpeed
+    iActiveRecipe : INT;       // 0 Standard, 1 HighSpeed (retained in GVL_Params)
 END_VAR
 VAR
     fbAccess : FB_HmiAccess;
@@ -41,6 +44,7 @@ VAR
     rLastOverride : REAL := 1.0;
     xStoppedOrIdle : BOOL;
     xPanelJog : BOOL;
+    xJogArmed : BOOL;          // every panel jog button released once since this login
     i : INT;
 END_VAR
 VAR CONSTANT
@@ -140,18 +144,28 @@ END_IF
 GVL_HmiPanel.rOverride := GVL_Hmi.rOverride;
 rLastOverride := GVL_Hmi.rOverride;
 
-// jog: the panel's buttons act only for Maintenance; OPC UA jog (GVL_Hmi) passes through
+// jog: the panel's buttons act only for Maintenance and only once armed (see the header);
+// OPC UA jog (GVL_Hmi) passes through
 xPanelJog := FALSE;
 FOR i := 1 TO 6 DO
-    axJogPlus[i] := GVL_Hmi.axJogPlus[i] OR (GVL_HmiPanel.axJogPlus[i] AND xMayMaintain);
-    axJogMinus[i] := GVL_Hmi.axJogMinus[i] OR (GVL_HmiPanel.axJogMinus[i] AND xMayMaintain);
     xPanelJog := xPanelJog OR GVL_HmiPanel.axJogPlus[i] OR GVL_HmiPanel.axJogMinus[i];
 END_FOR
+IF NOT xMayMaintain THEN
+    xJogArmed := FALSE;
+ELSIF NOT xPanelJog THEN
+    xJogArmed := TRUE;
+END_IF
+FOR i := 1 TO 6 DO
+    axJogPlus[i] := GVL_Hmi.axJogPlus[i] OR (GVL_HmiPanel.axJogPlus[i] AND xJogArmed);
+    axJogMinus[i] := GVL_Hmi.axJogMinus[i] OR (GVL_HmiPanel.axJogMinus[i] AND xJogArmed);
+END_FOR
 rtJog(CLK := xPanelJog);
-IF rtJog.Q AND NOT xMayMaintain THEN
-    fbAccess.Deny(NEED_MAINTENANCE);
-ELSIF xPanelJog AND xMayMaintain THEN
-    fbAccess.Touch();
+IF rtJog.Q THEN
+    IF xJogArmed THEN
+        fbAccess.Touch();
+    ELSIF NOT xMayMaintain THEN
+        fbAccess.Deny(NEED_MAINTENANCE);
+    END_IF
 END_IF
 
 // recipes: Maintenance, only while the cell is stopped or idle
@@ -177,6 +191,7 @@ IF rtShift.Q THEN
     END_IF
 END_IF
 
+iActiveRecipe := GVL_Params.iActiveRecipe;
 sDenied := fbAccess.sDenied;
 GVL_HmiPanel.xStart := FALSE;
 GVL_HmiPanel.xStop := FALSE;

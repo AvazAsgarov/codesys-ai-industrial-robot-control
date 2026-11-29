@@ -18,4 +18,4 @@ GVL_Params.tVacuumTimeout := GVL_Recipe_Cell.aRecipes[iIndex].tVacuumTimeout;
 GVL_Params.lrFollowErrWarn := GVL_Recipe_Cell.aRecipes[iIndex].lrFollowErrWarn;
 GVL_Params.lrFollowErrFault := GVL_Recipe_Cell.aRecipes[iIndex].lrFollowErrFault;
 GVL_Params.tFeedbackTimeout := GVL_Recipe_Cell.aRecipes[iIndex].tFeedbackTimeout;
-iActiveRecipe := iIndex;
+GVL_Params.iActiveRecipe := iIndex;

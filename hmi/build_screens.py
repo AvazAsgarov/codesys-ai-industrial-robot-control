@@ -24,7 +24,7 @@ ALARMS = [
     ("Emergency stop pressed", "critical"),
     ("Safety door open", "critical"),
     ("Twin bridge lost", "critical"),
-    ("Robot axis group error", "critical"),
+    ("Robot axis error", "critical"),
     ("Conveyor axis error", "error"),
     ("Following error warning", "warning"),
     ("Following error fault", "critical"),
@@ -38,7 +38,6 @@ ALARMS = [
     ("Low vision confidence", "warning"),
     ("Part queue full", "error"),
 ]
-PREFIX = {"critical": "P1", "error": "P2", "warning": "P3"}
 TONE = {"critical": "alarm", "error": "alarm", "warning": "warn"}
 TRIAGE = [
     "Release the emergency stop",
@@ -56,10 +55,10 @@ JOINT_RANGE = (180, 180, 180, 360, 180, 360)  # bar scale per joint [deg]: wrist
 
 
 def alarm_lamps(rows: Iterable[int]) -> list[dict[str, str]]:
-    """Alarm rows as lamps (lit while active or unacknowledged), with the priority prefix."""
+    """Alarm rows as lamps (lit while active or unacknowledged); the card gives the priority."""
     return [
         {
-            "label": f"{PREFIX[ALARMS[i - 1][1]]} {ALARMS[i - 1][0]}",
+            "label": ALARMS[i - 1][0],
             "on": f"GVL_HmiView.axAlarm[{i}]",
             "tone": TONE[ALARMS[i - 1][1]],
         }
@@ -115,12 +114,10 @@ def bin_card(i: int) -> dict:
     return {
         "type": "value",
         "title": BINS[i],
-        "at": [1 + 2 * i, 3, 2, 3],
+        "at": [1 + 2 * i, 4, 2, 2],
         "value": f"PRG_Main.fbCell.aBins[{i}].uiCount",
         "unit": "pcs",
         "decimals": 0,
-        "min": 0,
-        "max": 30,
         "bands": [{"from": 0, "tone": "accent"}, {"from": 27, "tone": "warn"}],
     }
 
@@ -134,7 +131,7 @@ overview = page(
         {
             "type": "line",
             "title": "Line",
-            "at": [1, 1, 12, 2],
+            "at": [1, 1, 12, 3],
             "stations": [
                 {
                     "name": "Conveyor",
@@ -186,7 +183,7 @@ overview = page(
             "type": "value",
             "title": "Efficiency (OEE)",
             "icon": "power",
-            "at": [1, 6, 3, 3],
+            "at": [1, 6, 2, 3],
             "value": "GVL_HmiView.rOeePct",
             "unit": "%",
             "decimals": 0,
@@ -197,7 +194,7 @@ overview = page(
             "type": "value",
             "title": "Parts per minute",
             "icon": "speed",
-            "at": [4, 6, 3, 3],
+            "at": [3, 6, 2, 3],
             "value": "GVL_HmiView.rPartsPerMin",
             "unit": "/min",
             "decimals": 1,
@@ -206,16 +203,24 @@ overview = page(
         },
         {
             "type": "status",
-            "title": "Camera and AI",
+            "title": "Camera sees",
             "icon": "info",
-            "at": [7, 6, 3, 3],
+            "at": [5, 6, 3, 3],
             "items": [
-                {"label": "Camera: box", "on": "GVL_HmiView.axVisionClass[0]", "tone": "accent"},
-                {"label": "Camera: jar", "on": "GVL_HmiView.axVisionClass[1]", "tone": "accent"},
-                {"label": "Camera: can", "on": "GVL_HmiView.axVisionClass[2]", "tone": "accent"},
-                {"label": "AI: quality ok", "on": "GVL_HmiView.axDecisionQuality[1]"},
-                {"label": "AI: rework", "on": "GVL_HmiView.axDecisionQuality[2]", "tone": "warn"},
-                {"label": "AI: scrap", "on": "GVL_HmiView.axDecisionQuality[3]", "tone": "warn"},
+                {"label": "Box", "on": "GVL_HmiView.axVisionClass[0]", "tone": "accent"},
+                {"label": "Jar", "on": "GVL_HmiView.axVisionClass[1]", "tone": "accent"},
+                {"label": "Can", "on": "GVL_HmiView.axVisionClass[2]", "tone": "accent"},
+            ],
+        },
+        {
+            "type": "status",
+            "title": "AI quality",
+            "icon": "check",
+            "at": [8, 6, 2, 3],
+            "items": [
+                {"label": "Good", "on": "GVL_HmiView.axDecisionQuality[1]"},
+                {"label": "Rework", "on": "GVL_HmiView.axDecisionQuality[2]", "tone": "warn"},
+                {"label": "Scrap", "on": "GVL_HmiView.axDecisionQuality[3]", "tone": "warn"},
             ],
         },
         {
@@ -265,12 +270,12 @@ robot = page(
                         {
                             "label": f"J{j} -",
                             "variable": f"GVL_HmiPanel.axJogMinus[{j}]",
-                            "mode": "tap",
+                            "action": "tap",
                         },
                         {
                             "label": f"J{j} +",
                             "variable": f"GVL_HmiPanel.axJogPlus[{j}]",
-                            "mode": "tap",
+                            "action": "tap",
                         },
                     )
                 ],
@@ -295,14 +300,9 @@ robot = page(
                 {"label": "Moving", "off": "At rest", "on": "GVL_HmiView.xRobotMoving"},
                 {"label": "Vacuum on", "off": "Vacuum off", "on": "GVL_Bridge.xVacuumOn"},
                 {
-                    "label": "Following error warning",
+                    "label": "Following error",
                     "on": "GVL_HmiView.axAlarmActive[6]",
                     "tone": "warn",
-                },
-                {
-                    "label": "Following error fault",
-                    "on": "GVL_HmiView.axAlarmActive[7]",
-                    "tone": "alarm",
                 },
             ],
         },
@@ -325,8 +325,6 @@ robot = page(
             "value": "GVL_HmiView.arFollowErrHistory[12]",
             "unit": "deg",
             "decimals": 2,
-            "min": 0,
-            "max": 6,
             "bands": [
                 {"from": 0, "tone": "accent"},
                 {"from": 2, "tone": "warn"},
@@ -341,8 +339,6 @@ robot = page(
             "value": "GVL_Bridge.lrBeltVel",
             "unit": "mm/s",
             "decimals": 0,
-            "min": 0,
-            "max": 250,
         },
     ],
 )
@@ -376,7 +372,7 @@ alarms = page(
         },
         {
             "type": "status",
-            "title": "AI advice for the alarm (THX-02 or rule)",
+            "title": "AI advice for the alarm",
             "icon": "info",
             "at": [1, 5, 8, 4],
             "items": [
@@ -426,6 +422,7 @@ system = page(
         {
             "type": "buttons",
             "title": "Session",
+            "icon": "user",
             "at": [4, 3, 3, 3],
             "items": [
                 {"label": "Log in", "variable": "GVL_HmiPanel.xLogin", "icon": "login"},
@@ -439,12 +436,12 @@ system = page(
             "at": [7, 1, 6, 5],
             "items": [
                 {
-                    "label": "Not logged in: Stop and Abort only",
+                    "label": "Nobody: only Stop and Abort",
                     "on": "GVL_HmiView.xLoggedOut",
                     "tone": "warn",
                 },
                 {
-                    "label": "Operator: run the cell",
+                    "label": "Operator: runs the cell",
                     "on": "GVL_HmiView.xRoleOperator",
                     "tone": "accent",
                 },
@@ -466,18 +463,19 @@ system = page(
             "icon": "recipe",
             "at": [1, 6, 4, 3],
             "variable": "GVL_HmiPanel.iRecipeSelect",
-            "options": ["Standard", "HighSpeed"],
+            "options": ["Standard", "High speed"],
             "values": ["0", "1"],
         },
         {
             "type": "buttons",
-            "title": "Recipe",
+            "title": "Load recipe",
+            "icon": "recipe",
             "at": [5, 6, 2, 3],
             "items": [{"label": "Apply", "variable": "GVL_HmiPanel.xRecipeApply", "icon": "check"}],
         },
         {
             "type": "value",
-            "title": "Belt speed (recipe)",
+            "title": "Belt speed",
             "icon": "speed",
             "at": [7, 6, 3, 3],
             "value": "GVL_HmiView.rBeltSpeed",
@@ -486,7 +484,7 @@ system = page(
         },
         {
             "type": "value",
-            "title": "Robot speed (recipe)",
+            "title": "Robot speed",
             "icon": "speed",
             "at": [10, 6, 3, 3],
             "value": "GVL_HmiView.rLinVelocity",

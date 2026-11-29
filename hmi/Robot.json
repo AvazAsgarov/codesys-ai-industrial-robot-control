@@ -188,32 +188,32 @@
     {
      "label": "J1 -",
      "variable": "GVL_HmiPanel.axJogMinus[1]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J1 +",
      "variable": "GVL_HmiPanel.axJogPlus[1]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J2 -",
      "variable": "GVL_HmiPanel.axJogMinus[2]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J2 +",
      "variable": "GVL_HmiPanel.axJogPlus[2]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J3 -",
      "variable": "GVL_HmiPanel.axJogMinus[3]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J3 +",
      "variable": "GVL_HmiPanel.axJogPlus[3]",
-     "mode": "tap"
+     "action": "tap"
     }
    ]
   },
@@ -231,32 +231,32 @@
     {
      "label": "J4 -",
      "variable": "GVL_HmiPanel.axJogMinus[4]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J4 +",
      "variable": "GVL_HmiPanel.axJogPlus[4]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J5 -",
      "variable": "GVL_HmiPanel.axJogMinus[5]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J5 +",
      "variable": "GVL_HmiPanel.axJogPlus[5]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J6 -",
      "variable": "GVL_HmiPanel.axJogMinus[6]",
-     "mode": "tap"
+     "action": "tap"
     },
     {
      "label": "J6 +",
      "variable": "GVL_HmiPanel.axJogPlus[6]",
-     "mode": "tap"
+     "action": "tap"
     }
    ]
   },
@@ -288,14 +288,9 @@
      "on": "GVL_Bridge.xVacuumOn"
     },
     {
-     "label": "Following error warning",
+     "label": "Following error",
      "on": "GVL_HmiView.axAlarmActive[6]",
      "tone": "warn"
-    },
-    {
-     "label": "Following error fault",
-     "on": "GVL_HmiView.axAlarmActive[7]",
-     "tone": "alarm"
     }
    ]
   },
@@ -328,8 +323,6 @@
    "value": "GVL_HmiView.arFollowErrHistory[12]",
    "unit": "deg",
    "decimals": 2,
-   "min": 0,
-   "max": 6,
    "bands": [
     {
      "from": 0,
@@ -357,9 +350,7 @@
    ],
    "value": "GVL_Bridge.lrBeltVel",
    "unit": "mm/s",
-   "decimals": 0,
-   "min": 0,
-   "max": 250
+   "decimals": 0
   }
  ]
 }

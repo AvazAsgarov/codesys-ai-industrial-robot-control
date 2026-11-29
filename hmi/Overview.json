@@ -91,7 +91,7 @@
     1,
     1,
     12,
-    2
+    3
    ],
    "stations": [
     {
@@ -144,15 +144,13 @@
    "title": "Type A (box)",
    "at": [
     1,
-    3,
+    4,
     2,
-    3
+    2
    ],
    "value": "PRG_Main.fbCell.aBins[0].uiCount",
    "unit": "pcs",
    "decimals": 0,
-   "min": 0,
-   "max": 30,
    "bands": [
     {
      "from": 0,
@@ -169,15 +167,13 @@
    "title": "Type B (jar)",
    "at": [
     3,
-    3,
+    4,
     2,
-    3
+    2
    ],
    "value": "PRG_Main.fbCell.aBins[1].uiCount",
    "unit": "pcs",
    "decimals": 0,
-   "min": 0,
-   "max": 30,
    "bands": [
     {
      "from": 0,
@@ -194,15 +190,13 @@
    "title": "Type C (can)",
    "at": [
     5,
-    3,
+    4,
     2,
-    3
+    2
    ],
    "value": "PRG_Main.fbCell.aBins[2].uiCount",
    "unit": "pcs",
    "decimals": 0,
-   "min": 0,
-   "max": 30,
    "bands": [
     {
      "from": 0,
@@ -219,15 +213,13 @@
    "title": "Rework",
    "at": [
     7,
-    3,
+    4,
     2,
-    3
+    2
    ],
    "value": "PRG_Main.fbCell.aBins[3].uiCount",
    "unit": "pcs",
    "decimals": 0,
-   "min": 0,
-   "max": 30,
    "bands": [
     {
      "from": 0,
@@ -244,15 +236,13 @@
    "title": "Scrap",
    "at": [
     9,
-    3,
+    4,
     2,
-    3
+    2
    ],
    "value": "PRG_Main.fbCell.aBins[4].uiCount",
    "unit": "pcs",
    "decimals": 0,
-   "min": 0,
-   "max": 30,
    "bands": [
     {
      "from": 0,
@@ -269,15 +259,13 @@
    "title": "Quarantine",
    "at": [
     11,
-    3,
+    4,
     2,
-    3
+    2
    ],
    "value": "PRG_Main.fbCell.aBins[5].uiCount",
    "unit": "pcs",
    "decimals": 0,
-   "min": 0,
-   "max": 30,
    "bands": [
     {
      "from": 0,
@@ -296,7 +284,7 @@
    "at": [
     1,
     6,
-    3,
+    2,
     3
    ],
    "value": "GVL_HmiView.rOeePct",
@@ -310,9 +298,9 @@
    "title": "Parts per minute",
    "icon": "speed",
    "at": [
-    4,
-    6,
     3,
+    6,
+    2,
     3
    ],
    "value": "GVL_HmiView.rPartsPerMin",
@@ -323,41 +311,54 @@
   },
   {
    "type": "status",
-   "title": "Camera and AI",
+   "title": "Camera sees",
    "icon": "info",
    "at": [
-    7,
+    5,
     6,
     3,
     3
    ],
    "items": [
     {
-     "label": "Camera: box",
+     "label": "Box",
      "on": "GVL_HmiView.axVisionClass[0]",
      "tone": "accent"
     },
     {
-     "label": "Camera: jar",
+     "label": "Jar",
      "on": "GVL_HmiView.axVisionClass[1]",
      "tone": "accent"
     },
     {
-     "label": "Camera: can",
+     "label": "Can",
      "on": "GVL_HmiView.axVisionClass[2]",
      "tone": "accent"
-    },
+    }
+   ]
+  },
+  {
+   "type": "status",
+   "title": "AI quality",
+   "icon": "check",
+   "at": [
+    8,
+    6,
+    2,
+    3
+   ],
+   "items": [
     {
-     "label": "AI: quality ok",
+     "label": "Good",
      "on": "GVL_HmiView.axDecisionQuality[1]"
     },
     {
-     "label": "AI: rework",
+     "label": "Rework",
      "on": "GVL_HmiView.axDecisionQuality[2]",
      "tone": "warn"
     },
     {
-     "label": "AI: scrap",
+     "label": "Scrap",
      "on": "GVL_HmiView.axDecisionQuality[3]",
      "tone": "warn"
     }
