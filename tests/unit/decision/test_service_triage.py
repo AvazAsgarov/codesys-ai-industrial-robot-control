@@ -142,13 +142,16 @@ def test_triage_replay(tmp_path: Path):
         return await svc.triage(_ctx(AlarmId.CONVEYOR_ERROR, events=("-0.50 s state EXECUTE",)))
 
     first = asyncio.run(live())
-    replay = DecisionService(
-        DecisionConfig(mode="replay", replay_file=path), replay=ReplaySource.load(path)
-    )
-    same = asyncio.run(replay.triage(_ctx(AlarmId.CONVEYOR_ERROR, ("-0.50 s state EXECUTE",))))
+
+    def replay() -> DecisionService:  # each replayed run loads the recording
+        cfg = DecisionConfig(mode="replay", replay_file=path)
+        return DecisionService(cfg, replay=ReplaySource.load(path))
+
+    same = asyncio.run(replay().triage(_ctx(AlarmId.CONVEYOR_ERROR, ("-0.50 s state EXECUTE",))))
     # another run: the event times differ, so the request hash does not match; the alarm does
-    other = asyncio.run(replay.triage(_ctx(AlarmId.CONVEYOR_ERROR, ("-0.70 s state EXECUTE",))))
-    missing = asyncio.run(replay.triage(_ctx(AlarmId.ESTOP)))
+    ctx = _ctx(AlarmId.CONVEYOR_ERROR, ("-0.70 s state EXECUTE",))
+    other = asyncio.run(replay().triage(ctx))
+    missing = asyncio.run(replay().triage(_ctx(AlarmId.ESTOP)))
     for t in (same, other):
         assert (t.ai, t.advice, t.confidence) == (True, first.advice, first.confidence)
     assert first.advice is TriageAdvice.CHECK_ROBOT

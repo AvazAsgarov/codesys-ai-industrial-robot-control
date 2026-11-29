@@ -53,6 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Long runs judge every part: a pool body recycled for a new spawn keeps its part's ground truth
   (`Twin.recycled_parts`, as it was when recycled), so `quality_correct`, `quality_wrong`,
   `wrong_bin`, `missed` and `lost` add up to all parts again, not only the last eight per class.
+- Triage replay by alarm id answers an alarm's episodes in recorded order (each record once)
+  instead of giving every episode the alarm's last answer.
 
 ## [0.7.0] - 2026-11-25
 

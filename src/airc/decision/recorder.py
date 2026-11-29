@@ -14,6 +14,7 @@ import base64
 import binascii
 import hashlib
 import json
+from collections import deque
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -154,9 +155,10 @@ class Recorder:
 
 
 class ReplaySource:
-    """Answers from a recording: by request hash, else by part id or alarm (the last record wins).
+    """Answers from a recording: by request hash, else by part id (the last record wins) or alarm.
 
-    Parts and triages are indexed apart, so a part never gets a triage's answer.
+    Parts and triages are indexed apart, so a part never gets a triage's answer. An alarm can
+    have several episodes in a run: its triage records answer them in recorded order.
     """
 
     def __init__(self, exchanges: list[Exchange]) -> None:
@@ -165,8 +167,12 @@ class ReplaySource:
         triages = [e for e in exchanges if e.kind == KIND_TRIAGE]
         self._by_hash = {e.payload_sha256: e for e in parts}
         self._by_part = {e.part_id: e for e in parts}
-        self._triage_by_hash = {e.payload_sha256: e for e in triages}
-        self._triage_by_alarm = {e.part_id: e for e in triages}
+        self._triages = triages
+        self._triage_by_hash = {e.payload_sha256: i for i, e in enumerate(triages)}
+        self._triage_by_alarm: dict[int, deque[int]] = {}
+        for i, e in enumerate(triages):
+            self._triage_by_alarm.setdefault(e.part_id, deque()).append(i)
+        self._triage_used: set[int] = set()
         self._count = len(exchanges)
 
     @classmethod
@@ -203,6 +209,16 @@ class ReplaySource:
         """The recorded triage for this request, or ``None``.
 
         The request hash matches only for an identical context; the alarm id is the fallback
-        for a re-run, whose event times differ.
+        for a re-run, whose event times differ: the alarm's next record not answered yet
+        (``None`` once all are used).
         """
-        return self._triage_by_hash.get(payload_sha256) or self._triage_by_alarm.get(alarm)
+        index = self._triage_by_hash.get(payload_sha256)
+        if index is None:
+            queue = self._triage_by_alarm.get(alarm, deque[int]())
+            while queue and queue[0] in self._triage_used:
+                queue.popleft()
+            if not queue:
+                return None
+            index = queue.popleft()
+        self._triage_used.add(index)
+        return self._triages[index]

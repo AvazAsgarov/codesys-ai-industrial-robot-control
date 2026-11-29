@@ -98,6 +98,29 @@ def test_triage_records_are_kept_apart_from_parts(tmp_path: Path):
     assert src.lookup_triage(payload_sha256(part), 2) is None
 
 
+def test_triage_replay_by_alarm_answers_the_episodes_in_order(tmp_path: Path):
+    path = tmp_path / "run.jsonl"
+    first = {"model": "thx-02", "events": ["+0.00 s alarm EStop"], "questions": {}}
+    second = {"model": "thx-02", "events": ["+0.01 s alarm EStop"], "questions": {}}
+
+    async def scenario():
+        rec = Recorder(path, run_id="r")
+        await rec.record(1, first, response={"n": 1}, latency_ms=1.0, kind="triage")
+        await rec.record(1, second, response={"n": 2}, latency_ms=1.0, kind="triage")
+
+    asyncio.run(scenario())
+    src = ReplaySource.load(path)  # a re-run: event times differ, no request hash matches
+    answers = [src.lookup_triage("0" * 64, 1) for _ in range(3)]
+    assert [None if a is None else a.response for a in answers] == [{"n": 1}, {"n": 2}, None]
+    again = ReplaySource.load(path)  # an exact hash takes its record out of the alarm's order
+    hit = again.lookup_triage(payload_sha256(first), 1)
+    assert hit is not None
+    assert hit.response == {"n": 1}
+    nxt = again.lookup_triage("0" * 64, 1)
+    assert nxt is not None
+    assert nxt.response == {"n": 2}
+
+
 def test_records_without_kind_load_as_parts(tmp_path: Path):
     path = tmp_path / "old.jsonl"
 
