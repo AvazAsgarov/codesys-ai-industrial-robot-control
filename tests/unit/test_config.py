@@ -79,6 +79,23 @@ def test_decision_block_of_the_shipped_config():
     assert dec.deadline_s == 2.5
     assert dec.rate_limit_per_min <= 60
     assert dec.record_dir == REPO_ROOT / "experiments" / "recordings" / "thx02"
+    assert dec.reference_dir == REPO_ROOT / "assets" / "quality_refs"
+
+
+def test_shipped_quality_references_cover_every_catalogue_class():
+    from airc.twin.config import TwinConfig  # noqa: PLC0415 - only this test needs the twin
+
+    ref_dir = load_config().decision.reference_dir
+    assert ref_dir is not None
+    for part in TwinConfig.load(parts="catalogue").parts.classes:
+        png = (ref_dir / f"{part.name}.png").read_bytes()
+        assert png.startswith(b"\x89PNG")
+        assert len(png) < 64_000  # leaves room for the crop under the free tier's 256 KB
+
+
+def test_decision_reference_dir_resolves_against_config_folder(write_yaml, tmp_path: Path):
+    text = VALID_YAML + "decision:\n  reference_dir: refs\n"
+    assert load_config(write_yaml(text)).decision.reference_dir == tmp_path / "refs"
 
 
 def test_decision_defaults_to_off_when_absent(write_yaml):

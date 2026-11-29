@@ -1,8 +1,8 @@
 {
   "endpoint": "POST https://api.hal-x.ai/v1/decide",
-  "recorded": "2026-11-25",
+  "recorded": "2026-11-29",
   "docs": "https://api.hal-x.ai/docs/thx-02/",
-  "content": "synthetic only: a rendered 96x96 grey rectangle on a dark background",
+  "content": "synthetic only: a rendered 96x96 grey rectangle on a dark background, sent twice (reference and crop)",
   "status": 200,
   "response_headers": {
     "content-type": "application/json",

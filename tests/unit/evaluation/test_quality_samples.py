@@ -4,17 +4,23 @@ import asyncio
 import json
 from pathlib import Path
 
+import cv2
 import httpx
 import numpy as np
 import pytest
 from typer.testing import CliRunner
 
 from airc.cli import app
-from airc.common.config import DecisionConfig
+from airc.common.config import DecisionConfig, load_config
 from airc.decision.recorder import Recorder
-from airc.decision.service import DecisionService
+from airc.decision.service import DecisionService, load_references
 from airc.decision.thx02 import Thx02Client
-from airc.evaluation.quality_eval import QualitySample, ask_all, render_quality_samples
+from airc.evaluation.quality_eval import (
+    QualitySample,
+    ask_all,
+    render_quality_samples,
+    render_reference_crops,
+)
 from airc.twin.config import TwinConfig
 from tests.unit.decision.conftest import BASE_URL, FakeSleep, answer, transport
 
@@ -47,6 +53,26 @@ def test_samples_are_seeded_balanced_and_cropped(cfg: TwinConfig) -> None:
         assert min(sa.crop.shape[:2]) >= 40
 
 
+def test_reference_crops_are_one_good_part_per_class(cfg: TwinConfig) -> None:
+    try:
+        refs = render_reference_crops(cfg)
+    except Exception as exc:  # no OpenGL context on this machine
+        if "OpenGL" in repr(exc) or "GL" in type(exc).__name__:
+            pytest.skip(f"no OpenGL context: {exc}")
+        raise
+    assert list(refs) == [c.name for c in cfg.parts.classes]
+    again = render_reference_crops(cfg)
+    shipped = load_config().decision.reference_dir
+    assert shipped is not None
+    for name, crop in refs.items():
+        assert crop.ndim == 3
+        assert min(crop.shape[:2]) >= 40
+        assert np.array_equal(crop, again[name])  # no randomisation: the same every time
+        png = cv2.imdecode(np.frombuffer((shipped / f"{name}.png").read_bytes(), np.uint8), 1)
+        assert png is not None
+        assert png.shape == crop.shape  # the shipped reference is this render
+
+
 def test_cli_eval_quality_replays_a_recording(cfg: TwinConfig, tmp_path: Path) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=answer("rework", 0.6))
@@ -61,6 +87,7 @@ def test_cli_eval_quality_replays_a_recording(cfg: TwinConfig, tmp_path: Path) -
             DecisionConfig(mode="api", base_url=BASE_URL),
             client=client,
             recorder=Recorder(recording, run_id="t", seed=400),
+            references=load_references(load_config().decision.reference_dir),  # as the CLI
         )
         try:
             await ask_all(svc, samples, names, deadline_s=30.0)
@@ -74,6 +101,7 @@ def test_cli_eval_quality_replays_a_recording(cfg: TwinConfig, tmp_path: Path) -
     assert res.exit_code == 0, res.output
     result = json.loads(out.read_text(encoding="utf-8"))
     assert result["mode"] == "replay"
+    assert result["references"] == sorted(names)  # a good part per class went with each crop
     assert result["answered"] == 3
     assert [row[1] for row in result["confusion"]["matrix"]] == [1, 1, 1]  # all said rework
     assert result["accuracy"] == pytest.approx(1 / 3, abs=1e-3)

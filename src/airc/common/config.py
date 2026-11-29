@@ -118,8 +118,9 @@ class DecisionConfig(_Frozen):
     api_key_env: str = "HALX_API_KEY"  # optional key; the free tier needs none
     record_dir: Path | None = None  # JSONL per run; None = do not record
     replay_file: Path | None = None  # recording to answer from in mode replay
+    reference_dir: Path | None = None  # <class name>.png of a good part, sent with each crop
 
-    @field_validator("record_dir", "replay_file")
+    @field_validator("record_dir", "replay_file", "reference_dir")
     @classmethod
     def _resolve_relative(cls, value: Path | None, info: ValidationInfo) -> Path | None:
         return _resolve(value, info)

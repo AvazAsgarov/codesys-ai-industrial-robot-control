@@ -2,8 +2,10 @@
 
 One request per part carries two typed questions about the part crop: the quality disposition
 (``choice`` over ok / rework / scrap) and whether the detector's identification is reliable
-(``noul``, the probability of yes). Schema of ``POST /v1/decide`` as documented at
-https://api.hal-x.ai/docs/thx-02/ and confirmed by a live call with a synthetic image
+(``noul``, the probability of yes). When the cell has a reference image of a good part of the
+detected class, it goes first and the crop second, and the questions compare the two.
+Schema of ``POST /v1/decide`` as documented at https://api.hal-x.ai/docs/thx-02/ and
+confirmed by a live call with a synthetic image
 (``tests/fixtures/thx02``)::
 
     request  {"model": "thx-02", "state": str | object, "images": [data URI, ...],
@@ -38,10 +40,44 @@ from airc.bridge.messages import Quality
 QUALITY_QUESTION = "quality"
 IDENT_QUESTION = "ident_reliable"
 DECISIONS_PER_PART = 2  # questions per request; the free tier counts each one
-QUALITY_CRITERIA: dict[str, str] = {
-    "ok": "Intact part without visible defects",
-    "rework": "Small defect that can be repaired: dent, scratch, misprint or loose label",
-    "scrap": "Severe damage, the part cannot be used: crushed, torn, broken or leaking",
+# The criteria name what the cell's defects look like on the top face the camera sees: a small
+# dark stain (rework) and a large black burn (scrap). Tuned on dev seeds 400 and 403 only.
+_INSPECT = "for stains, discoloration and burn marks"
+_REWORK = (
+    "Small cosmetic defect that can be cleaned off: one small dark spot or stain, much smaller "
+    "than the top surface"
+)
+_SCRAP_SINGLE = (
+    "Severe damage, the part must be discarded: a large black or dark brown burn or char mark "
+    "covering a large part of the top surface (a third or more), or a crushed or broken part"
+)
+QUALITY_INSTRUCTIONS = (
+    f"Inspect the top surface of the part in the image {_INSPECT}. "
+    "What is the part's quality disposition?"
+)
+QUALITY_CRITERIA: dict[str, str] = {  # one image: the crop alone
+    "ok": (
+        "Clean, intact part: no dark spot, stain, discoloration or burn mark anywhere on its "
+        "surface"
+    ),
+    "rework": _REWORK,
+    "scrap": _SCRAP_SINGLE,
+}
+REFERENCE_QUALITY_INSTRUCTIONS = (
+    "The first image shows a good part of the detected type; the second image shows the part "
+    "to inspect. Compare the top surface of the inspected part with the good part and look "
+    f"{_INSPECT}. What is the inspected part's quality disposition?"
+)
+REFERENCE_QUALITY_CRITERIA: dict[str, str] = {  # two images: a good part, then the crop
+    "ok": (
+        "The top surface looks like the good part's: the same colours all over, with no dark "
+        "area that the good part does not have"
+    ),
+    "rework": _REWORK,
+    "scrap": (
+        "Severe damage, the part must be discarded: a large black, charred or dark brown area, "
+        "burn mark or hole on the top surface (a third of it or more), or a crushed or broken part"
+    ),
 }
 QUALITY_BY_KEY: dict[str, Quality] = {
     "ok": Quality.OK,
@@ -49,6 +85,8 @@ QUALITY_BY_KEY: dict[str, Quality] = {
     "scrap": Quality.SCRAP,
 }
 MAX_BODY_BYTES = 8_000_000  # documented limit: "Keep the whole body under 8 MB"
+# Without a key the API answers 413 above 256 KB ("the free tier accepts request bodies up to
+# 256 KB"), seen on 2026-11-29; a part's crop and its reference stay well below that.
 DECIDE_PATH = "/v1/decide"
 HTTP_TOO_MANY_REQUESTS = 429
 DEFAULT_RETRY_AFTER_S = 1.0  # when a 429 comes without a usable Retry-After
@@ -97,8 +135,17 @@ class PartDecision:
     raw: Json = field(repr=False)
 
 
+def _data_uri(png: bytes) -> str:
+    return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
+
+
 def build_request(
-    crop_png: bytes, detected_class: str, confidence: float, *, model: str = "thx-02"
+    crop_png: bytes,
+    detected_class: str,
+    confidence: float,
+    *,
+    model: str = "thx-02",
+    reference_png: bytes | None = None,
 ) -> Json:
     """Build the ``/v1/decide`` body for one part.
 
@@ -107,6 +154,8 @@ def build_request(
         detected_class: The detector's class name (e.g. ``box``).
         confidence: The detector's confidence, 0..1.
         model: Model id; without ``thx-02`` the API answers with THX-01.
+        reference_png: A good part of the detected class (PNG). When given it is sent as the
+            first image and the questions compare the crop (second image) with it.
 
     Returns:
         The JSON body as a dict.
@@ -114,20 +163,27 @@ def build_request(
     state = json.dumps(
         {"detected_class": detected_class, "detector_confidence": round(confidence, 4)}
     )
+    if reference_png is None:
+        images = [_data_uri(crop_png)]
+        instructions, criteria, shown = QUALITY_INSTRUCTIONS, QUALITY_CRITERIA, "the image"
+    else:
+        images = [_data_uri(reference_png), _data_uri(crop_png)]
+        instructions, criteria = REFERENCE_QUALITY_INSTRUCTIONS, REFERENCE_QUALITY_CRITERIA
+        shown = "the second image"
     return {
         "model": model,
         "state": state,
-        "images": ["data:image/png;base64," + base64.b64encode(crop_png).decode("ascii")],
+        "images": images,
         "questions": {
             QUALITY_QUESTION: {
                 "type": "choice",
-                "instructions": "What is the quality disposition of the part in the image?",
-                "criteria": dict(QUALITY_CRITERIA),
+                "instructions": instructions,
+                "criteria": dict(criteria),
             },
             IDENT_QUESTION: {
                 "type": "noul",
                 "instructions": (
-                    f"Does the image show one whole {detected_class}, as the detector says?"
+                    f"Does {shown} show one whole {detected_class}, as the detector says?"
                 ),
             },
         },
@@ -289,9 +345,17 @@ class Thx02Client:
         """Close the connection pool."""
         await self._http.aclose()
 
-    def build_request(self, crop_png: bytes, detected_class: str, confidence: float) -> Json:
+    def build_request(
+        self,
+        crop_png: bytes,
+        detected_class: str,
+        confidence: float,
+        reference_png: bytes | None = None,
+    ) -> Json:
         """:func:`build_request` with this client's model id."""
-        return build_request(crop_png, detected_class, confidence, model=self.model)
+        return build_request(
+            crop_png, detected_class, confidence, model=self.model, reference_png=reference_png
+        )
 
     def parse(self, raw: Json, latency_ms: float) -> PartDecision:
         """:func:`parse_response` with this client's reliability threshold."""
@@ -348,7 +412,11 @@ class Thx02Client:
             return cast("Json", raw), (time.perf_counter() - t0) * 1000.0
 
     async def decide_part(
-        self, crop_png: bytes, detected_class: str, confidence: float
+        self,
+        crop_png: bytes,
+        detected_class: str,
+        confidence: float,
+        reference_png: bytes | None = None,
     ) -> PartDecision:
         """Ask THX-02 about one part (one request, both questions).
 
@@ -356,6 +424,7 @@ class Thx02Client:
             crop_png: PNG-encoded crop of the part.
             detected_class: The detector's class name.
             confidence: The detector's confidence, 0..1.
+            reference_png: A good part of the detected class, sent first (optional).
 
         Returns:
             Quality, its probability, identification reliability, raw response and latency.
@@ -364,5 +433,6 @@ class Thx02Client:
             Thx02Error: See :meth:`post` (and :class:`Thx02ResponseError` for a bad answer).
             ValueError: If the request is too large.
         """
-        raw, latency_ms = await self.post(self.build_request(crop_png, detected_class, confidence))
+        body = self.build_request(crop_png, detected_class, confidence, reference_png)
+        raw, latency_ms = await self.post(body)
         return self.parse(raw, latency_ms)

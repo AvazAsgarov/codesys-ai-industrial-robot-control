@@ -14,7 +14,7 @@ from airc import __version__
 from airc.bridge.client import BridgeClient
 from airc.bridge.tags import TagMap
 from airc.common.config import ConfigError, DecisionConfig, load_config
-from airc.decision.service import DecisionService
+from airc.decision.service import DecisionService, load_references
 from airc.decision.worker import DecisionWorker
 from airc.plc import runtime
 from airc.plc.runtime import RuntimeSettings, load_runtime_settings
@@ -597,6 +597,7 @@ def eval_quality(  # noqa: PLR0913, PLR0917 - one parameter per CLI option
         "model": cfg.model,
         "started": started,
         "recording": (replay if replay is not None else recording).as_posix(),
+        "references": sorted(load_references(cfg.reference_dir)),
         **score(outcomes),
         "api_latency_ms": percentile_summary(
             api_latencies(replay or recording, [o.part_id for o in outcomes if o.predicted])
