@@ -80,7 +80,9 @@ DECISION_MEMBERS = (
 )
 TRIAGE_MEMBERS = ("triage.alarm", "triage.advice", "triage.confidence", "triage.ai")
 # Per-node answers to a write: the variable is missing (CODESYS: BadNodeIdUnknown; asyncua's
-# server: BadUserAccessDenied) or read-only. Not a lost connection.
+# server: BadUserAccessDenied) or read-only. For stTriage (optional: older PLC applications
+# have none) that is an UnknownTagError; for every other write a lost connection, since CODESYS
+# also answers BadNodeIdUnknown for a short time after a download or online change.
 _NODE_ERRORS = (
     ua.uaerrors.BadNodeIdUnknown,
     ua.uaerrors.BadUserAccessDenied,
@@ -224,16 +226,21 @@ class BridgeClient:
         variant = getattr(ua.VariantType, self._tags.tags[name].variant)
         return ua.DataValue(ua.Variant(value, variant))
 
-    async def _write(self, names: Sequence[str], values: Sequence[object]) -> None:
+    async def _write(
+        self, names: Sequence[str], values: Sequence[object], *, optional: bool = False
+    ) -> None:
+        """Write the tags in one request (``optional``: a missing node is an UnknownTagError)."""
         client = self._require()
         try:
             await client.write_values(
                 [self._nodes[n] for n in names],
                 [self._value(n, v) for n, v in zip(names, values, strict=True)],
             )
-        except _NODE_ERRORS as exc:  # the PLC answered for the node: the link is fine
+        except _NODE_ERRORS as exc:
+            if not optional:  # e.g. an online change in progress: reconnect and resolve again
+                raise await self._lost(exc) from exc
             msg = f"the PLC application has no writable variable for {', '.join(names)}"
-            raise UnknownTagError(msg) from exc
+            raise UnknownTagError(msg) from exc  # the PLC answered for the node: link is fine
         except _COMM_ERRORS as exc:
             raise await self._lost(exc) from exc
 
@@ -279,8 +286,12 @@ class BridgeClient:
             UnknownTagError: If the PLC application has no ``GVL_Bridge.stTriage`` yet.
             BridgeDisconnectedError: If the connection is lost.
         """
-        await self._write(TRIAGE_MEMBERS, [int(msg.alarm), int(msg.advice), msg.confidence, msg.ai])
-        await self._write(("triage.seq",), [msg.seq])
+        await self._write(
+            TRIAGE_MEMBERS,
+            [int(msg.alarm), int(msg.advice), msg.confidence, msg.ai],
+            optional=True,
+        )
+        await self._write(("triage.seq",), [msg.seq], optional=True)
 
     async def send_command(self, command: PackMLCommand) -> None:
         """Send an operator command (the PLC consumes it within one cycle)."""

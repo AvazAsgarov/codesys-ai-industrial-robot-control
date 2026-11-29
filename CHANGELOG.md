@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Aborted is triaged again; an Error/Critical alarm pending again is a new cause. An operator
   Suspend is no longer triaged with an old newest alarm (Suspended needs a full bin). No triage is
   asked once the PLC turned out to have no `stTriage`, and a superseded triage is cancelled.
+- A missing or read-only node on any write other than the triage advice is again a lost
+  connection that the runner reconnects from (CODESYS answers BadNodeIdUnknown for a short time
+  after a download or online change); only `write_triage` raises `UnknownTagError`.
 
 ## [0.7.0] - 2026-11-25
 

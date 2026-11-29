@@ -203,6 +203,33 @@ def test_triage_to_a_plc_without_st_triage_keeps_the_connection() -> None:
     asyncio.run(scenario())
 
 
+def _without(prefix: str) -> TagMap:
+    full = TagMap.load()
+    return TagMap(
+        namespace_prefix=full.namespace_prefix,
+        tags={k: v for k, v in full.tags.items() if not k.startswith(prefix)},
+    )
+
+
+def test_a_missing_node_on_any_other_write_is_a_lost_connection() -> None:
+    # CODESYS answers BadNodeIdUnknown for a short time after a download or online change:
+    # reconnect (and resolve the nodes again) instead of giving up on the tag
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), _without("vision."))
+        await plc.start()
+        try:
+            client = BridgeClient(plc.endpoint, TagMap.load())
+            await client.connect()
+            msg = VisionMsg(1, 7, True, 0, 0.9, 100.0, 0.0, 0.0)
+            with pytest.raises(BridgeDisconnectedError):
+                await client.write_vision(msg)
+            assert not client.connected
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
 def test_reconnects_after_server_restart() -> None:
     async def scenario() -> None:
         port = free_port()

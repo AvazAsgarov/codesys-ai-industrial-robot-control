@@ -45,6 +45,27 @@ def test_heartbeat_toggles_every_cycle() -> None:
     asyncio.run(scenario())
 
 
+def test_a_missing_input_node_reconnects_instead_of_ending_the_run() -> None:
+    # e.g. CODESYS right after an online change: BadNodeIdUnknown until the nodes are back
+    full = TagMap.load()
+    tags = TagMap(
+        namespace_prefix=full.namespace_prefix,
+        tags={k: v for k, v in full.tags.items() if k != "decision_active"},
+    )
+
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), tags)
+        await plc.start()
+        try:
+            runner = await _runner(plc, Twin())
+            report = await runner.run(duration_s=0.3)
+            assert report.reconnects >= 1
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
 def test_feedback_answers_the_setpoint_sample() -> None:
     async def scenario() -> None:
         plc = FakePlc(free_port(), TagMap.load())
