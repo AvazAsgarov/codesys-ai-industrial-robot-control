@@ -1,5 +1,6 @@
 """DecisionWorker: decisions in their own thread and event loop, never raising to the caller."""
 
+import asyncio
 import time
 
 import numpy as np
@@ -155,3 +156,33 @@ def test_triage_error_becomes_the_rule_fallback() -> None:
     )
     assert triage.reason is not None
     assert triage.reason.startswith("error")
+
+
+class SlowTriage(Echo):
+    def __init__(self) -> None:
+        super().__init__()
+        self.cancelled = 0
+
+    async def triage(self, ctx: TriageContext, *, deadline_s: float | None = None) -> Triage:
+        try:
+            await asyncio.sleep(5.0)
+        except asyncio.CancelledError:
+            self.cancelled += 1
+            raise
+        return await super().triage(ctx, deadline_s=deadline_s)
+
+
+def test_a_cancelled_triage_stops_and_gives_no_answer() -> None:
+    slow = SlowTriage()
+    worker = DecisionWorker(lambda: slow, deadline_s=2.5)
+    try:
+        job = worker.submit_triage(CTX)
+        time.sleep(0.1)  # the request is under way
+        worker.cancel_triage(job)
+        worker.cancel_triage(job)  # again, or for an unknown job: nothing happens
+        worker.cancel_triage(99)
+        time.sleep(0.1)
+        assert slow.cancelled == 1
+        assert worker.poll_triage() == []
+    finally:
+        worker.close()

@@ -101,6 +101,7 @@ class DecisionWorker:
         self._error: BaseException | None = None
         self._service: DecisionBackend | None = None
         self._futures: set[Future[None]] = set()
+        self._triage_futures: dict[int, Future[None]] = {}
         self._thread = threading.Thread(target=self._run, name="decision", daemon=True)
         self._thread.start()
         self._ready.wait()
@@ -125,10 +126,19 @@ class DecisionWorker:
             The job number, which :meth:`poll_triage` returns with the answer.
         """
         self._triage_jobs += 1
-        future = asyncio.run_coroutine_threadsafe(self._triage(self._triage_jobs, ctx), self._loop)
+        job = self._triage_jobs
+        future = asyncio.run_coroutine_threadsafe(self._triage(job, ctx), self._loop)
         self._futures.add(future)
+        self._triage_futures[job] = future
         future.add_done_callback(self._futures.discard)
-        return self._triage_jobs
+        future.add_done_callback(lambda _: self._triage_futures.pop(job, None))
+        return job
+
+    def cancel_triage(self, job: int) -> None:
+        """Stop a triage nobody waits for any more (no answer comes; finished or unknown: no-op)."""
+        future = self._triage_futures.pop(job, None)
+        if future is not None:
+            future.cancel()
 
     def poll_triage(self) -> list[tuple[int, Triage]]:
         """(job, advice) of the triages finished since the last poll (never blocks)."""

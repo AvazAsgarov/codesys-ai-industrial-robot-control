@@ -13,12 +13,14 @@ window is written to the PLC (at most one per cycle). Fallbacks are never writte
 own deadline rule (alarm ``DecisionFallback``) decides those parts (ADR 0006).
 
 Alarm triage (advisory, ADR 0006): when the cell leaves Execute on an alarm (to Aborting,
-Aborted, Stopping, Stopped, Suspending or Suspended with an Error or Critical alarm active, or
-suspended by a full bin) or a new Error/Critical alarm appears, the runner asks for one advice
-for the PLC's newest alarm, once per episode: again only for another alarm or after the cell
-has been back in Execute. THX-02 answers in the decision worker's thread; without a worker, or
-when no answer comes within the triage deadline plus a grace, the bridge's rule advice is
-written instead. The advice goes to ``GVL_Bridge.stTriage``; the PLC only shows it on the HMI.
+Aborted, Stopping, Stopped, Suspending or Suspended with an Error or Critical alarm pending, or
+suspended by a full bin), a new Error/Critical alarm appears, or an Error/Critical alarm becomes
+pending again, the runner asks for one advice for the PLC's newest alarm, once per episode. The
+episode ends when the PLC's does (the PLC then clears the advice): when no Error or Critical
+alarm is pending any more, or for a full bin when the cell is no longer suspended. THX-02
+answers in the decision worker's thread; without a worker, or when no answer comes within the
+triage deadline plus a grace, the bridge's rule advice is written instead. The advice goes to
+``GVL_Bridge.stTriage``; the PLC only shows it on the HMI.
 """
 
 import asyncio
@@ -322,7 +324,9 @@ class Runner:
         self._last_start: float | None = None
         self._last_exchange: float | None = None  # start of the last cycle (kept across faults)
         self._events: deque[tuple[float, str]] = deque(maxlen=TRIAGE_EVENTS)
-        self._seen: tuple[int, int] | None = None  # (state, newest alarm) of the last cycle
+        self._seen: tuple[int, int, bool] | None = None  # (state, newest alarm, flagged) before
+        self._execute_alarm = int(AlarmId.NONE)  # newest alarm when the cell entered Execute
+        self._bins_full = False  # a bin full in the inputs last sent (the PLC's full sensors)
         self._triaged_alarm: int | None = None  # alarm of the open episode
         self._triage_wait: tuple[int, int, float] | None = None  # (job, alarm, requested at)
         self._triage_out: deque[Triage] = deque()  # advice not yet written
@@ -334,6 +338,7 @@ class Runner:
         self._heartbeat = not self._heartbeat
         self._feedback_seq += 1
         full = tuple(f or i in self._forced_full for i, f in enumerate(state.bin_full))
+        self._bins_full = any(full)
         return PlcInputs(
             heartbeat=self._heartbeat,
             twin_active=True,
@@ -461,31 +466,48 @@ class Runner:
     def _watch_alarms(self, out: PlcOutputs, now: float, gap_ms: float) -> None:
         """Ask for one triage per alarm episode (see the module docstring); never waits."""
         diag, state, alarm = out.diag, out.state, out.diag.newest_alarm
+        flagged = diag.error_active or diag.critical_active  # an Error/Critical alarm pending
         if self._seen is None:  # first cycle: whatever happened before the run is not triaged
             self._events.append((now, f"state {_state_name(state)}"))
-            self._seen = (state, alarm)
+            self._seen = (state, alarm, flagged)
+            self._execute_alarm = alarm
             return
-        last_state, last_alarm = self._seen
-        self._seen = (state, alarm)
+        last_state, last_alarm, last_flagged = self._seen
+        self._seen = (state, alarm, flagged)
         if state != last_state:
             self._events.append((now, f"state {_state_name(state)}"))
+            if state == PackMLState.EXECUTE:
+                self._execute_alarm = alarm
         changed = alarm != last_alarm
         if changed:
             cls = alarm_class(alarm).name.title()
             self._events.append((now, f"alarm {alarm_name(alarm)} ({cls})"))
-        flagged = diag.error_active or diag.critical_active
+        if self._triaged_alarm is not None and self._episode_over(state, flagged, last_flagged):
+            self._triaged_alarm = None
         left = last_state == PackMLState.EXECUTE and state in _LEFT_EXECUTE
+        bin_full = (  # suspended by a full bin, not by the operator with an old alarm newest
+            state in _SUSPENDED
+            and alarm == AlarmId.BIN_FULL
+            and (self._bins_full or alarm != self._execute_alarm)
+        )
         cause = alarm != AlarmId.NONE and (
-            (left and (flagged or state in _SUSPENDED))
+            (left and (flagged or bin_full))
             or (changed and alarm_class(alarm) >= AlarmClass.ERROR)
+            or (flagged and not last_flagged)  # an Error/Critical alarm pending again
         )
         if cause and alarm != self._triaged_alarm:
             self._request_triage(out, now, gap_ms)
-        elif state == PackMLState.EXECUTE and not flagged:
-            self._triaged_alarm = None  # back in Execute: the episode is over
+
+    def _episode_over(self, state: int, flagged: bool, last_flagged: bool) -> bool:
+        """The PLC's triage episode is over: it no longer shows the advice."""
+        if self._triaged_alarm == AlarmId.BIN_FULL:
+            return state not in _SUSPENDED
+        return not flagged and (last_flagged or state == PackMLState.EXECUTE)
 
     def _request_triage(self, out: PlcOutputs, now: float, gap_ms: float) -> None:
         """Hand the alarm to the decision worker, or queue the rule advice without one."""
+        if not self._triage_writable:  # the PLC has no stTriage: nobody would see the advice
+            return
         diag = out.diag
         self._triaged_alarm = diag.newest_alarm
         self._report.triage_requests += 1
@@ -505,6 +527,8 @@ class Runner:
         _log.info("alarm %s: triage requested", alarm_name(ctx.alarm))
         if self._triage_wait is not None:
             _log.info("alarm %d: triage superseded by a newer alarm", self._triage_wait[1])
+            if self.decision is not None:
+                self.decision.cancel_triage(self._triage_wait[0])
             self._triage_wait = None
         if self.decision is None:
             self._triage_out.append(fallback_triage(ctx.alarm, reason="mode off"))

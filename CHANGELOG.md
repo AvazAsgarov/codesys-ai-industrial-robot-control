@@ -42,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The twin's parked pool parts are transparent, so the showcase camera no longer shows them as
   dropped parts next to the cell.
+- Alarm triage follows the PLC's episode: it ends when no Error/Critical alarm is pending (a
+  full bin: when the cell is no longer suspended), so an E-stop pressed again while still
+  Aborted is triaged again; an Error/Critical alarm pending again is a new cause. An operator
+  Suspend is no longer triaged with an old newest alarm (Suspended needs a full bin). No triage is
+  asked once the PLC turned out to have no `stTriage`, and a superseded triage is cancelled.
 
 ## [0.7.0] - 2026-11-25
 

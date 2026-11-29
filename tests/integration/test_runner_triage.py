@@ -25,7 +25,7 @@ from airc.decision.thx02 import Thx02Client
 from airc.decision.triage import ADVICE_CRITERIA, TRIAGE_QUESTION, Triage, TriageContext
 from airc.decision.worker import DecisionBackend, DecisionWorker
 from airc.runner import Runner, RunReport, run_precise
-from airc.twin.scenario import Scenario
+from airc.twin.scenario import Fault, Scenario
 from airc.twin.twin import Twin
 from tests.integration.fake_plc import FakePlc, free_port
 
@@ -82,12 +82,14 @@ def _triages(plc: FakePlc) -> list[Written]:
     return out
 
 
-async def _drive(
+async def _drive(  # noqa: PLR0913 - the test knobs
     plc: FakePlc,
     steps: list[Step],
     tail_s: float,
+    *,
     factory: Callable[[], DecisionBackend] | None = None,
     triage_deadline_s: float = 3.0,
+    scenario: Scenario = NO_SPAWN,
 ) -> RunReport:
     """Run the runner while ``steps`` change the PLC; ``tail_s`` more after the last step."""
     worker = (
@@ -98,7 +100,7 @@ async def _drive(
     try:
         await plc.set("state", EXECUTE)
         client = BridgeClient(plc.endpoint, TagMap.load())
-        runner = Runner(client, Twin(), NO_SPAWN, decision=worker)
+        runner = Runner(client, Twin(), scenario, decision=worker)
         duration = 0.3 + sum(d for d, _ in steps) + tail_s
         task = asyncio.create_task(runner.run(duration_s=duration))
         await asyncio.sleep(0.3)  # the runner sees Execute first
@@ -112,24 +114,33 @@ async def _drive(
             worker.close()
 
 
-def _run(
+def _run(  # noqa: PLR0913 - the test knobs
     steps: list[Step],
     tail_s: float = 0.3,
     factory: Callable[[], DecisionBackend] | None = None,
     triage_deadline_s: float = 3.0,
     *,
     precise: bool = False,
+    scenario: Scenario = NO_SPAWN,
+    plc_tags: TagMap | None = None,
 ) -> tuple[RunReport, list[Written]]:
-    async def scenario() -> tuple[RunReport, list[Written]]:
-        plc = FakePlc(free_port(), TagMap.load())
+    async def main() -> tuple[RunReport, list[Written]]:
+        plc = FakePlc(free_port(), plc_tags if plc_tags is not None else TagMap.load())
         await plc.start()
         try:
-            report = await _drive(plc, steps, tail_s, factory, triage_deadline_s)
+            report = await _drive(
+                plc,
+                steps,
+                tail_s,
+                factory=factory,
+                triage_deadline_s=triage_deadline_s,
+                scenario=scenario,
+            )
             return report, _triages(plc)
         finally:
             await plc.stop()
 
-    return run_precise(scenario()) if precise else asyncio.run(scenario())
+    return run_precise(main()) if precise else asyncio.run(main())
 
 
 def _abort(alarm: AlarmId) -> dict[str, Any]:
@@ -156,6 +167,87 @@ def test_one_rule_advice_per_alarm_episode_with_the_service_off() -> None:
         Written(2, int(AlarmId.ESTOP), int(TriageAdvice.RELEASE_ESTOP), 1.0, ai=False),
     ]
     assert (report.triage_requests, report.triage_ai, report.triage_fallbacks) == (2, 0, 2)
+
+
+def test_an_alarm_that_recurs_before_execute_is_triaged_again() -> None:
+    report, written = _run(
+        [
+            (0.0, _abort(AlarmId.ESTOP)),
+            (0.2, {"state": int(PackMLState.ABORTED)}),
+            (0.2, {"diag.critical_active": False}),  # released and acknowledged: advice consumed
+            (0.2, {"diag.critical_active": True}),  # pressed again while still Aborted
+        ]
+    )
+    assert [(w.seq, w.alarm) for w in written] == [(1, int(AlarmId.ESTOP)), (2, int(AlarmId.ESTOP))]
+    assert report.triage_requests == 2
+
+
+def test_an_operator_suspend_is_not_triaged() -> None:
+    _, written = _run(
+        [
+            (0.0, {"diag.newest_alarm": int(AlarmId.PART_MISSED)}),  # unacknowledged warning
+            (0.2, {"state": int(PackMLState.SUSPENDING)}),  # operator Suspend, no bin full
+            (0.2, {"state": int(PackMLState.SUSPENDED)}),
+        ]
+    )
+    assert written == []
+
+
+def _bin_full_then_operator_suspend(scenario: Scenario = NO_SPAWN) -> list[Written]:
+    _, written = _run(
+        [
+            (0.0, {"diag.newest_alarm": int(AlarmId.BIN_FULL)}),
+            (0.0, {"state": int(PackMLState.SUSPENDED)}),
+            (0.2, {"state": EXECUTE}),  # bin emptied: the episode ends
+            (0.3, {"state": int(PackMLState.SUSPENDING)}),  # BinFull is still the newest alarm
+            (0.2, {"state": int(PackMLState.SUSPENDED)}),
+        ],
+        scenario=scenario,
+    )
+    return written
+
+
+def test_a_stale_bin_full_is_not_triaged_on_an_operator_suspend() -> None:
+    written = _bin_full_then_operator_suspend()
+    assert [w.alarm for w in written] == [int(AlarmId.BIN_FULL)]
+
+
+def test_a_bin_that_fills_again_is_triaged_again() -> None:
+    # the runner reports bin 0 full from 0.6 s (while executing) until after the second suspend
+    full = NO_SPAWN.model_copy(
+        update={
+            "faults": (
+                Fault.model_validate(
+                    {"at_s": 0.6, "kind": "block_bin", "duration_s": 1.0, "target": 0}
+                ),
+            )
+        }
+    )
+    written = _bin_full_then_operator_suspend(full)
+    assert [(w.seq, w.alarm) for w in written] == [
+        (1, int(AlarmId.BIN_FULL)),
+        (2, int(AlarmId.BIN_FULL)),
+    ]
+
+
+def test_no_triage_is_asked_once_the_plc_has_no_st_triage() -> None:
+    full = TagMap.load()
+    old = TagMap(  # a PLC application built before alarm triage
+        namespace_prefix=full.namespace_prefix,
+        tags={k: v for k, v in full.tags.items() if not k.startswith("triage.")},
+    )
+    service = FakeTriageService(delay_s=0.05)
+    report, written = _run(
+        [
+            (0.0, _abort(AlarmId.ESTOP)),  # asked: the runner learns at the write
+            (0.3, {"diag.newest_alarm": int(AlarmId.DOOR_OPEN)}),  # not asked any more
+        ],
+        factory=lambda: service,
+        plc_tags=old,
+    )
+    assert written == []
+    assert [c.alarm for c in service.contexts] == [AlarmId.ESTOP]
+    assert report.triage_requests == 1
 
 
 def test_only_alarm_stops_are_triaged_and_a_new_alarm_is_triaged_again() -> None:
