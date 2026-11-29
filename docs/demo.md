@@ -31,7 +31,9 @@ twin, the camera model and CODESYS share the laptop, and an overloaded laptop ma
    Overview, Robot, Alarms, System.
 3. **Log in** on the System page: choose the role, type the PIN, press **Log in**. Demo PINs:
    Operator 1111, Maintenance 2222, Engineer 3333 (`GVL_Config`). The top bar shows the user.
-   Without a login only Stop and Abort work; a refused command shows its reason in the top bar.
+   Each role has the rights of the one before it: Operator runs the cell; Maintenance adds Clear,
+   mode, jog and speed override; Engineer adds the recipes and the shift reset. Without a login
+   only Stop and Abort work; a refused command shows its reason in the top bar.
 4. On the bottom bar press **Reset** (state goes Stopped → Idle), then **Start** (Starting →
    Execute; the robot homes and goes to its ready pose, the belt starts).
 5. Parts arrive on the belt. At photo-eye PE1 the PLC asks the camera; YOLOE answers with the
@@ -45,7 +47,8 @@ twin, the camera model and CODESYS share the laptop, and an overloaded laptop ma
    **Acknowledge all**, **Clear** (needs Maintenance), **Reset**, **Start**.
 7. **Manual mode** (Maintenance login): Stop, select **Manual** in the bottom bar, Reset, Start;
    the jog buttons on the Robot page move single joints (`Jog allowed` lamp). The speed override
-   and the recipe (System page: Standard / High speed, only when stopped) also need Maintenance.
+   also needs Maintenance; the recipe (System page: Standard / High speed, only when stopped)
+   needs the Engineer login, and Maintenance gets `Engineer login needed`.
 
 ## Recording a video instead
 

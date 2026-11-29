@@ -1,7 +1,7 @@
 # 10. Operator HMI: native CODESYS visualization generated from screen descriptions
 
 - **Status:** Accepted
-- **Date:** 2026-11-25, updated 2026-11-29 (four pages, login in ST)
+- **Date:** 2026-11-25, updated 2026-11-29 (four pages, login in ST), 2026-11-30 (Engineer rights)
 
 ## Context
 
@@ -34,17 +34,22 @@ Text that the simulation tests can reach, not in element properties of the visua
   selector (Operator, Maintenance, Engineer), a PIN field and Log in / Log out. `FB_HmiAccess`
   checks the PIN (`GVL_Config.*_PIN`, classroom demo values), logs out after
   `GVL_Config.tAutoLogout` (10 min) without activity and reports refusals (`sDenied`, shown in the
-  top bar for 5 s). `FB_HmiPanel` applies the rights: Stop and Abort for everyone (safety);
-  Reset, Start, Suspend, Unsuspend and Acknowledge for Operator and up; Clear, mode, jog, speed
-  override, recipe apply and shift reset for Maintenance and Engineer. This replaces the
-  visualization's own user groups, which the SP22 export cannot attach per button and which
-  `tests/plc/*.json` could not test. Jog buttons only act once all of them were released after the
-  login, so a button stuck from a lost web client never moves the robot on its own.
+  top bar for 5 s). `FB_HmiPanel` applies the rights as a three-step hierarchy, each role with
+  the rights of the ones below it: Stop and Abort for everyone (safety); Reset, Start, Suspend,
+  Unsuspend and Acknowledge for Operator and up; Clear, mode, jog and speed override for
+  Maintenance and up; recipe apply (the process parameters) and shift reset for Engineer only.
+  `FB_HmiPanel` reports them as `xMayOperate`, `xMayMaintain` and `xMayEngineer` (also in
+  `GVL_HmiView`); a refused command names the role it needs (`Maintenance login needed`,
+  `Engineer login needed`). This replaces the visualization's own user groups, which the SP22
+  export cannot attach per button and which `tests/plc/*.json` could not test. Jog buttons only act
+  once all of them were released after the login, so a button stuck from a lost web client never
+  moves the robot on its own.
 - **The four pages:** Overview (the line, bin counters, OEE, parts per minute, camera class, AI
   quality, safety), Robot (joint positions, jog, robot status, speed override, largest following
   error of the last minute, belt speed), Alarms (P1/P2/P3 lamps, the alarm advice of THX-02 or the
-  rule fallback, Acknowledge / Clear / Abort) and System (login, recipes). `FB_ProductionStats`
-  computes the counts and OEE (availability x performance x quality since the last shift reset).
+  rule fallback, Acknowledge / Clear / Abort) and System (login with the rights of each role,
+  recipes). `FB_ProductionStats` computes the counts and OEE (availability x performance x
+  quality since the last shift reset).
 
 ## Consequences
 
@@ -52,7 +57,7 @@ Text that the simulation tests can reach, not in element properties of the visua
   bridge logs every state change); a later phase can add an ST alarm history.
 - The mode selector shows the requested mode; the actual mode is in the top bar (`sMode`).
 - The jog buttons write `GVL_HmiPanel.axJogPlus/Minus` while pressed; `FB_HmiPanel` passes them on
-  for Maintenance, and `FB_SortingCell` only jogs in Manual mode and Execute
+  for Maintenance and Engineer, and `FB_SortingCell` only jogs in Manual mode and Execute
   (`manual_jog_only_in_manual`); `GVL_HmiView.xJogPermitted` shows it.
 - PINs are fixed constants for a classroom demo, not a security measure; a real plant would use
   the controller's user management or a badge reader.
