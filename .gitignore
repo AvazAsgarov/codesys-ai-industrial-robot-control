@@ -68,3 +68,8 @@ experiments/demo/
 
 # YOLOE text encoder, downloaded by Ultralytics when prompts are set
 mobileclip2_b.ts
+
+# Run outputs (recordings of live THX-02 runs, demo videos, deploy logs)
+experiments/recordings/
+experiments/demo/
+plc/scripts/*.log
