@@ -1,0 +1,1019 @@
+{
+  "command": "python tools/uv_run.py --group vision python tools/triage_live_check.py",
+  "endpoint": "POST https://api.hal-x.ai/v1/decide",
+  "model": "thx-02",
+  "date": "2026-11-29T13:19:18Z",
+  "tier": "free (no key)",
+  "content": "synthetic cell context only (text), no image",
+  "requests": 13,
+  "answered": 13,
+  "agree": 12,
+  "agreement": 0.9231,
+  "wall_s": 15.4,
+  "rows": [
+    {
+      "alarm": "EStop",
+      "alarm_class": "Critical",
+      "rule": "ReleaseEStop",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 1,
+          "name": "EStop",
+          "class": "Critical",
+          "text": "Emergency stop pressed"
+        },
+        "packml_state": "ABORTING",
+        "mode": "Production",
+        "pick_step": "MoveToBin",
+        "alarms_active": {
+          "error": false,
+          "critical": true
+        },
+        "worst_joint": {
+          "joint": 2,
+          "following_error_deg": 0.4
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm EStop (Critical)",
+          "+0.00 s state ABORTING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "ReleaseEStop",
+      "confidence": 0.9744,
+      "probabilities": {
+        "release_estop": 0.9744,
+        "close_door": 0.0155,
+        "check_robot": 0.0075,
+        "call_maintenance": 0.0009,
+        "check_vision": 0.0005,
+        "empty_bin": 0.0005,
+        "check_gripper": 0.0003,
+        "check_bridge": 0.0003
+      },
+      "agree": true,
+      "latency_ms": 422.5,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_gripper": 0.00031909005330178997,
+              "check_robot": 0.007501313755607684,
+              "check_vision": 0.0005275470781542452,
+              "close_door": 0.015472421065957824,
+              "empty_bin": 0.0005067495395969123,
+              "release_estop": 0.9744142665371736,
+              "call_maintenance": 0.0009264259502021203,
+              "check_bridge": 0.00033218602000586317
+            },
+            "choice": "release_estop",
+            "confidence": 0.9707591617567698
+          }
+        },
+        "usage": {
+          "input_tokens": 518,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 130.5
+      }
+    },
+    {
+      "alarm": "DoorOpen",
+      "alarm_class": "Critical",
+      "rule": "CloseDoor",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 2,
+          "name": "DoorOpen",
+          "class": "Critical",
+          "text": "Safety door opened in automatic mode"
+        },
+        "packml_state": "ABORTING",
+        "mode": "Production",
+        "pick_step": "WaitPart",
+        "alarms_active": {
+          "error": false,
+          "critical": true
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm DoorOpen (Critical)",
+          "+0.00 s state ABORTING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CloseDoor",
+      "confidence": 0.9991,
+      "probabilities": {
+        "close_door": 0.9991,
+        "release_estop": 0.0004,
+        "check_bridge": 0.0001,
+        "check_gripper": 0.0001,
+        "check_robot": 0.0001,
+        "check_vision": 0.0001,
+        "empty_bin": 0.0001,
+        "call_maintenance": 0.0001
+      },
+      "agree": true,
+      "latency_ms": 139.2,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_bridge": 8.334086151339461e-05,
+              "check_gripper": 6.041088160581495e-05,
+              "check_robot": 0.0001126851472738778,
+              "check_vision": 9.987644986369194e-05,
+              "close_door": 0.9990647250152014,
+              "empty_bin": 8.503381674779244e-05,
+              "release_estop": 0.0003766180819462073,
+              "call_maintenance": 0.00011730974584780082
+            },
+            "choice": "close_door",
+            "confidence": 0.9989311143030873
+          }
+        },
+        "usage": {
+          "input_tokens": 520,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 123.4
+      }
+    },
+    {
+      "alarm": "BridgeLost",
+      "alarm_class": "Critical",
+      "rule": "CheckBridge",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 3,
+          "name": "BridgeLost",
+          "class": "Critical",
+          "text": "Connection to the digital twin bridge lost"
+        },
+        "packml_state": "ABORTED",
+        "mode": "Production",
+        "pick_step": "Aborted",
+        "alarms_active": {
+          "error": false,
+          "critical": true
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm BridgeLost (Critical)",
+          "+0.00 s state ABORTED"
+        ],
+        "bridge": {
+          "heartbeat_ok": false,
+          "gap_ms": 1840.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 1
+        }
+      },
+      "thx02": "CheckBridge",
+      "confidence": 0.9971,
+      "probabilities": {
+        "check_bridge": 0.9971,
+        "call_maintenance": 0.001,
+        "release_estop": 0.0008,
+        "check_robot": 0.0003,
+        "check_vision": 0.0003,
+        "check_gripper": 0.0002,
+        "close_door": 0.0001,
+        "empty_bin": 0.0001
+      },
+      "agree": true,
+      "latency_ms": 137.7,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "release_estop": 0.0008071054162060336,
+              "call_maintenance": 0.0009868911787424418,
+              "check_bridge": 0.9970895265530563,
+              "check_gripper": 0.00017860238628351522,
+              "check_robot": 0.0003468214866847638,
+              "check_vision": 0.0003331485367644994,
+              "close_door": 0.0001431575601256434,
+              "empty_bin": 0.00011474688213678337
+            },
+            "choice": "check_bridge",
+            "confidence": 0.9966737446320643
+          }
+        },
+        "usage": {
+          "input_tokens": 523,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 121.7
+      }
+    },
+    {
+      "alarm": "FeedbackStale",
+      "alarm_class": "Critical",
+      "rule": "CheckBridge",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 8,
+          "name": "FeedbackStale",
+          "class": "Critical",
+          "text": "Joint feedback not updated"
+        },
+        "packml_state": "ABORTING",
+        "mode": "Production",
+        "pick_step": "Approach",
+        "alarms_active": {
+          "error": false,
+          "critical": true
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm FeedbackStale (Critical)",
+          "+0.00 s state ABORTING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 310.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckBridge",
+      "confidence": 0.9323,
+      "probabilities": {
+        "check_bridge": 0.9323,
+        "check_robot": 0.0515,
+        "release_estop": 0.0072,
+        "call_maintenance": 0.0052,
+        "check_vision": 0.0017,
+        "close_door": 0.0009,
+        "check_gripper": 0.0008,
+        "empty_bin": 0.0005
+      },
+      "agree": true,
+      "latency_ms": 135.4,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "release_estop": 0.007176799101284058,
+              "call_maintenance": 0.005202215871899741,
+              "check_bridge": 0.9322596624849219,
+              "check_gripper": 0.0008344544135651183,
+              "check_robot": 0.051505553131569515,
+              "check_vision": 0.0016869002338766286,
+              "close_door": 0.0008687008924523026,
+              "empty_bin": 0.0004657138704307118
+            },
+            "choice": "check_bridge",
+            "confidence": 0.9225824714113393
+          }
+        },
+        "usage": {
+          "input_tokens": 521,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 121.5
+      }
+    },
+    {
+      "alarm": "BinFull",
+      "alarm_class": "Warning",
+      "rule": "EmptyBin",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 12,
+          "name": "BinFull",
+          "class": "Warning",
+          "text": "A bin is full - cell suspended until it is emptied"
+        },
+        "packml_state": "SUSPENDED",
+        "mode": "Production",
+        "pick_step": "WaitPart",
+        "alarms_active": {
+          "error": false,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "-0.02 s alarm BinFull (Warning)",
+          "+0.00 s state SUSPENDED"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "EmptyBin",
+      "confidence": 0.9981,
+      "probabilities": {
+        "empty_bin": 0.9981,
+        "call_maintenance": 0.0007,
+        "check_vision": 0.0004,
+        "close_door": 0.0002,
+        "release_estop": 0.0002,
+        "check_gripper": 0.0002,
+        "check_bridge": 0.0001,
+        "check_robot": 0.0001
+      },
+      "agree": true,
+      "latency_ms": 142.9,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_vision": 0.00042451239470625313,
+              "close_door": 0.00024664628706932116,
+              "empty_bin": 0.9981125467331072,
+              "release_estop": 0.00020581161984103136,
+              "call_maintenance": 0.0006607487365175798,
+              "check_bridge": 8.843932916886583e-05,
+              "check_gripper": 0.00015530839832245363,
+              "check_robot": 0.00010598650126721908
+            },
+            "choice": "empty_bin",
+            "confidence": 0.9978429105521226
+          }
+        },
+        "usage": {
+          "input_tokens": 527,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 124.6
+      }
+    },
+    {
+      "alarm": "VacuumNoGrip",
+      "alarm_class": "Error",
+      "rule": "CheckGripper",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 9,
+          "name": "VacuumNoGrip",
+          "class": "Error",
+          "text": "Vacuum not reached - part not gripped"
+        },
+        "packml_state": "STOPPING",
+        "mode": "Production",
+        "pick_step": "Grip",
+        "alarms_active": {
+          "error": true,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm VacuumNoGrip (Error)",
+          "+0.00 s state STOPPING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckGripper",
+      "confidence": 0.9903,
+      "probabilities": {
+        "check_gripper": 0.9903,
+        "check_vision": 0.0058,
+        "call_maintenance": 0.0017,
+        "release_estop": 0.0008,
+        "check_robot": 0.0005,
+        "empty_bin": 0.0004,
+        "close_door": 0.0003,
+        "check_bridge": 0.0003
+      },
+      "agree": true,
+      "latency_ms": 142.6,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_vision": 0.00575315387529915,
+              "close_door": 0.000344475553051517,
+              "empty_bin": 0.0003514732779738272,
+              "release_estop": 0.0008016461423194364,
+              "call_maintenance": 0.0016534968573163969,
+              "check_bridge": 0.000265226929486787,
+              "check_gripper": 0.9903456465820376,
+              "check_robot": 0.00048488078251532167
+            },
+            "choice": "check_gripper",
+            "confidence": 0.9889664532366144
+          }
+        },
+        "usage": {
+          "input_tokens": 526,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 128.3
+      }
+    },
+    {
+      "alarm": "VacuumLost",
+      "alarm_class": "Error",
+      "rule": "CheckGripper",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 10,
+          "name": "VacuumLost",
+          "class": "Error",
+          "text": "Vacuum lost while carrying a part"
+        },
+        "packml_state": "STOPPING",
+        "mode": "Production",
+        "pick_step": "MoveToBin",
+        "alarms_active": {
+          "error": true,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.6
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm VacuumLost (Error)",
+          "+0.00 s state STOPPING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckGripper",
+      "confidence": 0.9928,
+      "probabilities": {
+        "check_gripper": 0.9928,
+        "call_maintenance": 0.0025,
+        "check_robot": 0.0019,
+        "empty_bin": 0.0009,
+        "check_vision": 0.0008,
+        "release_estop": 0.0006,
+        "close_door": 0.0003,
+        "check_bridge": 0.0001
+      },
+      "agree": true,
+      "latency_ms": 140.1,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_gripper": 0.992811937364756,
+              "check_robot": 0.0019469509494582705,
+              "check_vision": 0.000803642485933002,
+              "close_door": 0.00031229799129799146,
+              "empty_bin": 0.0009067058850897562,
+              "release_estop": 0.0006187597924133279,
+              "call_maintenance": 0.0024783455970919543,
+              "check_bridge": 0.00012135993395970741
+            },
+            "choice": "check_gripper",
+            "confidence": 0.991785071274007
+          }
+        },
+        "usage": {
+          "input_tokens": 522,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 123.0
+      }
+    },
+    {
+      "alarm": "VisionMissing",
+      "alarm_class": "Warning",
+      "rule": "CheckVision",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 13,
+          "name": "VisionMissing",
+          "class": "Warning",
+          "text": "No vision result for a captured part"
+        },
+        "packml_state": "STOPPING",
+        "mode": "Production",
+        "pick_step": "WaitPart",
+        "alarms_active": {
+          "error": false,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "-4.10 s alarm VisionMissing (Warning)",
+          "-1.30 s alarm PartMissed (Warning)",
+          "-0.02 s alarm VisionMissing (Warning)",
+          "+0.00 s state STOPPING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckVision",
+      "confidence": 0.9907,
+      "probabilities": {
+        "check_vision": 0.9907,
+        "check_gripper": 0.0031,
+        "empty_bin": 0.0016,
+        "release_estop": 0.0014,
+        "call_maintenance": 0.0014,
+        "check_robot": 0.0009,
+        "close_door": 0.0005,
+        "check_bridge": 0.0003
+      },
+      "agree": true,
+      "latency_ms": 142.9,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_robot": 0.0009047947315657082,
+              "check_vision": 0.9907187900215289,
+              "close_door": 0.000547270877089929,
+              "empty_bin": 0.0015889101325561885,
+              "release_estop": 0.0014083025858948452,
+              "call_maintenance": 0.001352783070725251,
+              "check_bridge": 0.00033102027643139233,
+              "check_gripper": 0.0031481283042078118
+            },
+            "choice": "check_vision",
+            "confidence": 0.9893929028817473
+          }
+        },
+        "usage": {
+          "input_tokens": 545,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 122.9
+      }
+    },
+    {
+      "alarm": "LowConfidence",
+      "alarm_class": "Warning",
+      "rule": "CheckVision",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 15,
+          "name": "LowConfidence",
+          "class": "Warning",
+          "text": "Low detection confidence - part quarantined"
+        },
+        "packml_state": "STOPPING",
+        "mode": "Production",
+        "pick_step": "WaitPart",
+        "alarms_active": {
+          "error": false,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "-0.40 s alarm LowConfidence (Warning)",
+          "+0.00 s state STOPPING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckVision",
+      "confidence": 0.989,
+      "probabilities": {
+        "check_vision": 0.989,
+        "empty_bin": 0.004,
+        "call_maintenance": 0.0029,
+        "check_gripper": 0.0011,
+        "close_door": 0.001,
+        "release_estop": 0.001,
+        "check_robot": 0.0007,
+        "check_bridge": 0.0002
+      },
+      "agree": true,
+      "latency_ms": 143.6,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_gripper": 0.0011044420785066137,
+              "check_robot": 0.0007386944271456691,
+              "check_vision": 0.9890190437487997,
+              "close_door": 0.0009789028061688238,
+              "empty_bin": 0.004000489646689811,
+              "release_estop": 0.0010190775060458855,
+              "call_maintenance": 0.002899816631125376,
+              "check_bridge": 0.00023953315551816635
+            },
+            "choice": "check_vision",
+            "confidence": 0.987450335712914
+          }
+        },
+        "usage": {
+          "input_tokens": 523,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 127.8
+      }
+    },
+    {
+      "alarm": "AxisGroupError",
+      "alarm_class": "Critical",
+      "rule": "CheckRobot",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 4,
+          "name": "AxisGroupError",
+          "class": "Critical",
+          "text": "Robot axis group error"
+        },
+        "packml_state": "ABORTING",
+        "mode": "Production",
+        "pick_step": "Descend",
+        "alarms_active": {
+          "error": false,
+          "critical": true
+        },
+        "worst_joint": {
+          "joint": 3,
+          "following_error_deg": 2.4
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm AxisGroupError (Critical)",
+          "+0.00 s state ABORTING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckRobot",
+      "confidence": 0.9965,
+      "probabilities": {
+        "check_robot": 0.9965,
+        "release_estop": 0.0015,
+        "call_maintenance": 0.001,
+        "check_bridge": 0.0002,
+        "check_gripper": 0.0002,
+        "check_vision": 0.0002,
+        "close_door": 0.0002,
+        "empty_bin": 0.0002
+      },
+      "agree": true,
+      "latency_ms": 144.4,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "release_estop": 0.001535231641335992,
+              "call_maintenance": 0.0010268230208997607,
+              "check_bridge": 0.0002272229506201077,
+              "check_gripper": 0.00015197582995597265,
+              "check_robot": 0.9965356121850336,
+              "check_vision": 0.0001582129260500226,
+              "close_door": 0.00019345556760750243,
+              "empty_bin": 0.00017146587849702728
+            },
+            "choice": "check_robot",
+            "confidence": 0.9960406996400384
+          }
+        },
+        "usage": {
+          "input_tokens": 520,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 127.5
+      }
+    },
+    {
+      "alarm": "FollowingErrorFault",
+      "alarm_class": "Critical",
+      "rule": "CheckRobot",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 7,
+          "name": "FollowingErrorFault",
+          "class": "Critical",
+          "text": "Joint following error above fault limit"
+        },
+        "packml_state": "ABORTING",
+        "mode": "Production",
+        "pick_step": "Lift",
+        "alarms_active": {
+          "error": false,
+          "critical": true
+        },
+        "worst_joint": {
+          "joint": 2,
+          "following_error_deg": 6.8
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "-0.30 s alarm FollowingErrorWarn (Warning)",
+          "+0.00 s alarm FollowingErrorFault (Critical)",
+          "+0.00 s state ABORTING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CheckRobot",
+      "confidence": 0.9837,
+      "probabilities": {
+        "check_robot": 0.9837,
+        "call_maintenance": 0.0093,
+        "release_estop": 0.0031,
+        "check_bridge": 0.0013,
+        "check_vision": 0.001,
+        "check_gripper": 0.0007,
+        "close_door": 0.0006,
+        "empty_bin": 0.0004
+      },
+      "agree": true,
+      "latency_ms": 139.2,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "check_bridge": 0.0012902446207527097,
+              "check_gripper": 0.0006644356138356776,
+              "check_robot": 0.9836992824136104,
+              "check_vision": 0.0009736374694751732,
+              "close_door": 0.0006008740653178725,
+              "empty_bin": 0.00038604447260336247,
+              "release_estop": 0.0031258198642473848,
+              "call_maintenance": 0.00925966148015739
+            },
+            "choice": "check_robot",
+            "confidence": 0.9813706084726975
+          }
+        },
+        "usage": {
+          "input_tokens": 535,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 121.7
+      }
+    },
+    {
+      "alarm": "ConveyorError",
+      "alarm_class": "Error",
+      "rule": "CallMaintenance",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 5,
+          "name": "ConveyorError",
+          "class": "Error",
+          "text": "Conveyor axis error"
+        },
+        "packml_state": "STOPPING",
+        "mode": "Production",
+        "pick_step": "WaitPart",
+        "alarms_active": {
+          "error": true,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm ConveyorError (Error)",
+          "+0.00 s state STOPPING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "CallMaintenance",
+      "confidence": 0.9769,
+      "probabilities": {
+        "call_maintenance": 0.9769,
+        "check_robot": 0.019,
+        "check_vision": 0.0013,
+        "release_estop": 0.0008,
+        "check_bridge": 0.0006,
+        "empty_bin": 0.0006,
+        "check_gripper": 0.0004,
+        "close_door": 0.0004
+      },
+      "agree": true,
+      "latency_ms": 139.0,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "call_maintenance": 0.9769450657260703,
+              "check_bridge": 0.0006467359060711545,
+              "check_gripper": 0.0004155093727694219,
+              "check_robot": 0.018968089001167577,
+              "check_vision": 0.001333974915455375,
+              "close_door": 0.000353760734654715,
+              "empty_bin": 0.0005618100536740261,
+              "release_estop": 0.0007750542901374614
+            },
+            "choice": "call_maintenance",
+            "confidence": 0.9736515036869375
+          }
+        },
+        "usage": {
+          "input_tokens": 517,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 120.4
+      }
+    },
+    {
+      "alarm": "QueueOverflow",
+      "alarm_class": "Error",
+      "rule": "CallMaintenance",
+      "state": {
+        "cell": "6-axis robot picks parts from a conveyor into bins by vision; PackML PLC",
+        "alarm": {
+          "id": 16,
+          "name": "QueueOverflow",
+          "class": "Error",
+          "text": "Part queue full"
+        },
+        "packml_state": "STOPPING",
+        "mode": "Production",
+        "pick_step": "Approach",
+        "alarms_active": {
+          "error": true,
+          "critical": false
+        },
+        "worst_joint": {
+          "joint": 1,
+          "following_error_deg": 0.0
+        },
+        "recent_events": [
+          "-6.40 s state EXECUTE",
+          "+0.00 s alarm QueueOverflow (Error)",
+          "+0.00 s state STOPPING"
+        ],
+        "bridge": {
+          "heartbeat_ok": true,
+          "gap_ms": 20.0,
+          "watchdog_ms": 500.0,
+          "reconnects": 0
+        }
+      },
+      "thx02": "EmptyBin",
+      "confidence": 0.5935,
+      "probabilities": {
+        "empty_bin": 0.5935,
+        "call_maintenance": 0.397,
+        "release_estop": 0.0022,
+        "check_vision": 0.0022,
+        "check_robot": 0.0019,
+        "check_gripper": 0.0014,
+        "check_bridge": 0.001,
+        "close_door": 0.0008
+      },
+      "agree": false,
+      "latency_ms": 142.3,
+      "response_model": "THX-02",
+      "response": {
+        "model": "THX-02",
+        "answers": {
+          "advice": {
+            "type": "choice",
+            "probabilities": {
+              "release_estop": 0.002215152874689848,
+              "call_maintenance": 0.39696531335851276,
+              "check_bridge": 0.0009712109470908751,
+              "check_gripper": 0.0014231731743565396,
+              "check_robot": 0.0018859601070104971,
+              "check_vision": 0.002215152874689848,
+              "close_door": 0.0008104163970842796,
+              "empty_bin": 0.5935136202665653
+            },
+            "choice": "empty_bin",
+            "confidence": 0.5354441374475032
+          }
+        },
+        "usage": {
+          "input_tokens": 516,
+          "output_tokens": 0,
+          "thoughts": 0
+        },
+        "latency_ms": 126.5
+      }
+    }
+  ]
+}

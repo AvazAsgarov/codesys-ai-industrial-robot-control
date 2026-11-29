@@ -6,7 +6,7 @@
               parts that leave the pick window as missed.
     Inputs  : lrBeltPos [mm], xPE1Rising, stVision, stDecision, itfAlarms, xDecisionActive
     Outputs : stCapture (capture request to the vision service), udiPlaced/udiMissed/udiDropped,
-              udiVisionMsgs (vision results applied)
+              udiVisionMsgs (vision results applied), udiAiDecisions / udiFallbacks (who decided)
     Methods : NextPickable, FindPart, GetRecord, SetState, CurrentX; property Count
     Belt X  : current X of a part = lrX (belt frame at capture) + (lrBeltPos - lrBeltPosAtCapture)
     Alarms  : QueueOverflow (condition: raised while full, cleared on the next successful capture);
@@ -29,6 +29,8 @@ VAR_OUTPUT
     udiMissed : UDINT;
     udiDropped : UDINT;
     udiVisionMsgs : UDINT;
+    udiAiDecisions : UDINT;
+    udiFallbacks : UDINT;
 END_VAR
 VAR
     fbQueue : FB_PartQueue;
@@ -76,6 +78,7 @@ IF fbIntake.xVisionNew THEN
             IF NOT xDecisionActive AND stRec.xVisionValid THEN
                 stRec.eDecisionSource := E_DecisionSource.Fallback;
                 stRec.eQuality := E_Quality.Unknown;
+                udiFallbacks := udiFallbacks + 1;
                 Decide(uiIdx, stRec);
             END_IF
         END_IF
@@ -90,6 +93,7 @@ IF fbIntake.xDecisionNew THEN
             stRec.rQualityProb := stDecision.rQualityProb;
             stRec.xIdentReliable := stDecision.xIdentReliable;
             stRec.eDecisionSource := E_DecisionSource.Ai;
+            udiAiDecisions := udiAiDecisions + 1;
             Decide(uiIdx, stRec);
         END_IF
     END_IF
@@ -108,6 +112,7 @@ FOR i := 1 TO GVL_Config.MAX_PARTS DO
         IF xDecisionActive THEN
             RaiseEventAlarm(E_AlarmId.DecisionFallback);
         END_IF
+        udiFallbacks := udiFallbacks + 1;
         Decide(i, stRec);
         stRec := fbQueue.GetRecord(i);
     END_IF

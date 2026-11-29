@@ -6,6 +6,68 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- Alarm triage (ADR 0006, "Alarm triage"): when the cell stops on an alarm, the bridge asks
+  THX-02 once per alarm episode for the operator's first corrective action (one text-only
+  question over eight actions, in the decision worker's thread, from the same rate-limit budget)
+  and writes it to `GVL_Bridge.stTriage` (`ST_TriageMsg`, `E_TriageAdvice`). Advisory only; the
+  PLC shows it on the HMI. Without THX-02 (off, failed, later than `triage_deadline_s` = 3 s)
+  the bridge's rule advice is written with `xAi` FALSE and confidence 1.0.
+- OPC UA tags `triage.seq`, `triage.alarm`, `triage.advice`, `triage.confidence`, `triage.ai`;
+  `BridgeClient.write_triage`; `TriageMsg`, `TriageAdvice`, `AlarmId`, `AlarmClass` mirrors of the
+  PLC types.
+- Triage exchanges are recorded in the run's JSONL (`"kind": "triage"`) and replayed by
+  `airc run --decision replay:<file>`; the run report prints triage requests, THX-02 answers
+  and rule fallbacks.
+- `tools/triage_live_check.py`: one live THX-02 triage per alarm type against the rule mapping
+  (`experiments/results/triage_thx02.json`: 12 of 13 agree; QueueOverflow -> EmptyBin).
+- Defective parts in the twin: `PartSpec`/`PartTruth` carry a quality (`ok`, `rework`, `scrap`)
+  and a scenario can supply defects (`spawn.defects: {rework, scrap}`, own seeded stream, default
+  none). Defects are visible to the cameras: a dark stain (rework) or a charred burn over about
+  half of the top (scrap), as visual-only geoms shown per spawn. New scenario `p6_quality`
+  (15 % rework, 15 % scrap).
+- The run report judges bins by type and quality: expected bin = type bin for ok parts, Rework or
+  Scrap for defective ones; new counts `quality_correct` and `quality_wrong`.
+- `airc eval quality`: THX-02's ok/rework/scrap answers on rendered vision crops, with confusion
+  matrix and accuracy, recorded and replayable (`--replay`). First result on seed 401: accuracy
+  0.42 (ok 20/20, rework 5/20, scrap 0/20), see `docs/architecture/quality.md`.
+- THX-02 gets a reference image of a good part of the detected class with every crop
+  (`assets/quality_refs/<class>.png`, rendered by `tools/render_quality_refs.py`, configured as
+  `decision.reference_dir`), and the quality question compares the two and names the visible
+  defects (small dark stain -> rework, large black burn or hole -> scrap). Tuned on dev seeds 400
+  and 403 only. Held out, 60 parts each: seed 401 accuracy 0.42 -> 0.92 (ok 20/20, rework 20/20,
+  scrap 15/20), fresh seed 402 0.33 -> 0.95 (ok 20/20, rework 20/20, scrap 17/20).
+
+### Changed
+
+- The bridge reads the alarm summary (`diag.*`) in the same request as the other PLC outputs
+  every cycle (`PlcOutputs.diag`).
+
+### Fixed
+
+- Vision ignores class detections below `vision.min_confidence` (0.6, the PLC's
+  `rConfidenceThreshold`) before choosing the part nearest PE1, so a low-confidence fragment
+  (a "can" on a burn mark) no longer hides the real part or sends a guessed class (wrong grip
+  height, "No vacuum at grip"); with nothing confident left the part is answered "not seen".
+- The twin's parked pool parts are transparent, so the showcase camera no longer shows them as
+  dropped parts next to the cell.
+- Alarm triage follows the PLC's episode: it ends when no Error/Critical alarm is pending (a
+  full bin: when the cell is no longer suspended), so an E-stop pressed again while still
+  Aborted is triaged again; an Error/Critical alarm pending again is a new cause. An operator
+  Suspend is no longer triaged with an old newest alarm (Suspended needs a full bin). No triage is
+  asked once the PLC turned out to have no `stTriage`, and a superseded triage is cancelled.
+- A missing or read-only node on any write other than the triage advice is again a lost
+  connection that the runner reconnects from (CODESYS answers BadNodeIdUnknown for a short time
+  after a download or online change); only `write_triage` raises `UnknownTagError`.
+- Long runs judge every part: a pool body recycled for a new spawn keeps its part's ground truth
+  (`Twin.recycled_parts`, as it was when recycled), so `quality_correct`, `quality_wrong`,
+  `wrong_bin`, `missed` and `lost` add up to all parts again, not only the last eight per class.
+- Triage replay by alarm id answers an alarm's episodes in recorded order (each record once)
+  instead of giving every episode the alarm's last answer.
+
 ## [0.7.0] - 2026-11-25
 
 Phase 6 — Verification and validation.

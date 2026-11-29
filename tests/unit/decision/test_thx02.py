@@ -10,7 +10,9 @@ import pytest
 from airc.bridge.messages import Quality
 from airc.decision.thx02 import (
     IDENT_QUESTION,
+    QUALITY_CRITERIA,
     QUALITY_QUESTION,
+    REFERENCE_QUALITY_CRITERIA,
     Thx02Client,
     Thx02RateLimitedError,
     Thx02ResponseError,
@@ -42,6 +44,37 @@ def test_build_request_carries_both_questions_and_the_image():
     assert body["images"] == ["data:image/png;base64," + base64.b64encode(PNG).decode()]
     state = json.loads(body["state"])
     assert state == {"detected_class": "box", "detector_confidence": 0.87}
+
+
+def _uri(png: bytes) -> str:
+    return "data:image/png;base64," + base64.b64encode(png).decode()
+
+
+def test_quality_criteria_name_the_visible_defects():
+    for criteria in (QUALITY_CRITERIA, REFERENCE_QUALITY_CRITERIA):
+        assert list(criteria) == ["ok", "rework", "scrap"]
+        assert "stain" in criteria["rework"]
+        assert "burn" in criteria["scrap"]
+
+
+def test_build_request_with_a_reference_sends_the_good_part_first():
+    ref = b"good-part-png"
+    body = build_request(PNG, "jar", 0.9, reference_png=ref)
+    assert body["images"] == [_uri(ref), _uri(PNG)]
+    quality = body["questions"][QUALITY_QUESTION]
+    assert "first image" in quality["instructions"]
+    assert "second image" in quality["instructions"]
+    assert quality["criteria"] == REFERENCE_QUALITY_CRITERIA
+    ident = body["questions"][IDENT_QUESTION]["instructions"]
+    assert "second image" in ident
+    assert "jar" in ident
+
+
+def test_build_request_without_a_reference_sends_the_crop_alone():
+    body = build_request(PNG, "jar", 0.9)
+    assert body["images"] == [_uri(PNG)]
+    assert body["questions"][QUALITY_QUESTION]["criteria"] == QUALITY_CRITERIA
+    assert "second image" not in body["questions"][IDENT_QUESTION]["instructions"]
 
 
 def test_decide_part_posts_one_request_to_v1_decide():
@@ -104,8 +137,9 @@ def test_parse_saved_fixture():
 
 def test_fixture_request_matches_what_the_client_builds():
     saved = fixture_json("decide_request.json")
-    built = build_request(PNG, "box", 0.91, model="thx-02")
+    built = build_request(PNG, "box", 0.91, model="thx-02", reference_png=PNG)
     assert saved["questions"] == built["questions"]
+    assert len(saved["images"]) == len(built["images"]) == 2
     assert saved["model"] == built["model"]
     assert json.loads(saved["state"]) == json.loads(built["state"])
 

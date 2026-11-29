@@ -1,0 +1,530 @@
+{
+  "cases": [
+    {
+      "name": "logged_out_operator_commands_denied",
+      "steps": [
+        {
+          "write": {
+            "PRG_TestCell.xActive": true,
+            "GVL_Config.xCellEnabled": true,
+            "GVL_HmiPanel.xLogout": true
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped",
+            "GVL_HmiView.xLoggedOut": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xReset": true
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped",
+            "GVL_HmiView.xDenied": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "wrong_pin_rejected_and_cleared",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 9999,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xLoggedOut": true,
+            "GVL_HmiView.xDenied": true,
+            "GVL_HmiPanel.diPin": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "abort_and_stop_allowed_logged_out_clear_needs_maintenance",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.xAbort": true
+          }
+        },
+        {
+          "waitMs": 2000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Aborted"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xClear": true
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Aborted",
+            "GVL_HmiView.xDenied": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xClear": true
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Aborted"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleMaintenance": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xClear": true
+          }
+        },
+        {
+          "waitMs": 4000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped"
+          }
+        }
+      ]
+    },
+    {
+      "name": "operator_runs_cell_but_cannot_change_mode_or_override",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.xLogout": true
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleOperator": true,
+            "GVL_HmiView.xMayOperate": true,
+            "GVL_HmiView.xMayMaintain": false
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iModeSelect": 3
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Hmi.eModeRequest": "E_PackMLMode.Production",
+            "GVL_HmiPanel.iModeSelect": 1,
+            "GVL_HmiView.xDenied": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.rOverride": 0.5
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Hmi.rOverride": {
+              "op": "=",
+              "value": 1.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiPanel.rOverride": {
+              "op": "=",
+              "value": 1.0,
+              "tolerance": 0.001
+            }
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xReset": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Idle"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xStart": true
+          }
+        },
+        {
+          "waitMs": 16000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Execute"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xStop": true
+          }
+        },
+        {
+          "waitMs": 12000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped"
+          }
+        }
+      ]
+    },
+    {
+      "name": "maintenance_changes_mode_override_and_recipe",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iModeSelect": 2
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eMode": "E_PackMLMode.Maintenance"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.rOverride": 0.5
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Hmi.rOverride": {
+              "op": "=",
+              "value": 0.5,
+              "tolerance": 0.001
+            }
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iRecipeSelect": 1,
+            "GVL_HmiPanel.xRecipeApply": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Params.lrBeltSpeed": {
+              "op": "=",
+              "value": 200.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiView.axRecipe[1]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iRecipeSelect": 0,
+            "GVL_HmiPanel.xRecipeApply": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Params.lrBeltSpeed": {
+              "op": "=",
+              "value": 100.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiView.axRecipe[0]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.rOverride": 1.0,
+            "GVL_HmiPanel.iModeSelect": 1
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eMode": "E_PackMLMode.Production"
+          }
+        }
+      ]
+    },
+    {
+      "name": "operator_cannot_apply_a_recipe",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iRecipeSelect": 1,
+            "GVL_HmiPanel.xRecipeApply": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Params.lrBeltSpeed": {
+              "op": "=",
+              "value": 100.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiView.xDenied": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "auto_logout_after_idle",
+      "steps": [
+        {
+          "write": {
+            "GVL_Config.tAutoLogout": "T#2S"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleOperator": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xLoggedOut": true
+          }
+        },
+        {
+          "write": {
+            "GVL_Config.tAutoLogout": "T#10M",
+            "PRG_TestCell.xActive": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
+    },
+    {
+      "name": "keypad_pin_logs_in_maintenance",
+      "steps": [
+        {
+          "write": {
+            "PRG_TestCell.xActive": true,
+            "GVL_Config.xCellEnabled": true,
+            "GVL_HmiPanel.xLogout": true
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axPinKey[9]": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xPinClear": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "expect": {
+            "GVL_HmiPanel.diPin": 0,
+            "GVL_HmiPanel.iPinDigits": 0
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axPinKey[2]": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axPinKey[2]": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axPinKey[2]": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axPinKey[2]": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axPinKey[7]": true
+          }
+        },
+        {
+          "waitMs": 100
+        },
+        {
+          "expect": {
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.iPinDigits": 4
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleMaintenance": true,
+            "GVL_HmiPanel.diPin": 0,
+            "GVL_HmiPanel.iPinDigits": 0
+          }
+        },
+        {
+          "write": {
+            "PRG_TestCell.xActive": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
+    }
+  ]
+}

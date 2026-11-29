@@ -12,7 +12,7 @@ from airc.twin.config import TwinConfig
 from airc.twin.twin import PartSpec, Twin
 from airc.vision.detector import Detection
 from airc.vision.render import Frame
-from airc.vision.service import CaptureJob, VisionResult, VisionWorker
+from airc.vision.service import MIN_CONFIDENCE, CaptureJob, VisionResult, VisionWorker
 
 pytestmark = pytest.mark.render
 
@@ -28,6 +28,8 @@ class OracleDetector:
         self.calls = 0
         self.fail_next = False
         self.delay_s = 0.0
+        self.confidence = 0.9
+        self.confidence_by_cls: dict[int, float] = {}  # overrides ``confidence`` per class
 
     def detect(self, rgb: NDArray[np.uint8]) -> list[Detection]:
         del rgb  # the oracle uses the true masks
@@ -44,7 +46,8 @@ class OracleDetector:
             if mask.sum() > 50:
                 vs, us = np.nonzero(mask)
                 box = (float(us.min()), float(vs.min()), float(us.max()), float(vs.max()))
-                out.append(Detection("part", part.cls, 0.9, box, mask))
+                conf = self.confidence_by_cls.get(part.cls, self.confidence)
+                out.append(Detection("part", part.cls, conf, box, mask))
         return out
 
 
@@ -154,3 +157,46 @@ def test_late_result_keeps_its_part_id(make: Build) -> None:
     results = _wait(worker, 2)
     assert [r.msg.part_id for r in results] == [11, 12]
     assert results[0].msg.seq != results[1].msg.seq
+
+
+def test_low_confidence_detection_is_answered_not_seen(make: Build) -> None:
+    """A guessed class must not be picked blind (wrong class height -> no vacuum alarm)."""
+    twin, det, worker = make()
+    twin.spawn(PartSpec(cls=0, y_mm=0.0, theta_deg=0.0, x_mm=twin.geo.pe1_x))
+    twin.step(twin.joint_positions_rad(), 0.0, 0.0, False)
+    det.confidence = 0.149
+    worker.submit(_job(twin, 5, 1))
+    [res] = _wait(worker, 1)
+    assert res.msg.part_id == 5
+    assert not res.msg.valid
+    assert res.detections >= 1  # kept for the report
+
+
+def test_detection_at_min_confidence_is_valid(make: Build) -> None:
+    twin, det, worker = make()
+    twin.spawn(PartSpec(cls=0, y_mm=0.0, theta_deg=0.0, x_mm=twin.geo.pe1_x))
+    twin.step(twin.joint_positions_rad(), 0.0, 0.0, False)
+    det.confidence = MIN_CONFIDENCE
+    worker.submit(_job(twin, 6, 1))
+    [res] = _wait(worker, 1)
+    assert res.msg.valid
+    assert res.msg.confidence == pytest.approx(MIN_CONFIDENCE)
+
+
+def test_low_confidence_fragment_nearer_pe1_does_not_hide_the_part(make: Build) -> None:
+    """Live case: a 0.15 "can" fragment on a burn mark sat nearer PE1 than the real box."""
+    twin, det, worker = make()
+    pe1 = twin.geo.pe1_x
+    box = twin.spawn(PartSpec(cls=0, y_mm=-45.0, theta_deg=0.0, x_mm=pe1 - 68.0))
+    twin.spawn(PartSpec(cls=2, y_mm=45.0, theta_deg=0.0, x_mm=pe1 + 5.0))  # the fragment
+    twin.step(twin.joint_positions_rad(), 0.0, 0.0, False)
+    det.confidence_by_cls = {0: 0.94, 2: 0.15}
+    worker.submit(_job(twin, 8, 1))
+    [res] = _wait(worker, 1)
+    truth = twin.part(box)
+    assert res.msg.valid
+    assert res.msg.cls == 0
+    assert res.msg.confidence == pytest.approx(0.94)
+    assert res.msg.x_mm == pytest.approx(truth.x_mm, abs=8.0)
+    assert res.msg.y_mm == pytest.approx(truth.y_mm, abs=8.0)
+    assert res.detections == 2

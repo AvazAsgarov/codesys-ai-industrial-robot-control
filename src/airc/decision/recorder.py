@@ -1,9 +1,12 @@
 """Record every THX-02 exchange and replay runs from the recording (spec 7.4).
 
-One JSON line per part: run id, scenario seed, part id, UTC timestamp, requested and answering
-model, latency, the SHA-256 of the exact request bytes, the request with each image replaced by
-``sha256:<hex>`` of its bytes (the images themselves are not stored), and either the raw
-response or the reason the rule fallback was used. Paper numbers are computed from these files.
+One JSON line per exchange: run id, scenario seed, kind (``part``: a part's quality decision;
+``triage``: an alarm triage), subject id (``part_id``: the PLC's part id, or the ``E_AlarmId``
+of a triage), UTC timestamp, requested and answering model, latency, the SHA-256 of the exact
+request bytes, the request with each image replaced by ``sha256:<hex>`` of its bytes (the images
+themselves are not stored), and either the raw response or the reason the rule fallback was
+used. Paper numbers are computed from these files. Lines recorded before alarm triage existed
+have no ``kind`` and are parts.
 """
 
 import asyncio
@@ -11,6 +14,7 @@ import base64
 import binascii
 import hashlib
 import json
+from collections import deque
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -20,6 +24,8 @@ from typing import Any, Self, cast
 from airc.decision.thx02 import encode_body
 
 Json = dict[str, Any]
+KIND_PART = "part"
+KIND_TRIAGE = "triage"
 
 
 def payload_sha256(body: Mapping[str, Any]) -> str:
@@ -60,6 +66,7 @@ class Exchange:
     request: Json
     response: Json | None
     error: str | None  # the fallback reason when there is no usable response
+    kind: str = KIND_PART  # KIND_PART or KIND_TRIAGE (part_id is then the alarm id)
 
     @classmethod
     def from_json(cls, data: Json) -> Self:
@@ -76,6 +83,7 @@ class Exchange:
             request=cast("Json", data["request"]),
             response=cast("Json | None", data["response"]),
             error=None if data["error"] is None else str(data["error"]),
+            kind=str(data.get("kind", KIND_PART)),
         )
 
 
@@ -104,16 +112,18 @@ class Recorder:
         error: str | None = None,
         latency_ms: float,
         model: str = "",
+        kind: str = KIND_PART,
     ) -> Exchange:
         """Append one exchange.
 
         Args:
-            part_id: The PLC's part id.
+            part_id: The PLC's part id (kind ``triage``: the alarm id).
             body: The request body as sent.
             response: The raw response, if one was received.
             error: Why the fallback was used, if it was.
             latency_ms: Round-trip latency (or time until the fallback).
             model: The model id that was requested.
+            kind: ``part`` or ``triage``.
 
         Returns:
             The recorded exchange.
@@ -131,6 +141,7 @@ class Recorder:
             request=_without_images(body),
             response=response,
             error=error,
+            kind=kind,
         )
         line = json.dumps(asdict(exchange), ensure_ascii=False) + "\n"
         async with self._lock:
@@ -144,12 +155,24 @@ class Recorder:
 
 
 class ReplaySource:
-    """Answers from a recording: by request hash, else by part id (the last record wins)."""
+    """Answers from a recording: by request hash, else by part id (the last record wins) or alarm.
+
+    Parts and triages are indexed apart, so a part never gets a triage's answer. An alarm can
+    have several episodes in a run: its triage records answer them in recorded order.
+    """
 
     def __init__(self, exchanges: list[Exchange]) -> None:
         """Index the exchanges."""
-        self._by_hash = {e.payload_sha256: e for e in exchanges}
-        self._by_part = {e.part_id: e for e in exchanges}
+        parts = [e for e in exchanges if e.kind != KIND_TRIAGE]
+        triages = [e for e in exchanges if e.kind == KIND_TRIAGE]
+        self._by_hash = {e.payload_sha256: e for e in parts}
+        self._by_part = {e.part_id: e for e in parts}
+        self._triages = triages
+        self._triage_by_hash = {e.payload_sha256: i for i, e in enumerate(triages)}
+        self._triage_by_alarm: dict[int, deque[int]] = {}
+        for i, e in enumerate(triages):
+            self._triage_by_alarm.setdefault(e.part_id, deque()).append(i)
+        self._triage_used: set[int] = set()
         self._count = len(exchanges)
 
     @classmethod
@@ -181,3 +204,21 @@ class ReplaySource:
         for a re-run of the same seed whose renders differ in the last bit.
         """
         return self._by_hash.get(payload_sha256) or self._by_part.get(part_id)
+
+    def lookup_triage(self, payload_sha256: str, alarm: int) -> Exchange | None:
+        """The recorded triage for this request, or ``None``.
+
+        The request hash matches only for an identical context; the alarm id is the fallback
+        for a re-run, whose event times differ: the alarm's next record not answered yet
+        (``None`` once all are used).
+        """
+        index = self._triage_by_hash.get(payload_sha256)
+        if index is None:
+            queue = self._triage_by_alarm.get(alarm, deque[int]())
+            while queue and queue[0] in self._triage_used:
+                queue.popleft()
+            if not queue:
+                return None
+            index = queue.popleft()
+        self._triage_used.add(index)
+        return self._triages[index]

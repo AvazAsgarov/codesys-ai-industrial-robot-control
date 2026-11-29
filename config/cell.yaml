@@ -1,14 +1,17 @@
 project:
   name: codesys-ai-industrial-robot-control
-  version: 0.7.0
+  version: 0.8.0
 plc:
   project_file: plc/RobotCell.project
   opcua_endpoint: opc.tcp://127.0.0.1:4840  # IPv4: OPC UA is bound to 127.0.0.1 only
+vision:
+  min_confidence: 0.6  # class detections below are ignored (= GVL_Params.rConfidenceThreshold)
 decision:  # THX-02 decision layer (spec section 7, ADR 0006)
   mode: api  # api | replay | off
   base_url: https://api.hal-x.ai
   model: thx-02
   deadline_s: 2.5  # recipe default; no answer by then -> rule fallback
+  triage_deadline_s: 3.0  # alarm triage advice; no answer by then -> the bridge's rule advice
   request_timeout_s: 2.0
   rate_limit_per_min: 50  # decisions (questions) per minute; free tier: 60 per IP
   burst: 2
@@ -18,3 +21,4 @@ decision:  # THX-02 decision layer (spec section 7, ADR 0006)
   api_key_env: HALX_API_KEY  # optional; read from the environment
   record_dir: experiments/recordings/thx02  # one JSONL per run
   replay_file: null  # recording for mode replay
+  reference_dir: assets/quality_refs  # <class>.png of a good part, sent with every crop

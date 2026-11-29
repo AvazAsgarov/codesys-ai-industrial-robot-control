@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "name": "vision_result_lamps",
+      "steps": [
+        {"write": {"GVL_Config.xCellEnabled": true, "GVL_Bridge.stVision.xValid": true, "GVL_Bridge.stVision.usiClass": 2, "GVL_Bridge.stVision.rConfidence": 0.93, "GVL_Bridge.stVision.lrX": 412.5}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.axVisionClass[2]": true, "GVL_HmiView.axVisionClass[0]": false, "GVL_HmiView.rVisionConfPct": {"op": "=", "value": 93.0, "tolerance": 0.1}}}
+      ]
+    },
+    {
+      "name": "decision_result_lamps",
+      "steps": [
+        {"write": {"GVL_Bridge.stDecision.eQuality": 2, "GVL_Bridge.stDecision.rQualityProb": 0.8, "GVL_Bridge.stDecision.udiSeq": 4242, "GVL_Bridge.stDecision.udiPartId": 4242}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.axDecisionQuality[2]": true, "GVL_HmiView.axDecisionQuality[1]": false, "GVL_HmiView.rDecisionProbPct": {"op": "=", "value": 80.0, "tolerance": 0.1}}}
+      ]
+    },
+    {
+      "name": "triage_shown_only_while_its_alarm_is_pending",
+      "steps": [
+        {"write": {"PRG_TestCell.xActive": true}},
+        {"write": {"GVL_Bridge.xEStopOk": false}},
+        {"waitMs": 1500},
+        {"expect": {"GVL_Bridge.eState": "E_PackMLState.Aborted"}},
+        {"write": {"GVL_Bridge.stTriage.eAlarm": 1, "GVL_Bridge.stTriage.eAdvice": 1, "GVL_Bridge.stTriage.rConfidence": 0.8, "GVL_Bridge.stTriage.xAi": true, "GVL_Bridge.stTriage.udiSeq": 1}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.axTriage[1]": true, "GVL_HmiView.axTriage[2]": false, "GVL_HmiView.xTriageAi": true, "GVL_HmiView.rTriageConfPct": {"op": "=", "value": 80.0, "tolerance": 0.1}}},
+        {"write": {"GVL_Bridge.xEStopOk": true}},
+        {"waitMs": 300},
+        {"write": {"GVL_HmiPanel.iLoginRole": 2, "GVL_HmiPanel.diPin": 2222, "GVL_HmiPanel.xLogin": true}},
+        {"waitMs": 300},
+        {"write": {"GVL_HmiPanel.xClear": true}},
+        {"waitMs": 4000},
+        {"write": {"GVL_HmiPanel.xAckAll": true}},
+        {"waitMs": 500},
+        {"expect": {"GVL_Bridge.eState": "E_PackMLState.Stopped", "GVL_HmiView.axTriage[1]": false}},
+        {"write": {"PRG_TestCell.xActive": false}},
+        {"waitMs": 200}
+      ]
+    }
+  ]
+}

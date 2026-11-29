@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "name": "stats_count_good_and_scrap_parts",
+      "steps": [
+        {"write": {"PRG_TestCell.xActive": true, "GVL_Config.xCellEnabled": true}},
+        {"waitMs": 300},
+        {"write": {"GVL_HmiPanel.iLoginRole": 2, "GVL_HmiPanel.diPin": 2222, "GVL_HmiPanel.xLogin": true}},
+        {"waitMs": 300},
+        {"write": {"GVL_HmiPanel.xShiftReset": true}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.uiTotal": 0}},
+        {"write": {"GVL_HmiPanel.xReset": true}},
+        {"waitMs": 3000},
+        {"write": {"GVL_HmiPanel.xStart": true}},
+        {"waitMs": 16000},
+        {"expect": {"GVL_Bridge.eState": "E_PackMLState.Execute"}},
+        {"write": {"PRG_TestCell.usiInjClass": 0, "PRG_TestCell.eInjQuality": 1, "PRG_TestCell.xInject": true}},
+        {"waitMs": 9300},
+        {"write": {"PRG_TestCell.usiInjClass": 1, "PRG_TestCell.eInjQuality": 1, "PRG_TestCell.xInject": true}},
+        {"waitMs": 9300},
+        {"write": {"PRG_TestCell.usiInjClass": 0, "PRG_TestCell.eInjQuality": 3, "PRG_TestCell.xInject": true}},
+        {"waitMs": 22300},
+        {"expect": {"GVL_HmiView.uiGood": 2, "GVL_HmiView.uiScrap": 1, "GVL_HmiView.uiTotal": 3, "GVL_HmiView.udiAiDecisions": 3, "GVL_HmiView.udiFallbacks": 0}},
+        {"expect": {"GVL_HmiView.rQualityPct": {"op": "=", "value": 66.67, "tolerance": 0.5}, "GVL_HmiView.rAvailabilityPct": {"op": ">", "value": 50}, "GVL_HmiView.rPerformancePct": {"op": ">", "value": 0}, "GVL_HmiView.rOeePct": {"op": ">", "value": 0}, "GVL_HmiView.rPartsPerMin": {"op": ">", "value": 0}}},
+        {"write": {"GVL_HmiPanel.xStop": true}},
+        {"waitMs": 12000},
+        {"expect": {"GVL_Bridge.eState": "E_PackMLState.Stopped"}}
+      ]
+    },
+    {
+      "name": "history_bucket_records_placed_parts",
+      "steps": [
+        {"write": {"PRG_Main.fbStats.tBucket": "T#1S"}},
+        {"waitMs": 2500},
+        {"expect": {"GVL_HmiView.auiPpmHistory[12]": 0}},
+        {"write": {"PRG_Main.fbStats.tBucket": "T#1M"}},
+        {"waitMs": 200}
+      ]
+    },
+    {
+      "name": "shift_reset_zeroes_the_counters",
+      "steps": [
+        {"write": {"GVL_HmiPanel.xShiftReset": true}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.uiTotal": 0, "GVL_HmiView.uiGood": 0, "GVL_HmiView.rOeePct": {"op": "=", "value": 0, "tolerance": 0.001}}},
+        {"write": {"PRG_TestCell.xActive": false}},
+        {"waitMs": 200}
+      ]
+    }
+  ]
+}

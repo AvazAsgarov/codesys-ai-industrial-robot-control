@@ -4,10 +4,14 @@ One :meth:`Twin.step` is one bridge cycle (20 ms): the joint setpoints are inter
 over the physics substeps (2 ms), parts lying on the belt are carried by the belt's position change
 (so the twin's parts and the PLC's part tracking use the same belt position), then the sensors are
 evaluated. Parts come from a pre-built pool per class; spawning moves a parked body onto the belt.
+
+A part's quality (``ok``, ``rework`` or ``scrap``) is ground truth for the quality sorting; a
+defective part shows its defect marks to the cameras (see :mod:`airc.twin.scene`).
 """
 
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 import mujoco
 import numpy as np
@@ -16,7 +20,14 @@ from numpy.typing import NDArray
 from airc.twin.cell import CellGeometry
 from airc.twin.config import TwinConfig
 from airc.twin.kinematics import TOOL_FROM_FLANGE
-from airc.twin.scene import MM, PART_GROUP, PartSlot, build_mjcf, part_slots
+from airc.twin.scene import (
+    DEFECT_KINDS,
+    MM,
+    PART_GROUP,
+    PartSlot,
+    build_mjcf,
+    part_slots,
+)
 
 FloatArray = NDArray[np.float64]
 BELT_JUMP_M = 0.2  # a larger belt position change in one cycle is a PLC restart, not motion
@@ -28,15 +39,18 @@ RAY_BACKOFF_M = 0.01  # the suction ray starts this far behind the cup tip
 MAX_STEP_S = 0.1  # one step never simulates more than this (after a stall)
 CUP_PENETRATION_M = 0.002  # the cup may press this far into the part top and still grip
 
+PartQuality = Literal["ok", "rework", "scrap"]
+
 
 @dataclass(frozen=True)
 class PartSpec:
-    """A part to spawn: class index, pose on the belt (belt frame, mm and degrees)."""
+    """A part to spawn: class index, pose on the belt (belt frame, mm and degrees), quality."""
 
     cls: int
     y_mm: float
     theta_deg: float
     x_mm: float | None = None  # default: just inside the infeed
+    quality: PartQuality = "ok"
 
 
 @dataclass(frozen=True)
@@ -52,6 +66,7 @@ class PartTruth:
     on_belt: bool
     held: bool
     in_bin: int | None
+    quality: PartQuality = "ok"
 
 
 @dataclass(frozen=True)
@@ -71,7 +86,18 @@ class TwinState:
 class _Active:
     pid: int
     slot: int
+    quality: PartQuality = "ok"
     in_bin: int | None = None
+
+
+def _defect_marks(model: mujoco.MjModel, slots: list[PartSlot]) -> list[dict[str, list[int]]]:
+    """Per part slot: geom ids of its defect marks by kind (geoms ``<body>_<kind>_<n>``)."""
+    marks: dict[str, dict[str, list[int]]] = {s.body: {k: [] for k in DEFECT_KINDS} for s in slots}
+    for g in range(model.ngeom):
+        parts = model.geom(g).name.rsplit("_", 2)
+        if len(parts) == 3 and parts[0] in marks and parts[1] in DEFECT_KINDS:  # noqa: PLR2004
+            marks[parts[0]][parts[1]].append(g)
+    return [marks[s.body] for s in slots]
 
 
 def _quat_z(theta_rad: float) -> FloatArray:
@@ -107,6 +133,12 @@ class Twin:
         self._free_q = [int(m.jnt_qposadr[m.body_jntadr[b]]) for b in self._body]
         self._free_v = [int(m.jnt_dofadr[m.body_jntadr[b]]) for b in self._body]
         self._weld_eq = [m.equality(s.weld).id for s in self._slots]
+        self._marks = _defect_marks(m, self._slots)
+        self._shapes = [  # the part's own geoms and their colours (parked: transparent)
+            [g for g in range(m.ngeom) if m.geom_bodyid[g] == b and m.geom_group[g] == PART_GROUP]
+            for b in self._body
+        ]
+        self._shape_alpha = [m.geom_rgba[geoms, 3].copy() for geoms in self._shapes]
         self._tool = m.body("link6").id
         self._tcp = m.site("tcp").id
         self._part_group = np.zeros(6, dtype=np.uint8)
@@ -114,6 +146,7 @@ class Twin:
         self._kv_over_kp = np.array(self.cfg.servo.kv) / np.array(self.cfg.servo.kp)
         self._nsub = max(1, round(self.cfg.bridge_period_s / self.cfg.physics_timestep_s))
         self._active: dict[int, _Active] = {}
+        self._recycled: list[PartTruth] = []  # truth of recycled parts, as they were recycled
         self._next_pid = 1
         self._held: int | None = None
         self._grip_blocked = False
@@ -121,6 +154,8 @@ class Twin:
         self._last_belt: float | None = None
         self._bin_counts = [0] * len(self.geo.bin_drop_xy)
         self._pe = (False, False)
+        for slot in range(len(self._slots)):
+            self._show(slot, visible=False)
         mujoco.mj_forward(self.model, self.data)
 
     # --- geometry helpers ------------------------------------------------------------------------
@@ -160,6 +195,7 @@ class Twin:
             if self._slots[a.slot].cls != cls or pid == self._held:
                 continue
             if a.in_bin is not None or self._part_pos(a.slot)[2] < self.belt_top_m - 0.1:
+                self._recycled.append(self.part(pid))  # its final bin (or spot on the floor)
                 self._park(a.slot)
                 del self._active[pid]
                 return a.slot
@@ -167,7 +203,18 @@ class Twin:
         raise RuntimeError(msg)
 
     def _park(self, slot: int) -> None:
+        self._show(slot, visible=False)
         self._place(slot, np.array(self._slots[slot].park_xyz), 0.0)
+
+    def _show(self, slot: int, visible: bool, quality: PartQuality = "ok") -> None:
+        """Show a part body (with the defect marks of ``quality``) or make it invisible.
+
+        Parked bodies lie off the cell; transparent, no camera shows them as dropped parts.
+        """
+        alpha = self._shape_alpha[slot] if visible else 0.0
+        self.model.geom_rgba[self._shapes[slot], 3] = alpha
+        for kind, geoms in self._marks[slot].items():
+            self.model.geom_rgba[geoms, 3] = 1.0 if visible and kind == quality else 0.0
 
     def _place(self, slot: int, pos: FloatArray, theta_rad: float) -> None:
         q, v = self._free_q[slot], self._free_v[slot]
@@ -176,12 +223,13 @@ class Twin:
         self.data.qvel[v : v + 6] = 0.0
         mujoco.mj_forward(self.model, self.data)
 
-    def _add(self, cls: int, pos: FloatArray, theta_deg: float) -> int:
-        slot = self._free_slot(cls)
+    def _add(self, spec: PartSpec, pos: FloatArray) -> int:
+        slot = self._free_slot(spec.cls)
         pid = self._next_pid
         self._next_pid += 1
-        self._active[pid] = _Active(pid, slot)
-        self._place(slot, pos, math.radians(theta_deg))
+        self._active[pid] = _Active(pid, slot, spec.quality)
+        self._show(slot, visible=True, quality=spec.quality)
+        self._place(slot, pos, math.radians(spec.theta_deg))
         return pid
 
     def spawn(self, spec: PartSpec) -> int:
@@ -195,13 +243,13 @@ class Twin:
                 self.belt_top_m + part.height_mm * MM / 2 + 0.0005,
             ]
         )
-        return self._add(spec.cls, pos, spec.theta_deg)
+        return self._add(spec, pos)
 
     def drop_into_bin(self, spec: PartSpec, bin_index: int) -> int:
         """Drop a part into a bin from just above it (tests and scenarios)."""
         bx, by = self.geo.bin_drop_xy[bin_index]
         z = self.cfg.bins.size_mm[2] * MM + 0.03
-        return self._add(spec.cls, np.array([bx * MM, by * MM, z]), spec.theta_deg)
+        return self._add(spec, np.array([bx * MM, by * MM, z]))
 
     def place_part_at(self, pid: int, x_mm: float, y_mm: float, z_mm: float) -> None:
         """Test helper: move a part (upright, at rest) to belt-frame x/y and world z (mm)."""
@@ -246,11 +294,20 @@ class Twin:
             on_belt=self._on_belt(a),
             held=self._held == pid,
             in_bin=a.in_bin,
+            quality=a.quality,
         )
 
     def parts(self) -> list[PartTruth]:
-        """Ground truth of every spawned part."""
+        """Ground truth of every spawned part still in the cell (see :meth:`recycled_parts`)."""
         return [self.part(pid) for pid in sorted(self._active)]
+
+    def recycled_parts(self) -> list[PartTruth]:
+        """Ground truth of the parts whose body was recycled for a new spawn, oldest first.
+
+        The pool has ``pool_per_class`` bodies per class; when it runs out, the oldest part in a
+        bin or on the floor is parked and spawned again. Its truth is kept as it was then.
+        """
+        return list(self._recycled)
 
     # --- robot ----------------------------------------------------------------------------------
     def joint_positions_rad(self) -> FloatArray:

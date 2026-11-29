@@ -31,6 +31,7 @@ from airc.vision.render import Frame, FrameRenderer
 MAX_DISTANCE_MM = 150.0  # a detection farther from PE1 (at capture) is not the captured part
 ROI_PX = 640  # detector input: a native-resolution window around PE1
 AXIS_PX = 30.0  # half length of the image segment that turns theta into the belt frame
+MIN_CONFIDENCE = 0.6  # default of ``vision.min_confidence``; = GVL_Params.rConfidenceThreshold
 CROP_MARGIN = 0.10  # crop of the chosen part (for THX-02 in Phase 4): box + 10 %
 CALIBRATED = Path("config/calibration/cam_inspect.json")
 
@@ -229,6 +230,7 @@ class VisionWorker:
         detector_factory: Callable[[], Detector],
         camera: CameraModel | None = None,
         frame_hook: Callable[[Frame], None] | None = None,
+        min_confidence: float = MIN_CONFIDENCE,
     ) -> None:
         """Start the worker.
 
@@ -238,10 +240,13 @@ class VisionWorker:
             camera: Camera model for pixel -> belt; default: the calibrated one
                 (``config/calibration/cam_inspect.json``) if present, else the exact model.
             frame_hook: Test hook, called with each detector input (region of interest).
+            min_confidence: A class detection below this is ignored; with none left the part is
+                answered "not seen" (the PLC lets it pass instead of picking a guessed class).
         """
         self._twin = twin
         self._factory = detector_factory
         self._hook = frame_hook
+        self._min_confidence = min_confidence
         self._camera = camera if camera is not None else self._default_camera(twin)
         self._jobs: queue.Queue[CaptureJob | None] = queue.Queue()
         self._done: queue.Queue[VisionResult] = queue.Queue()
@@ -335,6 +340,8 @@ class VisionWorker:
         pe1 = self._twin.geo.pe1_x
         best: tuple[float, Detection, float, float, float] | None = None
         for det in detections:
+            if det.cls is not None and det.confidence < self._min_confidence:
+                continue  # a guessed class (e.g. a fragment on a burn mark) is not the part
             pose = belt_pose(det, self._roi, self._camera, self._twin.geo, self._classes)
             distance = abs(pose.x_mm - travel - pe1)
             if distance > MAX_DISTANCE_MM:
@@ -359,13 +366,14 @@ class VisionWorker:
             y_mm=y,
             theta_deg=theta,
         )
-        return VisionResult(msg, latency, len(detections), self._crop(roi.rgb, det), job=job)
+        return VisionResult(msg, latency, len(detections), crop_part(roi.rgb, det), job=job)
 
-    @staticmethod
-    def _crop(rgb: NDArray[np.uint8], det: Detection) -> NDArray[np.uint8]:
-        x0, y0, x1, y1 = det.box_xyxy
-        mx, my = (x1 - x0) * CROP_MARGIN, (y1 - y0) * CROP_MARGIN
-        h, w = rgb.shape[:2]
-        r0, r1 = max(int(y0 - my), 0), min(int(y1 + my) + 1, h)
-        c0, c1 = max(int(x0 - mx), 0), min(int(x1 + mx) + 1, w)
-        return rgb[r0:r1, c0:c1].copy()
+
+def crop_part(rgb: NDArray[np.uint8], det: Detection) -> NDArray[np.uint8]:
+    """The crop of a detected part sent to THX-02: its box plus ``CROP_MARGIN`` on each side."""
+    x0, y0, x1, y1 = det.box_xyxy
+    mx, my = (x1 - x0) * CROP_MARGIN, (y1 - y0) * CROP_MARGIN
+    h, w = rgb.shape[:2]
+    r0, r1 = max(int(y0 - my), 0), min(int(y1 + my) + 1, h)
+    c0, c1 = max(int(x0 - mx), 0), min(int(x1 + mx) + 1, w)
+    return rgb[r0:r1, c0:c1].copy()

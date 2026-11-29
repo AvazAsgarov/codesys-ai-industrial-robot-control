@@ -106,6 +106,7 @@ class DecisionConfig(_Frozen):
     base_url: str = ""  # API root; required for mode api
     model: str = "thx-02"
     deadline_s: float = Field(default=2.5, gt=0)  # recipe default; timeout -> fallback
+    triage_deadline_s: float = Field(default=3.0, gt=0)  # alarm triage; late -> rule advice
     request_timeout_s: float = Field(default=2.0, gt=0)  # per HTTP call
     # The free tier allows 60 decisions per minute per IP and counts every question, so one
     # part (two questions) costs two tokens: 50 per minute = 25 parts per minute.
@@ -117,8 +118,9 @@ class DecisionConfig(_Frozen):
     api_key_env: str = "HALX_API_KEY"  # optional key; the free tier needs none
     record_dir: Path | None = None  # JSONL per run; None = do not record
     replay_file: Path | None = None  # recording to answer from in mode replay
+    reference_dir: Path | None = None  # <class name>.png of a good part, sent with each crop
 
-    @field_validator("record_dir", "replay_file")
+    @field_validator("record_dir", "replay_file", "reference_dir")
     @classmethod
     def _resolve_relative(cls, value: Path | None, info: ValidationInfo) -> Path | None:
         return _resolve(value, info)
@@ -134,12 +136,20 @@ class DecisionConfig(_Frozen):
         return self
 
 
+class VisionConfig(_Frozen):
+    """Vision service. Absent from the file: the defaults."""
+
+    # a class detection below this is ignored (= the PLC's GVL_Params.rConfidenceThreshold)
+    min_confidence: float = Field(default=0.6, ge=0, le=1)
+
+
 class CellConfig(_Frozen):
     """Root of the cell configuration."""
 
     project: ProjectInfo
     plc: PlcInfo
     decision: DecisionConfig = DecisionConfig()
+    vision: VisionConfig = VisionConfig()
 
 
 def _format_validation_error(err: ValidationError) -> str:

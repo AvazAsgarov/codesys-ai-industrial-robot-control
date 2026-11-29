@@ -2,17 +2,30 @@
     FB_HmiView
     Purpose : Prepares the display data of the visualization (GVL_HmiView): state and mode texts,
               state groups for the machine bar, alarm rows (active or unacknowledged, and the
-              condition itself), newest alarm text, equipment signals and the placed counter.
-    In/Out  : Cell - the sorting cell (read only)
+              condition itself), newest alarm text, equipment signals, the logged-in user and
+              refused commands, production statistics, the active recipe, the last vision
+              answer, the last AI quality decision and the alarm triage advice.
+    In/Out  : Cell - the sorting cell; Panel - the operator panel; Stats - production statistics
+              (all read only)
     Outputs : GVL_HmiView
+    Triage  : the advice is shown only while the alarm it answers is pending (active or not yet
+              acknowledged); an unknown alarm id is ignored. When that alarm stops being pending
+              the advice is consumed (set to None), so a recurrence of the alarm shows nothing
+              until the bridge sends new advice.
 *)
 FUNCTION_BLOCK FB_HmiView
 VAR_IN_OUT
     Cell : FB_SortingCell;
+    Panel : FB_HmiPanel;
+    Stats : FB_ProductionStats;
 END_VAR
 VAR
     i : INT;
     stAlarm : ST_Alarm;
+    stTriageAlarm : ST_Alarm;
+    iTriageRow : INT;           // ALARM_ROWS index of the triaged alarm, 0 = unknown id
+    xTriagePending : BOOL;
+    xTriageWasPending : BOOL;
 END_VAR
 VAR CONSTANT
     BELT_RUNNING_MM_S : LREAL := 1.0;  // the belt counts as running above this speed
@@ -23,6 +36,10 @@ VAR CONSTANT
         E_AlarmId.FeedbackStale, E_AlarmId.VacuumNoGrip, E_AlarmId.VacuumLost,
         E_AlarmId.PartMissed, E_AlarmId.BinFull, E_AlarmId.VisionMissing,
         E_AlarmId.DecisionFallback, E_AlarmId.LowConfidence, E_AlarmId.QueueOverflow];
+    TRIAGE_ROWS : ARRAY[1..8] OF E_TriageAdvice := [
+        E_TriageAdvice.ReleaseEStop, E_TriageAdvice.CloseDoor, E_TriageAdvice.CheckBridge,
+        E_TriageAdvice.EmptyBin, E_TriageAdvice.CheckGripper, E_TriageAdvice.CheckVision,
+        E_TriageAdvice.CheckRobot, E_TriageAdvice.CallMaintenance];
 END_VAR
 
 CASE Cell.eState OF
@@ -71,17 +88,19 @@ CASE Cell.ePickStep OF
 END_CASE
 
 GVL_HmiView.xExecute := Cell.eState = E_PackMLState.Execute;
-GVL_HmiView.xStopped := Cell.eState = E_PackMLState.Stopped;
+GVL_HmiView.xStopped := Cell.eState = E_PackMLState.Stopped OR Cell.eState = E_PackMLState.Complete;
 GVL_HmiView.xIdle := Cell.eState = E_PackMLState.Idle;
 GVL_HmiView.xAborted := Cell.eState = E_PackMLState.Aborted OR Cell.eState = E_PackMLState.Aborting;
 GVL_HmiView.xHeld := Cell.eState = E_PackMLState.Held OR Cell.eState = E_PackMLState.Suspended
                      OR Cell.eState = E_PackMLState.Holding OR Cell.eState = E_PackMLState.Suspending;
 GVL_HmiView.xActing := Cell.eState = E_PackMLState.Resetting OR Cell.eState = E_PackMLState.Starting
                        OR Cell.eState = E_PackMLState.Stopping OR Cell.eState = E_PackMLState.Clearing
-                       OR Cell.eState = E_PackMLState.Unholding OR Cell.eState = E_PackMLState.Unsuspending;
+                       OR Cell.eState = E_PackMLState.Unholding OR Cell.eState = E_PackMLState.Unsuspending
+                       OR Cell.eState = E_PackMLState.Completing;
 GVL_HmiView.xManual := Cell.eMode = E_PackMLMode.Manual;
-GVL_HmiView.xJogPermitted := GVL_HmiView.xManual AND GVL_HmiView.xExecute;
+GVL_HmiView.xJogPermitted := GVL_HmiView.xManual AND GVL_HmiView.xExecute AND Panel.xMayMaintain;
 
+// alarms
 GVL_HmiView.xAnyAlarm := FALSE;
 FOR i := 1 TO 16 DO
     stAlarm := Cell.AlarmState(ALARM_ROWS[i]);
@@ -89,8 +108,102 @@ FOR i := 1 TO 16 DO
     GVL_HmiView.axAlarm[i] := stAlarm.xActive OR NOT stAlarm.xAcked;
     GVL_HmiView.xAnyAlarm := GVL_HmiView.xAnyAlarm OR GVL_HmiView.axAlarm[i];
 END_FOR
-GVL_HmiView.sNewestAlarm := GVL_AlarmDefs.aDefs[Cell.eNewestAlarm].sText;
+IF GVL_HmiView.xAnyAlarm THEN
+    GVL_HmiView.sNewestAlarm := GVL_AlarmDefs.aDefs[Cell.eNewestAlarm].sText;
+ELSE
+    GVL_HmiView.sNewestAlarm := 'No alarm';
+END_IF
+
+// equipment
 GVL_HmiView.uiPlaced := Cell.PlacedCount();
 GVL_HmiView.xBeltRunning := ABS(Cell.lrBeltVel) > BELT_RUNNING_MM_S;
 GVL_HmiView.xRobotMoving := Cell.RobotMoving();
 GVL_HmiView.xAnyBinFull := Cell.AnyBinFull();
+
+// user and access
+GVL_HmiView.xLoggedOut := Panel.eRole = E_UserRole.None;
+GVL_HmiView.xRoleOperator := Panel.eRole = E_UserRole.Operator;
+GVL_HmiView.xRoleMaintenance := Panel.eRole = E_UserRole.Maintenance;
+GVL_HmiView.xRoleEngineer := Panel.eRole = E_UserRole.Engineer;
+GVL_HmiView.xMayOperate := Panel.xMayOperate;
+GVL_HmiView.xMayMaintain := Panel.xMayMaintain;
+CASE Panel.eRole OF
+    E_UserRole.None: GVL_HmiView.sUser := 'Not logged in';
+    E_UserRole.Operator: GVL_HmiView.sUser := 'Operator';
+    E_UserRole.Maintenance: GVL_HmiView.sUser := 'Maintenance';
+    E_UserRole.Engineer: GVL_HmiView.sUser := 'Engineer';
+END_CASE
+GVL_HmiView.sDenied := Panel.sDenied;
+GVL_HmiView.xDenied := Panel.sDenied <> '';
+
+// production
+GVL_HmiView.uiGood := Stats.uiGood;
+GVL_HmiView.uiRework := Stats.uiRework;
+GVL_HmiView.uiScrap := Stats.uiScrap;
+GVL_HmiView.uiQuarantine := Stats.uiQuarantine;
+GVL_HmiView.uiTotal := Stats.uiTotal;
+GVL_HmiView.rPartsPerMin := Stats.rPartsPerMin;
+GVL_HmiView.rAvailabilityPct := Stats.rAvailability * 100.0;
+GVL_HmiView.rPerformancePct := Stats.rPerformance * 100.0;
+GVL_HmiView.rQualityPct := Stats.rQuality * 100.0;
+GVL_HmiView.rOeePct := Stats.rOee * 100.0;
+GVL_HmiView.rExecuteMin := Stats.rExecuteMin;
+GVL_HmiView.auiPpmHistory := Stats.auiPpmHistory;
+GVL_HmiView.arFollowErrHistory := Stats.arFollowErrHistory;
+
+// recipe and the parameters it sets
+GVL_HmiView.axRecipe[0] := Panel.iActiveRecipe = 0;
+GVL_HmiView.axRecipe[1] := Panel.iActiveRecipe = 1;
+GVL_HmiView.sRecipe := GVL_Recipe_Cell.asNames[LIMIT(0, Panel.iActiveRecipe, 1)];
+GVL_HmiView.rBeltSpeed := LREAL_TO_REAL(GVL_Params.lrBeltSpeed);
+GVL_HmiView.rLinVelocity := LREAL_TO_REAL(GVL_Params.lrLinVelocity);
+GVL_HmiView.rConfidenceThresholdPct := GVL_Params.rConfidenceThreshold * 100.0;
+GVL_HmiView.rDecisionDeadlineMs := TIME_TO_REAL(GVL_Params.tDecisionDeadline);
+
+// vision: the last answer of the camera service
+GVL_HmiView.xVisionValid := GVL_Bridge.stVision.xValid;
+FOR i := 0 TO 2 DO
+    GVL_HmiView.axVisionClass[i] := GVL_Bridge.stVision.xValid AND USINT_TO_INT(GVL_Bridge.stVision.usiClass) = i;
+END_FOR
+GVL_HmiView.rVisionConfPct := GVL_Bridge.stVision.rConfidence * 100.0;
+GVL_HmiView.rVisionX := LREAL_TO_REAL(GVL_Bridge.stVision.lrX);
+GVL_HmiView.rVisionY := LREAL_TO_REAL(GVL_Bridge.stVision.lrY);
+GVL_HmiView.rVisionTheta := LREAL_TO_REAL(GVL_Bridge.stVision.lrTheta);
+
+// AI quality decision: the last message and who decided
+GVL_HmiView.xDecisionActive := GVL_Bridge.xDecisionActive;
+GVL_HmiView.axDecisionQuality[1] := GVL_Bridge.stDecision.udiSeq > 0 AND GVL_Bridge.stDecision.eQuality = E_Quality.Ok;
+GVL_HmiView.axDecisionQuality[2] := GVL_Bridge.stDecision.udiSeq > 0 AND GVL_Bridge.stDecision.eQuality = E_Quality.Rework;
+GVL_HmiView.axDecisionQuality[3] := GVL_Bridge.stDecision.udiSeq > 0 AND GVL_Bridge.stDecision.eQuality = E_Quality.Scrap;
+GVL_HmiView.rDecisionProbPct := GVL_Bridge.stDecision.rQualityProb * 100.0;
+GVL_HmiView.udiAiDecisions := Cell.AiDecisions();
+GVL_HmiView.udiFallbacks := Cell.Fallbacks();
+
+// alarm triage: advisory, shown while its alarm is pending (the id comes over OPC UA: look it
+// up instead of indexing with it)
+iTriageRow := 0;
+FOR i := 1 TO 16 DO
+    IF ALARM_ROWS[i] = GVL_Bridge.stTriage.eAlarm THEN
+        iTriageRow := i;
+    END_IF
+END_FOR
+xTriagePending := FALSE;
+IF iTriageRow > 0 THEN
+    stTriageAlarm := Cell.AlarmState(ALARM_ROWS[iTriageRow]);
+    xTriagePending := stTriageAlarm.xActive OR NOT stTriageAlarm.xAcked;
+END_IF
+IF xTriageWasPending AND NOT xTriagePending THEN
+    GVL_Bridge.stTriage.eAdvice := E_TriageAdvice.None;    // episode over: consume the advice
+END_IF
+xTriageWasPending := xTriagePending;
+GVL_HmiView.xTriageValid := xTriagePending AND GVL_Bridge.stTriage.eAdvice <> E_TriageAdvice.None;
+FOR i := 1 TO 8 DO
+    GVL_HmiView.axTriage[i] := GVL_HmiView.xTriageValid AND GVL_Bridge.stTriage.eAdvice = TRIAGE_ROWS[i];
+END_FOR
+GVL_HmiView.rTriageConfPct := GVL_Bridge.stTriage.rConfidence * 100.0;
+GVL_HmiView.xTriageAi := GVL_HmiView.xTriageValid AND GVL_Bridge.stTriage.xAi;
+IF GVL_HmiView.xTriageValid THEN
+    GVL_HmiView.sTriageAlarm := GVL_AlarmDefs.aDefs[ALARM_ROWS[iTriageRow]].sText;
+ELSE
+    GVL_HmiView.sTriageAlarm := 'No alarm to advise on';
+END_IF

@@ -1,0 +1,402 @@
+{
+  "cases": [
+    {
+      "name": "panel_jog_refused_for_operator_and_acts_for_maintenance",
+      "steps": [
+        {
+          "write": {
+            "PRG_TestCell.xActive": true,
+            "GVL_Config.xCellEnabled": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[1]": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbHmiPanel.axJogPlus[1]": false,
+            "GVL_HmiView.xDenied": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[1]": false
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[1]": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbHmiPanel.axJogPlus[1]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[1]": false
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "expect": {
+            "PRG_Main.fbHmiPanel.axJogPlus[1]": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "stuck_jog_button_does_not_act_after_a_new_login",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[2]": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbHmiPanel.axJogPlus[2]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xLogout": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbHmiPanel.axJogPlus[2]": false
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleMaintenance": true,
+            "PRG_Main.fbHmiPanel.axJogPlus[2]": false
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[2]": false
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[2]": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbHmiPanel.axJogPlus[2]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.axJogPlus[2]": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
+    },
+    {
+      "name": "emptying_a_bin_keeps_the_shift_counts",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.xShiftReset": true,
+            "PRG_Main.fbStats.tBucket": "T#2S"
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 0
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[0].uiCount": 5
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiGood": 5,
+            "GVL_HmiView.uiTotal": 5
+          }
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "expect": {
+            "PRG_Main.fbStats.uiBucketStartTotal": 5,
+            "GVL_HmiView.auiPpmHistory[12]": {
+              "op": "<=",
+              "value": 5
+            }
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[0].uiCount": 0,
+            "PRG_Main.fbCell.aBins[1].uiCount": 1
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiGood": 6,
+            "GVL_HmiView.uiTotal": 6
+          }
+        },
+        {
+          "waitMs": 2500
+        },
+        {
+          "expect": {
+            "PRG_Main.fbStats.uiBucketStartTotal": 6,
+            "GVL_HmiView.auiPpmHistory[12]": {
+              "op": "<=",
+              "value": 1
+            },
+            "GVL_HmiView.auiPpmHistory[11]": {
+              "op": "<=",
+              "value": 5
+            }
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbStats.tBucket": "T#1M",
+            "PRG_Main.fbCell.aBins[1].uiCount": 0,
+            "GVL_HmiPanel.xShiftReset": true
+          }
+        },
+        {
+          "waitMs": 300
+        }
+      ]
+    },
+    {
+      "name": "triage_with_an_unknown_alarm_id_is_ignored",
+      "steps": [
+        {
+          "write": {
+            "GVL_Bridge.stTriage.eAlarm": 99,
+            "GVL_Bridge.stTriage.eAdvice": 1,
+            "GVL_Bridge.stTriage.rConfidence": 0.9,
+            "GVL_Bridge.stTriage.udiSeq": 5
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xTriageValid": false,
+            "GVL_HmiView.axTriage[1]": false
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.stTriage.eAlarm": 0,
+            "GVL_Bridge.stTriage.eAdvice": 0
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
+    },
+    {
+      "name": "advice_of_a_previous_episode_is_not_shown_again",
+      "steps": [
+        {
+          "write": {
+            "GVL_Bridge.xEStopOk": false
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "write": {
+            "GVL_Bridge.stTriage.eAlarm": 1,
+            "GVL_Bridge.stTriage.eAdvice": 1,
+            "GVL_Bridge.stTriage.rConfidence": 0.8,
+            "GVL_Bridge.stTriage.xAi": true,
+            "GVL_Bridge.stTriage.udiSeq": 7
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.axTriage[1]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.xEStopOk": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xClear": true
+          }
+        },
+        {
+          "waitMs": 4000
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xAckAll": true
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped",
+            "GVL_HmiView.axTriage[1]": false
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.xEStopOk": false
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Aborted",
+            "GVL_HmiView.axTriage[1]": false
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.stTriage.eAlarm": 1,
+            "GVL_Bridge.stTriage.eAdvice": 1,
+            "GVL_Bridge.stTriage.udiSeq": 8
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.axTriage[1]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.xEStopOk": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xClear": true
+          }
+        },
+        {
+          "waitMs": 4000
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xAckAll": true
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped"
+          }
+        },
+        {
+          "write": {
+            "PRG_TestCell.xActive": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
+    }
+  ]
+}

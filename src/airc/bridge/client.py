@@ -1,8 +1,9 @@
 """Async OPC UA client for the PLC's ``GVL_Bridge`` (ADR 0003, ADR 0008).
 
-One cycle is one batched read of the PLC outputs and one batched write of the inputs. A message
-(vision, decision) is written member by member in one request and its ``seq`` in a second
-request, so the PLC never sees a new sequence number with old members.
+One cycle is one batched read of the PLC outputs (with the alarm summary) and one batched write
+of the inputs. A message (vision, decision, triage) is written member by member in one request
+and its ``seq`` in a second request, so the PLC never sees a new sequence number with old
+members.
 """
 
 import asyncio
@@ -22,6 +23,7 @@ from airc.bridge.messages import (
     PlcInputs,
     PlcOutputs,
     Six,
+    TriageMsg,
     VisionMsg,
 )
 from airc.bridge.tags import TagMap
@@ -37,6 +39,14 @@ OUTPUT_TAGS = (
     "capture.seq",
     "capture.part_id",
     "capture.belt_pos_mm",
+)
+DIAG_TAGS = (
+    "diag.newest_alarm",
+    "diag.error_active",
+    "diag.critical_active",
+    "diag.pick_step",
+    "diag.worst_joint",
+    "diag.following_error_deg",
 )
 INPUT_TAGS = (
     "heartbeat",
@@ -68,6 +78,16 @@ DECISION_MEMBERS = (
     "decision.quality_prob",
     "decision.ident_reliable",
 )
+TRIAGE_MEMBERS = ("triage.alarm", "triage.advice", "triage.confidence", "triage.ai")
+# Per-node answers to a write: the variable is missing (CODESYS: BadNodeIdUnknown; asyncua's
+# server: BadUserAccessDenied) or read-only. For stTriage (optional: older PLC applications
+# have none) that is an UnknownTagError; for every other write a lost connection, since CODESYS
+# also answers BadNodeIdUnknown for a short time after a download or online change.
+_NODE_ERRORS = (
+    ua.uaerrors.BadNodeIdUnknown,
+    ua.uaerrors.BadUserAccessDenied,
+    ua.uaerrors.BadNotWritable,
+)
 _COMM_ERRORS = (OSError, TimeoutError, asyncio.TimeoutError, ua.UaError, ConnectionError)
 
 
@@ -75,9 +95,27 @@ class BridgeDisconnectedError(ConnectionError):
     """The OPC UA connection to the PLC is lost; call :meth:`BridgeClient.ensure_connected`."""
 
 
+class UnknownTagError(LookupError):
+    """The PLC application has no such writable variable (e.g. built before the tag was added).
+
+    The connection stays open: the PLC answered, it just does not know the node.
+    """
+
+
 def _six(value: object) -> Six:
     seq = cast("Sequence[float]", value)
     return (seq[0], seq[1], seq[2], seq[3], seq[4], seq[5])
+
+
+def _diag(values: Sequence[Any]) -> PlcDiagnostics:
+    return PlcDiagnostics(
+        newest_alarm=int(values[0]),
+        error_active=bool(values[1]),
+        critical_active=bool(values[2]),
+        pick_step=int(values[3]),
+        worst_joint=int(values[4]),
+        following_error_deg=_six(values[5]),
+    )
 
 
 class BridgeClient:
@@ -160,13 +198,14 @@ class BridgeClient:
         return self._client
 
     async def read_outputs(self) -> PlcOutputs:
-        """Read every PLC output in one request."""
+        """Read every PLC output and the alarm summary in one request."""
+        names = OUTPUT_TAGS + DIAG_TAGS
         client = self._require()
         try:
-            values: list[Any] = await client.read_values([self._nodes[n] for n in OUTPUT_TAGS])
+            values: list[Any] = await client.read_values([self._nodes[n] for n in names])
         except _COMM_ERRORS as exc:
             raise await self._lost(exc) from exc
-        v = dict(zip(OUTPUT_TAGS, values, strict=True))
+        v = dict(zip(names, values, strict=True))
         return PlcOutputs(
             joint_sp_deg=_six(v["joint_sp_deg"]),
             setpoint_seq=int(v["setpoint_seq"]),
@@ -180,19 +219,28 @@ class BridgeClient:
                 part_id=int(v["capture.part_id"]),
                 belt_pos_mm=float(v["capture.belt_pos_mm"]),
             ),
+            diag=_diag(values[len(OUTPUT_TAGS) :]),
         )
 
     def _value(self, name: str, value: object) -> ua.DataValue:
         variant = getattr(ua.VariantType, self._tags.tags[name].variant)
         return ua.DataValue(ua.Variant(value, variant))
 
-    async def _write(self, names: Sequence[str], values: Sequence[object]) -> None:
+    async def _write(
+        self, names: Sequence[str], values: Sequence[object], *, optional: bool = False
+    ) -> None:
+        """Write the tags in one request (``optional``: a missing node is an UnknownTagError)."""
         client = self._require()
         try:
             await client.write_values(
                 [self._nodes[n] for n in names],
                 [self._value(n, v) for n, v in zip(names, values, strict=True)],
             )
+        except _NODE_ERRORS as exc:
+            if not optional:  # e.g. an online change in progress: reconnect and resolve again
+                raise await self._lost(exc) from exc
+            msg = f"the PLC application has no writable variable for {', '.join(names)}"
+            raise UnknownTagError(msg) from exc  # the PLC answered for the node: link is fine
         except _COMM_ERRORS as exc:
             raise await self._lost(exc) from exc
 
@@ -231,6 +279,20 @@ class BridgeClient:
         )
         await self._write(("decision.seq",), [msg.seq])
 
+    async def write_triage(self, msg: TriageMsg) -> None:
+        """Write an alarm triage advice: members first, then its sequence number.
+
+        Raises:
+            UnknownTagError: If the PLC application has no ``GVL_Bridge.stTriage`` yet.
+            BridgeDisconnectedError: If the connection is lost.
+        """
+        await self._write(
+            TRIAGE_MEMBERS,
+            [int(msg.alarm), int(msg.advice), msg.confidence, msg.ai],
+            optional=True,
+        )
+        await self._write(("triage.seq",), [msg.seq], optional=True)
+
     async def send_command(self, command: PackMLCommand) -> None:
         """Send an operator command (the PLC consumes it within one cycle)."""
         await self._write(("hmi.command",), [int(command)])
@@ -241,24 +303,9 @@ class BridgeClient:
 
     async def read_diag(self) -> PlcDiagnostics:
         """Read the cell's alarm summary, pick step and joint following errors."""
-        names = (
-            "diag.newest_alarm",
-            "diag.error_active",
-            "diag.critical_active",
-            "diag.pick_step",
-            "diag.worst_joint",
-            "diag.following_error_deg",
-        )
         client = self._require()
         try:
-            values: list[Any] = await client.read_values([self._nodes[n] for n in names])
+            values: list[Any] = await client.read_values([self._nodes[n] for n in DIAG_TAGS])
         except _COMM_ERRORS as exc:
             raise await self._lost(exc) from exc
-        return PlcDiagnostics(
-            newest_alarm=int(values[0]),
-            error_active=bool(values[1]),
-            critical_active=bool(values[2]),
-            pick_step=int(values[3]),
-            worst_joint=int(values[4]),
-            following_error_deg=_six(values[5]),
-        )
+        return _diag(values)

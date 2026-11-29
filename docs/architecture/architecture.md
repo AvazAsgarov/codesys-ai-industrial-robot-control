@@ -31,7 +31,8 @@ decision triggers the fallback policy.
 1. The twin spawns a part upstream.
 2. Photo-eye PE1 → the PLC latches the belt position, assigns a part id and requests a capture.
 3. The vision service detects the part and computes its belt coordinates.
-4. The bridge writes the record to the PLC and sends crop + metadata to THX-02 asynchronously.
+4. The bridge writes the record to the PLC and sends crop + metadata to THX-02 asynchronously,
+   with a reference image of a good part of the detected class (`assets/quality_refs/`).
 5. THX-02 returns quality and identification reliability; the bridge writes them into the record.
 6. The PLC selects the bin: quarantine (uncertain) → rework / scrap (defective) → type bin (good).
 7. The robot tracks the belt, picks with suction and places the part; bin sensors confirm.

@@ -44,6 +44,12 @@ tags:
   decision.quality_prob: {path: GVL_Bridge.stDecision.rQualityProb, variant: Float}
   decision.ident_reliable: {path: GVL_Bridge.stDecision.xIdentReliable, variant: Boolean}
   decision.seq: {path: GVL_Bridge.stDecision.udiSeq, variant: UInt32}
+  # alarm triage advice (advisory: shown on the HMI, never acted on by the PLC)
+  triage.alarm: {path: GVL_Bridge.stTriage.eAlarm, variant: Int32}
+  triage.advice: {path: GVL_Bridge.stTriage.eAdvice, variant: Int32}
+  triage.confidence: {path: GVL_Bridge.stTriage.rConfidence, variant: Float}
+  triage.ai: {path: GVL_Bridge.stTriage.xAi, variant: Boolean}
+  triage.seq: {path: GVL_Bridge.stTriage.udiSeq, variant: UInt32}
 
   # --- operator (GVL_Hmi): tests and the later HMI ----------------------------------------------
   hmi.command: {path: GVL_Hmi.eCommand, variant: Int32}
