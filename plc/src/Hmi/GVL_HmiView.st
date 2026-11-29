@@ -28,6 +28,7 @@ VAR_GLOBAL
     xRoleEngineer : BOOL;
     xMayOperate : BOOL;                                    // Operator or higher
     xMayMaintain : BOOL;                                   // Maintenance or higher
+    xMayEngineer : BOOL;                                   // Engineer: recipes, shift reset
     sDenied : STRING(40);                                  // why the last command was refused (5 s)
     xDenied : BOOL;
     // --- production (FB_ProductionStats, since the last shift reset) ---

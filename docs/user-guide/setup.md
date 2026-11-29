@@ -132,7 +132,10 @@ the HMI:
 
 1. **System** page: choose the role, type the PIN on the keypad, press **Log in**.
    Demo PINs (classroom values in `GVL_Config`): Operator **1111**, Maintenance **2222**,
-   Engineer **3333**. The top bar shows the user.
+   Engineer **3333**. The top bar shows the user. Each role has the rights of the one before it:
+   Operator runs the cell (Reset, Start, Suspend, Acknowledge); Maintenance adds Clear, the mode,
+   jog and the speed override; Engineer adds the recipes and the shift reset. Stop and Abort work
+   for everyone.
 2. Bottom bar: **Reset** (Stopped → Idle), then **Start** (Starting → Execute).
 3. Parts come along the belt; the robot sorts them. Overview shows the bin counters, OEE,
    parts per minute, the camera's class and the AI's quality decision.
@@ -165,7 +168,7 @@ python tools/uv_run.py pytest -m codesys tests/integration/test_e2e_local.py -k 
 The second command runs a 5-minute end-to-end test against the running soft-PLC (it starts the
 twin and the cell by itself). Expected: about 29 parts spawned, 28 placed, `wrong 0`.
 
-The PLC itself is tested in CODESYS's simulation with the specs in `tests/plc/*.json` (97 cases);
+The PLC itself is tested in CODESYS's simulation with the specs in `tests/plc/*.json` (99 cases);
 those run through the CODESYS MCP toolkit used during development (see
 [`plc/scripts/README.md`](../../plc/scripts/README.md)), not through pytest.
 
@@ -181,6 +184,7 @@ those run through the CODESYS MCP toolkit used during development (see
 | Cell goes to Aborted right after Start | start the twin first, wait until its window shows the cell, then Reset/Start |
 | "Following error" or "No vacuum at grip" alarms | the computer is overloaded: close other heavy programs and extra browser tabs with the HMI |
 | `Maintenance login needed` in the top bar | the command needs a higher role: log in as Maintenance (2222) |
+| `Engineer login needed` in the top bar | recipes and the shift reset need the Engineer role: log in as Engineer (3333) |
 | `uv` installs into a strange folder | `UV_PROJECT_ENVIRONMENT` is set: use `python tools/uv_run.py ...` |
 | Stop everything | close the twin window (or Ctrl+C), then `python tools/uv_run.py airc plc stop` |
 

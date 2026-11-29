@@ -127,6 +127,7 @@ GVL_HmiView.xRoleMaintenance := Panel.eRole = E_UserRole.Maintenance;
 GVL_HmiView.xRoleEngineer := Panel.eRole = E_UserRole.Engineer;
 GVL_HmiView.xMayOperate := Panel.xMayOperate;
 GVL_HmiView.xMayMaintain := Panel.xMayMaintain;
+GVL_HmiView.xMayEngineer := Panel.xMayEngineer;
 CASE Panel.eRole OF
     E_UserRole.None: GVL_HmiView.sUser := 'Not logged in';
     E_UserRole.Operator: GVL_HmiView.sUser := 'Operator';

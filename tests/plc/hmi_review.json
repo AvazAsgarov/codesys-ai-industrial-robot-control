@@ -160,6 +160,21 @@
       "steps": [
         {
           "write": {
+            "GVL_HmiPanel.iLoginRole": 3,
+            "GVL_HmiPanel.diPin": 3333,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleEngineer": true
+          }
+        },
+        {
+          "write": {
             "GVL_HmiPanel.xShiftReset": true,
             "PRG_Main.fbStats.tBucket": "T#2S"
           }

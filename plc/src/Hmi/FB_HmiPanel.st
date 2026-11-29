@@ -4,24 +4,27 @@
               logged-in role allows it (FB_HmiAccess). A button acts on its rising edge and is
               cleared, so a held or stuck button cannot repeat a command; the PackML state
               machine still rejects commands that are not allowed in the current state.
-    Rights  : everyone: Stop, Abort (safety). Operator: Reset, Start, Suspend, Unsuspend,
-              Acknowledge. Maintenance and Engineer: + Clear, mode, jog, speed override,
-              recipe apply, shift reset. A refused command sets sDenied with the reason.
+    Rights  : each role has the rights of the ones below it. Everyone: Stop, Abort (safety).
+              Operator: + Reset, Start, Suspend, Unsuspend, Acknowledge. Maintenance: + Clear,
+              mode, jog, speed override. Engineer: + recipe apply (process parameters), shift
+              reset. A refused command sets sDenied with the reason.
     Jog     : the panel's jog buttons act only after all of them were released once since the
               login, so a button stuck from a lost web client never moves the robot by itself;
               a press counts as activity, a held button does not keep the session alive.
     Modes   : iModeSelect 1 Production, 2 Maintenance, 3 Manual; requested only in Stopped, Idle
               or Aborted; the selector always shows GVL_Hmi.eModeRequest.
     Recipes : ApplyRecipe writes GVL_Recipe_Cell.aRecipes[i] to GVL_Params (Stopped or Idle only).
-    Outputs : eRole, sDenied; axJogPlus/axJogMinus for the cell (GVL_Hmi jog from OPC UA OR the
-              panel's jog while Maintenance); xShiftReset (one cycle); iActiveRecipe
+    Outputs : eRole, sDenied, xMayOperate / xMayMaintain / xMayEngineer (role or higher);
+              axJogPlus/axJogMinus for the cell (GVL_Hmi jog from OPC UA OR the panel's jog
+              while Maintenance or higher); xShiftReset (one cycle); iActiveRecipe
 *)
 FUNCTION_BLOCK FB_HmiPanel
 VAR_OUTPUT
     eRole : E_UserRole;
     sDenied : STRING(40);
-    xMayOperate : BOOL;
-    xMayMaintain : BOOL;
+    xMayOperate : BOOL;        // Operator or higher
+    xMayMaintain : BOOL;       // Maintenance or higher
+    xMayEngineer : BOOL;       // Engineer
     axJogPlus : ARRAY[1..6] OF BOOL;
     axJogMinus : ARRAY[1..6] OF BOOL;
     xShiftReset : BOOL;
@@ -51,12 +54,14 @@ VAR CONSTANT
     OVERRIDE_MIN : REAL := 0.1;
     NEED_OPERATOR : STRING(40) := 'Log in to operate the cell';
     NEED_MAINTENANCE : STRING(40) := 'Maintenance login needed';
+    NEED_ENGINEER : STRING(40) := 'Engineer login needed';
 END_VAR
 
 fbAccess();
 eRole := fbAccess.eRole;
 xMayOperate := eRole <> E_UserRole.None;
 xMayMaintain := eRole = E_UserRole.Maintenance OR eRole = E_UserRole.Engineer;
+xMayEngineer := eRole = E_UserRole.Engineer;
 xStoppedOrIdle := GVL_Bridge.eState = E_PackMLState.Stopped OR GVL_Bridge.eState = E_PackMLState.Idle;
 
 rtStart(CLK := GVL_HmiPanel.xStart);
@@ -144,8 +149,8 @@ END_IF
 GVL_HmiPanel.rOverride := GVL_Hmi.rOverride;
 rLastOverride := GVL_Hmi.rOverride;
 
-// jog: the panel's buttons act only for Maintenance and only once armed (see the header);
-// OPC UA jog (GVL_Hmi) passes through
+// jog: the panel's buttons act only for Maintenance or higher and only once armed (see the
+// header); OPC UA jog (GVL_Hmi) passes through
 xPanelJog := FALSE;
 FOR i := 1 TO 6 DO
     xPanelJog := xPanelJog OR GVL_HmiPanel.axJogPlus[i] OR GVL_HmiPanel.axJogMinus[i];
@@ -168,10 +173,10 @@ IF rtJog.Q THEN
     END_IF
 END_IF
 
-// recipes: Maintenance, only while the cell is stopped or idle
+// recipes (process parameters): Engineer, only while the cell is stopped or idle
 IF rtRecipe.Q THEN
-    IF NOT xMayMaintain THEN
-        fbAccess.Deny(NEED_MAINTENANCE);
+    IF NOT xMayEngineer THEN
+        fbAccess.Deny(NEED_ENGINEER);
     ELSIF NOT xStoppedOrIdle THEN
         fbAccess.Deny('Recipes only when stopped or idle');
     ELSIF GVL_HmiPanel.iRecipeSelect >= 0 AND GVL_HmiPanel.iRecipeSelect <= 1 THEN
@@ -180,14 +185,14 @@ IF rtRecipe.Q THEN
     END_IF
 END_IF
 
-// shift reset of the production statistics: Maintenance
+// shift reset of the production statistics: Engineer
 xShiftReset := FALSE;
 IF rtShift.Q THEN
-    IF xMayMaintain THEN
+    IF xMayEngineer THEN
         xShiftReset := TRUE;
         fbAccess.Touch();
     ELSE
-        fbAccess.Deny(NEED_MAINTENANCE);
+        fbAccess.Deny(NEED_ENGINEER);
     END_IF
 END_IF
 

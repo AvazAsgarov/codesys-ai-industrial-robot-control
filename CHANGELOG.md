@@ -22,6 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Visual only: the cup geom, the TCP site and the flange body's mass properties are unchanged
   (explicit inertial of the former plain tool), so the suction ray, the PLC kinematics and the
   servo dynamics stay as they were. The TCP marker site moved to site group 4 (hidden by default).
+- HMI roles are a real three-step hierarchy (ADR 0010). Operator runs the cell (Reset, Start,
+  Suspend, Unsuspend, Acknowledge); Maintenance adds Clear, mode change, jog and speed override;
+  Engineer adds recipe apply (the process parameters) and the shift reset of the production
+  statistics. Before, Engineer had exactly the Maintenance rights. Maintenance is refused a
+  recipe apply or a shift reset with `Engineer login needed`. Stop and Abort stay open to everyone,
+  and the jog arming is unchanged.
+- `FB_HmiPanel` has a new output `xMayEngineer`, shown as `GVL_HmiView.xMayEngineer`.
+- System page: the "Logged in as" lamps name each role's rights ("Maintenance: + mode, jog,
+  speed", "Engineer: + recipes, shift reset").
+- PLC specs: `hmi_access.json` has 10 cases (Maintenance refused a recipe and a shift reset,
+  Engineer applies a recipe and resets the shift; the Maintenance case applies its recipes as
+  Engineer); `production.json` and `hmi_review.json` log in as Engineer for the shift reset.
 
 ## [0.8.0] - 2026-11-29
 

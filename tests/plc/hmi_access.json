@@ -165,7 +165,8 @@
           "expect": {
             "GVL_HmiView.xRoleOperator": true,
             "GVL_HmiView.xMayOperate": true,
-            "GVL_HmiView.xMayMaintain": false
+            "GVL_HmiView.xMayMaintain": false,
+            "GVL_HmiView.xMayEngineer": false
           }
         },
         {
@@ -247,7 +248,7 @@
       ]
     },
     {
-      "name": "maintenance_changes_mode_override_and_recipe",
+      "name": "maintenance_changes_mode_and_override_engineer_applies_recipes",
       "steps": [
         {
           "write": {
@@ -287,6 +288,22 @@
               "value": 0.5,
               "tolerance": 0.001
             }
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 3,
+            "GVL_HmiPanel.diPin": 3333,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleEngineer": true,
+            "GVL_HmiView.xMayEngineer": true
           }
         },
         {
@@ -373,6 +390,164 @@
               "tolerance": 0.001
             },
             "GVL_HmiView.xDenied": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "maintenance_cannot_apply_a_recipe_or_reset_the_shift",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleMaintenance": true,
+            "GVL_HmiView.xMayMaintain": true,
+            "GVL_HmiView.xMayEngineer": false
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[0].uiCount": 5
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 5
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xShiftReset": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 5,
+            "GVL_HmiView.xDenied": true,
+            "GVL_HmiView.sDenied": "Engineer login needed"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iRecipeSelect": 1,
+            "GVL_HmiPanel.xRecipeApply": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Params.lrBeltSpeed": {
+              "op": "=",
+              "value": 100.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiView.axRecipe[0]": true,
+            "GVL_HmiView.xDenied": true,
+            "GVL_HmiView.sDenied": "Engineer login needed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "engineer_applies_a_recipe_and_resets_the_shift",
+      "steps": [
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 3,
+            "GVL_HmiPanel.diPin": 3333,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleEngineer": true,
+            "GVL_HmiView.xMayMaintain": true,
+            "GVL_HmiView.xMayEngineer": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iRecipeSelect": 1,
+            "GVL_HmiPanel.xRecipeApply": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Params.lrBeltSpeed": {
+              "op": "=",
+              "value": 200.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiView.axRecipe[1]": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xShiftReset": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 0,
+            "GVL_HmiView.uiGood": 0
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iRecipeSelect": 0,
+            "GVL_HmiPanel.xRecipeApply": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Params.lrBeltSpeed": {
+              "op": "=",
+              "value": 100.0,
+              "tolerance": 0.001
+            },
+            "GVL_HmiView.axRecipe[0]": true
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[0].uiCount": 0
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 0
           }
         }
       ]

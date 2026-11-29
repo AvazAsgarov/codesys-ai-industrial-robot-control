@@ -104,11 +104,11 @@ simulation (see `plc/scripts/README.md`).
 | `cell.json` | 9 | **end-to-end cell (exit test)**, E-stop recovery, door, bin full, operator suspend, restart after vacuum loss, bridge loss, manual jog |
 | `hmi.json` | 7 | operator panel buttons and mode selector, view texts and signals, alarm rows |
 | `recipes.json` | 2 | Standard / HighSpeed |
-| `hmi_access.json` | 8 | login with role and PIN (keypad), wrong PIN, rights per role, auto-logout |
-| `production.json` | 3 | good/scrap counts, OEE, history buckets, shift reset |
+| `hmi_access.json` | 10 | login with role and PIN (keypad), wrong PIN, rights of Operator, Maintenance and Engineer, auto-logout |
+| `production.json` | 3 | good/scrap counts, OEE, history buckets, shift reset (Engineer) |
 | `hmi_ai.json` | 3 | camera and AI decision lamps, alarm advice shown only while its alarm is pending |
 | `hmi_review.json` | 5 | jog refused without Maintenance, stuck jog button after a new login, emptying a bin, unknown alarm id, advice of a previous alarm episode |
-| **Total** | **97** | |
+| **Total** | **99** | |
 
 Time-based cases use real-time waits; CODESYS's simulation slows down under CPU load, so the waits
 have margin and expectations check steady states.

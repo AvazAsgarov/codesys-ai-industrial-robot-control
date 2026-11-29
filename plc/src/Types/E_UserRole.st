@@ -5,7 +5,7 @@ TYPE E_UserRole :
 (
     None := 0,          // not logged in: Stop and Abort only
     Operator := 1,      // + Reset, Start, Suspend, Unsuspend, Acknowledge
-    Maintenance := 2,   // + Clear, mode change, jog, speed override, recipes, shift reset
-    Engineer := 3       // + everything Maintenance may do
+    Maintenance := 2,   // + Clear, mode change, jog, speed override
+    Engineer := 3       // + recipe apply (process parameters), shift reset
 );
 END_TYPE
