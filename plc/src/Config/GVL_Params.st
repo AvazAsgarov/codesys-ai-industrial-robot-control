@@ -15,4 +15,5 @@ VAR_GLOBAL RETAIN
     lrFollowErrFault : LREAL := 5.0;         // following error fault [deg]
     tFeedbackTimeout : TIME := T#500MS;      // joint feedback must update within this time
     aClassToBin : ARRAY[0..2] OF E_Bin := [E_Bin.TypeA, E_Bin.TypeB, E_Bin.TypeC];
+    rNominalPartsPerMin : REAL := 6.0;       // OEE performance reference (one part per 1000 mm at 100 mm/s)
 END_VAR

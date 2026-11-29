@@ -1,7 +1,14 @@
 """Builds the operator screen descriptions (hmi/*.json) for the CODESYS HMI tool.
 
-The screens bind only to GVL_HmiView / GVL_HmiPanel / GVL_Hmi / GVL_Bridge and the bin counters;
-texts, permissives and state groups come from FB_HmiView (no logic in the visualization).
+Four pages (ISA-101: few, calm pages; colour only for abnormal states):
+Overview (the line, bins, efficiency, camera and AI), Robot (joints, jog, speed), Alarms (alarm
+lists and the AI's advice) and System (login and recipes).
+
+The screens bind only to GVL_HmiView / GVL_HmiPanel / GVL_Bridge; texts, permissions and state
+groups come from FB_HmiView and FB_HmiPanel (no logic in the visualization). Layout rules that
+keep the native export readable: no STRING values in value cards (STRINGs only in the top bar),
+counts with 0 decimals and short units, at most six rows of lamps per three grid rows, cards
+two or more columns wide.
 Run: python hmi/build_screens.py
 """
 
@@ -12,41 +19,44 @@ from pathlib import Path
 HERE = Path(__file__).parent
 ACCENT = "#2F5D8A"
 
-# GVL_AlarmDefs order (row i = E_AlarmId i); ISA-18.2 priority prefix
+# GVL_AlarmDefs order (row i = E_AlarmId i): short label, ISA-18.2 priority
 ALARMS = [
     ("Emergency stop pressed", "critical"),
-    ("Safety door opened in automatic mode", "critical"),
-    ("Connection to the digital twin bridge lost", "critical"),
+    ("Safety door open", "critical"),
+    ("Twin bridge lost", "critical"),
     ("Robot axis group error", "critical"),
     ("Conveyor axis error", "error"),
-    ("Joint following error above warning limit", "warning"),
-    ("Joint following error above fault limit", "critical"),
-    ("Joint feedback not updated", "critical"),
-    ("Vacuum not reached - part not gripped", "error"),
-    ("Vacuum lost while carrying a part", "error"),
-    ("Part left the pick window unpicked", "warning"),
-    ("A bin is full - cell suspended until it is emptied", "warning"),
-    ("No vision result for a captured part", "warning"),
-    ("AI decision late - fallback rule used", "warning"),
-    ("Low detection confidence - part quarantined", "warning"),
+    ("Following error warning", "warning"),
+    ("Following error fault", "critical"),
+    ("Joint feedback stale", "critical"),
+    ("No vacuum at grip", "error"),
+    ("Vacuum lost in transfer", "error"),
+    ("Part passed unpicked", "warning"),
+    ("A bin is full", "warning"),
+    ("No vision result", "warning"),
+    ("AI decision late", "warning"),
+    ("Low vision confidence", "warning"),
     ("Part queue full", "error"),
 ]
 PREFIX = {"critical": "P1", "error": "P2", "warning": "P3"}
-SEVERITY = {"critical": "alarm", "error": "alarm", "warning": "warning"}  # the tool's two tones
-BINS = ["Type A", "Type B", "Type C", "Rework", "Scrap", "Quarantine"]
-BIN_CAPACITY = 30
-JOINT_RANGE = (180, 180, 180, 360, 180, 360)  # bar scale per joint [deg]: wrist axes turn further
-# Role gating (CODESYS user groups) needs visualization user accounts; the demo build has none,
-# so the machine is protected by the PLC instead (ADR 0010). True gates Clear, Abort, jog and
-# override to the Maintenance group.
-GATE_BY_ROLE = False
-MAINT: dict[str, object] = {"access": {"min": "Maintenance"}} if GATE_BY_ROLE else {}
-
 TONE = {"critical": "alarm", "error": "alarm", "warning": "warn"}
+TRIAGE = [
+    "Release the emergency stop",
+    "Close the safety door",
+    "Check the twin bridge",
+    "Empty the full bin",
+    "Check the gripper",
+    "Check the camera",
+    "Check the robot",
+    "Call maintenance",
+]
+BINS = ["Type A (box)", "Type B (jar)", "Type C (can)", "Rework", "Scrap", "Quarantine"]
+BIN_VALUES = ["uiGood", None, None, "uiRework", "uiScrap", "uiQuarantine"]
+JOINT_RANGE = (180, 180, 180, 360, 180, 360)  # bar scale per joint [deg]: wrist axes turn further
 
 
-def alarm_lamps(rows: Iterable[int]) -> list[dict]:
-    """Alarm rows as lamps (lit while active or unacknowledged), text with the priority prefix."""
+def alarm_lamps(rows: Iterable[int]) -> list[dict[str, str]]:
+    """Alarm rows as lamps (lit while active or unacknowledged), with the priority prefix."""
     return [
         {
             "label": f"{PREFIX[ALARMS[i - 1][1]]} {ALARMS[i - 1][0]}",
@@ -56,11 +66,6 @@ def alarm_lamps(rows: Iterable[int]) -> list[dict]:
         for i in rows
     ]
 
-
-alarm_rows = [
-    {"active": f"GVL_HmiView.axAlarm[{i}]", "text": f"{PREFIX[c]} {t}", "severity": SEVERITY[c]}
-    for i, (t, c) in enumerate(ALARMS, start=1)
-]
 
 machine = {
     "states": [
@@ -85,12 +90,12 @@ machine = {
 info = [
     {"label": "State", "value": "GVL_HmiView.sState"},
     {"label": "Mode", "value": "GVL_HmiView.sMode"},
-    {"label": "Placed", "value": "GVL_HmiView.uiPlaced", "unit": "parts"},
-    {"label": "Newest alarm", "value": "GVL_HmiView.sNewestAlarm"},
+    {"label": "User", "value": "GVL_HmiView.sUser"},
+    {"label": "Message", "value": "GVL_HmiView.sDenied"},
 ]
 
 
-def page(name: str, title: str, subtitle: str, icon: str, widgets: list) -> dict:
+def page(name: str, title: str, subtitle: str, icon: str, widgets: list[dict]) -> dict:
     """One page with the shared frame: top bar info and the machine bar."""
     return {
         "name": name,
@@ -102,6 +107,21 @@ def page(name: str, title: str, subtitle: str, icon: str, widgets: list) -> dict
         "info": info,
         "machine": machine,
         "widgets": widgets,
+    }
+
+
+def bin_card(i: int) -> dict:
+    """A bin counter: parts placed in bin i since the PLC started."""
+    return {
+        "type": "value",
+        "title": BINS[i],
+        "at": [1 + 2 * i, 3, 2, 3],
+        "value": f"PRG_Main.fbCell.aBins[{i}].uiCount",
+        "unit": "pcs",
+        "decimals": 0,
+        "min": 0,
+        "max": 30,
+        "bands": [{"from": 0, "tone": "accent"}, {"from": 27, "tone": "warn"}],
     }
 
 
@@ -122,8 +142,6 @@ overview = page(
                     "symbol": "conveyor",
                     "on": "GVL_HmiView.xBeltRunning",
                     "fault": "GVL_HmiView.axAlarmActive[5]",
-                    "value": "GVL_Bridge.lrBeltVel",
-                    "unit": "mm/s",
                     "screen": "Robot",
                 },
                 {
@@ -159,96 +177,57 @@ overview = page(
                     "symbol": "bin",
                     "on": "GVL_HmiView.xExecute",
                     "warning": "GVL_HmiView.xAnyBinFull",
-                    "value": "GVL_HmiView.uiPlaced",
-                    "unit": "parts",
                     "screen": "Alarms",
                 },
             ],
         },
+        *[bin_card(i) for i in range(6)],
         {
             "type": "value",
-            "title": "Belt speed",
-            "icon": "speed",
-            "at": [1, 3, 3, 3],
-            "value": "GVL_Bridge.lrBeltVel",
-            "unit": "mm/s",
+            "title": "Efficiency (OEE)",
+            "icon": "power",
+            "at": [1, 6, 3, 3],
+            "value": "GVL_HmiView.rOeePct",
+            "unit": "%",
             "decimals": 0,
             "min": 0,
-            "max": 150,
-            "trend": True,
+            "max": 100,
         },
         {
             "type": "value",
-            "title": "Parts placed",
-            "icon": "count",
-            "at": [4, 3, 3, 3],
-            "value": "GVL_HmiView.uiPlaced",
-            "unit": "parts",
-            "decimals": 0,
-            "trend": True,
+            "title": "Parts per minute",
+            "icon": "speed",
+            "at": [4, 6, 3, 3],
+            "value": "GVL_HmiView.rPartsPerMin",
+            "unit": "/min",
+            "decimals": 1,
+            "min": 0,
+            "max": 10,
         },
-        *[
-            {
-                "type": "bar",
-                "title": b,
-                "at": [7 + i, 3, 1, 3],
-                "value": f"PRG_Main.fbCell.aBins[{i}].uiCount",
-                "min": 0,
-                "max": BIN_CAPACITY,
-                "unit": "parts",
-                "decimals": 0,
-                "bands": [
-                    {"from": 0, "tone": "accent"},
-                    {"from": BIN_CAPACITY - 3, "tone": "warn"},
-                ],
-            }
-            for i, b in enumerate(BINS)
-        ],
         {
             "type": "status",
-            "title": "Safety and links",
+            "title": "Camera and AI",
             "icon": "info",
-            "at": [1, 6, 3, 3],
+            "at": [7, 6, 3, 3],
             "items": [
-                {"label": "E-stop released", "off": "E-STOP PRESSED", "on": "GVL_Bridge.xEStopOk"},
-                {"label": "Door closed", "off": "DOOR OPEN", "on": "GVL_Bridge.xDoorClosed"},
-                {
-                    "label": "Twin bridge active",
-                    "off": "Twin bridge off",
-                    "on": "GVL_Bridge.xTwinActive",
-                },
-                {"label": "Vacuum OK", "off": "No vacuum", "on": "GVL_Bridge.xVacuumOk"},
-                {"label": "Part at PE-1", "off": "PE-1 free", "on": "GVL_Bridge.xPE1"},
+                {"label": "Camera: box", "on": "GVL_HmiView.axVisionClass[0]", "tone": "accent"},
+                {"label": "Camera: jar", "on": "GVL_HmiView.axVisionClass[1]", "tone": "accent"},
+                {"label": "Camera: can", "on": "GVL_HmiView.axVisionClass[2]", "tone": "accent"},
+                {"label": "AI: quality ok", "on": "GVL_HmiView.axDecisionQuality[1]"},
+                {"label": "AI: rework", "on": "GVL_HmiView.axDecisionQuality[2]", "tone": "warn"},
+                {"label": "AI: scrap", "on": "GVL_HmiView.axDecisionQuality[3]", "tone": "warn"},
             ],
         },
         {
             "type": "status",
-            "title": "Safety alarms",
-            "icon": "alarm",
-            "at": [4, 6, 3, 3],
-            "items": alarm_lamps(range(1, 6)),
-        },
-        {
-            "type": "status",
-            "title": "Process alarms",
-            "icon": "alarm",
-            "at": [7, 6, 3, 3],
-            "items": alarm_lamps((7, 8, 9, 10, 12)),
-        },
-        {
-            "type": "buttons",
-            "title": "Commands",
+            "title": "Safety",
+            "icon": "warning",
             "at": [10, 6, 3, 3],
             "items": [
-                {"label": "Acknowledge", "variable": "GVL_HmiPanel.xAckAll", "icon": "check"},
-                {"label": "Suspend", "variable": "GVL_HmiPanel.xSuspend", "icon": "pause"},
-                {"label": "Unsuspend", "variable": "GVL_HmiPanel.xUnsuspend", "icon": "play"},
-                {
-                    "label": "Clear",
-                    "variable": "GVL_HmiPanel.xClear",
-                    "icon": "reset",
-                    **MAINT,
-                },
+                {"label": "E-stop released", "off": "E-STOP PRESSED", "on": "GVL_Bridge.xEStopOk"},
+                {"label": "Door closed", "off": "DOOR OPEN", "on": "GVL_Bridge.xDoorClosed"},
+                {"label": "Twin connected", "off": "Twin off", "on": "GVL_Bridge.xTwinActive"},
+                {"label": "Alarm pending", "on": "GVL_HmiView.xAnyAlarm", "tone": "warn"},
             ],
         },
     ],
@@ -257,37 +236,19 @@ overview = page(
 robot = page(
     "Robot",
     "Robot",
-    "6-axis arm R-1, joint space",
+    "6-axis arm R-1",
     "machine",
     [
         *[
             {
                 "type": "bar",
-                "title": f"J{j}",
-                "at": [j, 1, 1, 3],
+                "title": f"Joint {j}",
+                "at": [2 * j - 1, 1, 2, 3],
                 "value": f"GVL_Bridge.aJointPosSp[{j}]",
                 "min": -JOINT_RANGE[j - 1],
                 "max": JOINT_RANGE[j - 1],
-                "unit": "°",
-                "decimals": 1,
-            }
-            for j in range(1, 7)
-        ],
-        *[
-            {
-                "type": "bar",
-                "title": f"J{j} error",
-                "at": [6 + j, 1, 1, 3],
-                "value": f"GVL_Bridge.aFollowingError[{j}]",
-                "min": 0,
-                "max": 6,
-                "unit": "°",
-                "decimals": 2,
-                "bands": [
-                    {"from": 0, "tone": "accent"},
-                    {"from": 2, "tone": "warn"},
-                    {"from": 5, "tone": "alarm"},
-                ],
+                "unit": "deg",
+                "decimals": 0,
             }
             for j in range(1, 7)
         ],
@@ -303,22 +264,20 @@ robot = page(
                     for item in (
                         {
                             "label": f"J{j} -",
-                            "variable": f"GVL_Hmi.axJogMinus[{j}]",
+                            "variable": f"GVL_HmiPanel.axJogMinus[{j}]",
                             "mode": "tap",
-                            **MAINT,
                         },
                         {
                             "label": f"J{j} +",
-                            "variable": f"GVL_Hmi.axJogPlus[{j}]",
+                            "variable": f"GVL_HmiPanel.axJogPlus[{j}]",
                             "mode": "tap",
-                            **MAINT,
                         },
                     )
                 ],
             }
             for title, col, joints in (
-                ("Jog J1-J3 (Manual)", 1, (1, 2, 3)),
-                ("Jog J4-J6 (Manual)", 4, (4, 5, 6)),
+                ("Jog J1 to J3", 1, (1, 2, 3)),
+                ("Jog J4 to J6", 4, (4, 5, 6)),
             )
         ],
         {
@@ -328,12 +287,12 @@ robot = page(
             "at": [7, 4, 3, 3],
             "items": [
                 {
-                    "label": "Jog permitted",
+                    "label": "Jog allowed",
                     "off": "Jog locked",
                     "on": "GVL_HmiView.xJogPermitted",
                     "tone": "accent",
                 },
-                {"label": "Robot moving", "off": "Robot at rest", "on": "GVL_HmiView.xRobotMoving"},
+                {"label": "Moving", "off": "At rest", "on": "GVL_HmiView.xRobotMoving"},
                 {"label": "Vacuum on", "off": "Vacuum off", "on": "GVL_Bridge.xVacuumOn"},
                 {
                     "label": "Following error warning",
@@ -352,46 +311,38 @@ robot = page(
             "title": "Speed override",
             "icon": "speed",
             "at": [10, 4, 3, 3],
-            "variable": "GVL_Hmi.rOverride",
+            "variable": "GVL_HmiPanel.rOverride",
             "min": 0.1,
             "max": 1.0,
             "step": 0.1,
             "decimals": 1,
-            **MAINT,
         },
         {
             "type": "value",
-            "title": "Worst joint",
+            "title": "Largest following error, last minute",
             "icon": "machine",
-            "at": [1, 7, 3, 2],
-            "value": "GVL_Bridge.iWorstJoint",
-            "decimals": 0,
-        },
-        # last vision answer (the pick step is shown under the state in the top bar)
-        {
-            "type": "value",
-            "title": "Vision class (0 box, 1 jar, 2 can)",
-            "icon": "info",
-            "at": [4, 7, 3, 2],
-            "value": "GVL_Bridge.stVision.usiClass",
-            "decimals": 0,
-        },
-        {
-            "type": "value",
-            "title": "Vision confidence",
-            "icon": "info",
-            "at": [7, 7, 3, 2],
-            "value": "GVL_Bridge.stVision.rConfidence",
+            "at": [1, 7, 6, 2],
+            "value": "GVL_HmiView.arFollowErrHistory[12]",
+            "unit": "deg",
             "decimals": 2,
+            "min": 0,
+            "max": 6,
+            "bands": [
+                {"from": 0, "tone": "accent"},
+                {"from": 2, "tone": "warn"},
+                {"from": 5, "tone": "alarm"},
+            ],
         },
         {
             "type": "value",
-            "title": "Vision position x",
-            "icon": "info",
-            "at": [10, 7, 3, 2],
-            "value": "GVL_Bridge.stVision.lrX",
-            "unit": "mm",
-            "decimals": 1,
+            "title": "Belt speed",
+            "icon": "speed",
+            "at": [7, 7, 6, 2],
+            "value": "GVL_Bridge.lrBeltVel",
+            "unit": "mm/s",
+            "decimals": 0,
+            "min": 0,
+            "max": 250,
         },
     ],
 )
@@ -399,82 +350,158 @@ robot = page(
 alarms = page(
     "Alarms",
     "Alarms",
-    "ISA-18.2 priorities: P1 critical, P2 error, P3 warning",
+    "P1 critical, P2 error, P3 warning",
     "alarm",
     [
         {
             "type": "status",
             "title": "P1 critical",
             "icon": "alarm",
-            "at": [1, 1, 3, 5],
+            "at": [1, 1, 4, 4],
             "items": alarm_lamps((1, 2, 3, 4, 7, 8)),
         },
         {
             "type": "status",
             "title": "P2 error",
             "icon": "alarm",
-            "at": [4, 1, 3, 5],
+            "at": [5, 1, 4, 4],
             "items": alarm_lamps((5, 9, 10, 16)),
         },
         {
             "type": "status",
             "title": "P3 warning",
             "icon": "warning",
-            "at": [7, 1, 3, 5],
+            "at": [9, 1, 4, 4],
             "items": alarm_lamps((6, 11, 12, 13, 14, 15)),
         },
         {
-            "type": "value",
-            "title": "Newest alarm",
-            "icon": "alarm",
-            "at": [1, 6, 9, 3],
-            "value": "GVL_HmiView.sNewestAlarm",
+            "type": "status",
+            "title": "AI advice for the alarm (THX-02 or rule)",
+            "icon": "info",
+            "at": [1, 5, 8, 4],
+            "items": [
+                {"label": text, "on": f"GVL_HmiView.axTriage[{i}]", "tone": "accent"}
+                for i, text in enumerate(TRIAGE, start=1)
+            ],
         },
         {
             "type": "buttons",
             "title": "Alarm handling",
-            "at": [10, 1, 3, 3],
+            "at": [9, 5, 4, 4],
             "items": [
                 {"label": "Acknowledge all", "variable": "GVL_HmiPanel.xAckAll", "icon": "check"},
-                {
-                    "label": "Clear",
-                    "variable": "GVL_HmiPanel.xClear",
-                    "icon": "reset",
-                    **MAINT,
-                },
-                {
-                    "label": "Abort",
-                    "variable": "GVL_HmiPanel.xAbort",
-                    "icon": "stop",
-                    **MAINT,
-                },
-            ],
-        },
-        {
-            "type": "status",
-            "title": "Conditions present",
-            "icon": "warning",
-            "at": [10, 4, 3, 5],
-            "items": [
-                {"label": label, "on": f"GVL_HmiView.axAlarmActive[{i}]", "tone": tone}
-                for i, label, tone in (
-                    (1, "E-stop pressed", "alarm"),
-                    (2, "Door open", "alarm"),
-                    (3, "Bridge lost", "alarm"),
-                    (4, "Axis group error", "alarm"),
-                    (7, "Following error fault", "alarm"),
-                    (8, "Feedback stale", "alarm"),
-                    (10, "Vacuum lost", "alarm"),
-                    (12, "Bin full", "warn"),
-                )
+                {"label": "Clear", "variable": "GVL_HmiPanel.xClear", "icon": "reset"},
+                {"label": "Abort", "variable": "GVL_HmiPanel.xAbort", "icon": "stop"},
             ],
         },
     ],
 )
 
+system = page(
+    "System",
+    "System",
+    "Login and recipes",
+    "settings",
+    [
+        {
+            "type": "mode",
+            "title": "Role",
+            "icon": "user",
+            "at": [1, 1, 6, 2],
+            "variable": "GVL_HmiPanel.iLoginRole",
+            "options": ["Operator", "Maintenance", "Engineer"],
+            "values": ["1", "2", "3"],
+        },
+        {
+            "type": "setpoint",
+            "title": "PIN",
+            "icon": "login",
+            "at": [1, 3, 3, 3],
+            "variable": "GVL_HmiPanel.diPin",
+            "min": 0,
+            "max": 9999,
+            "step": 1,
+            "decimals": 0,
+        },
+        {
+            "type": "buttons",
+            "title": "Session",
+            "at": [4, 3, 3, 3],
+            "items": [
+                {"label": "Log in", "variable": "GVL_HmiPanel.xLogin", "icon": "login"},
+                {"label": "Log out", "variable": "GVL_HmiPanel.xLogout", "icon": "user"},
+            ],
+        },
+        {
+            "type": "status",
+            "title": "Logged in as",
+            "icon": "user",
+            "at": [7, 1, 6, 5],
+            "items": [
+                {
+                    "label": "Not logged in: Stop and Abort only",
+                    "on": "GVL_HmiView.xLoggedOut",
+                    "tone": "warn",
+                },
+                {
+                    "label": "Operator: run the cell",
+                    "on": "GVL_HmiView.xRoleOperator",
+                    "tone": "accent",
+                },
+                {
+                    "label": "Maintenance: + mode, jog, recipes",
+                    "on": "GVL_HmiView.xRoleMaintenance",
+                    "tone": "accent",
+                },
+                {
+                    "label": "Engineer: all rights",
+                    "on": "GVL_HmiView.xRoleEngineer",
+                    "tone": "accent",
+                },
+            ],
+        },
+        {
+            "type": "mode",
+            "title": "Recipe",
+            "icon": "recipe",
+            "at": [1, 6, 4, 3],
+            "variable": "GVL_HmiPanel.iRecipeSelect",
+            "options": ["Standard", "HighSpeed"],
+            "values": ["0", "1"],
+        },
+        {
+            "type": "buttons",
+            "title": "Recipe",
+            "at": [5, 6, 2, 3],
+            "items": [{"label": "Apply", "variable": "GVL_HmiPanel.xRecipeApply", "icon": "check"}],
+        },
+        {
+            "type": "value",
+            "title": "Belt speed (recipe)",
+            "icon": "speed",
+            "at": [7, 6, 3, 3],
+            "value": "GVL_HmiView.rBeltSpeed",
+            "unit": "mm/s",
+            "decimals": 0,
+        },
+        {
+            "type": "value",
+            "title": "Robot speed (recipe)",
+            "icon": "speed",
+            "at": [10, 6, 3, 3],
+            "value": "GVL_HmiView.rLinVelocity",
+            "unit": "mm/s",
+            "decimals": 0,
+        },
+    ],
+)
+
+PAGES = (overview, robot, alarms, system)
+
 if __name__ == "__main__":
-    for screen in (overview, robot, alarms):
-        (HERE / f"{screen['name']}.json").write_text(
-            json.dumps(screen, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
-    print("written:", ", ".join(s["name"] for s in (overview, robot, alarms)))
+    for old in HERE.glob("*.json"):
+        old.unlink()
+    for screen in PAGES:
+        path = HERE / f"{screen['name']}.json"
+        path.write_text(json.dumps(screen, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("written:", ", ".join(s["name"] for s in PAGES))

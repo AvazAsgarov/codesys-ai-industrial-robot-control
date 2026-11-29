@@ -6,8 +6,9 @@
     Commands: GVL_Hmi.eCommand / xAlarmAck are written asynchronously (HMI, OPC UA). They are
               read once per cycle into a snapshot and cleared only if they still hold that
               value, so a command written during the cycle is never lost.
-    HMI     : fbHmiPanel turns the visualization's buttons into GVL_Hmi commands before the
-              snapshot; fbHmiView prepares GVL_HmiView after the cell has run.
+    HMI     : fbHmiPanel turns the visualization's buttons into GVL_Hmi commands (role checks)
+              before the snapshot; fbStats counts the production; fbHmiView prepares
+              GVL_HmiView after the cell has run.
     OPC UA  : published read-only for diagnostics (alarms, pick step) and the HMI.
 *)
 PROGRAM PRG_Main
@@ -16,6 +17,7 @@ VAR
     sProjectVersion : STRING := GVL_Constants.PROJECT_VERSION;  // diagnostics: project version visible online and via OPC UA
     fbCell : FB_SortingCell;
     fbHmiPanel : FB_HmiPanel;
+    fbStats : FB_ProductionStats;
     fbHmiView : FB_HmiView;
     eCommand : E_PackMLCommand;
     xAlarmAck : BOOL;
@@ -33,8 +35,8 @@ fbCell(AxisGroup := AxisGroup_Robot,
        eCommand := eCommand,
        eModeRequest := GVL_Hmi.eModeRequest,
        xAlarmAck := xAlarmAck,
-       axJogPlus := GVL_Hmi.axJogPlus,
-       axJogMinus := GVL_Hmi.axJogMinus,
+       axJogPlus := fbHmiPanel.axJogPlus,      // OPC UA jog OR the panel's jog (Maintenance)
+       axJogMinus := fbHmiPanel.axJogMinus,
        rOverride := GVL_Hmi.rOverride,
        xHeartbeat := GVL_Bridge.xHeartbeat,
        aJointPosFb := GVL_Bridge.aJointPosFb,
@@ -72,4 +74,11 @@ END_IF
 IF xAlarmAck THEN
     GVL_Hmi.xAlarmAck := FALSE;
 END_IF
-fbHmiView(Cell := fbCell);
+fbStats(eState := fbCell.eState,
+        uiGoodBins := fbCell.BinCount(E_Bin.TypeA) + fbCell.BinCount(E_Bin.TypeB) + fbCell.BinCount(E_Bin.TypeC),
+        uiReworkBin := fbCell.BinCount(E_Bin.Rework),
+        uiScrapBin := fbCell.BinCount(E_Bin.Scrap),
+        uiQuarantineBin := fbCell.BinCount(E_Bin.Quarantine),
+        lrFollowErr := GVL_Bridge.aFollowingError[LIMIT(1, GVL_Bridge.iWorstJoint, 6)],
+        xReset := fbHmiPanel.xShiftReset);
+fbHmiView(Cell := fbCell, Panel := fbHmiPanel, Stats := fbStats);

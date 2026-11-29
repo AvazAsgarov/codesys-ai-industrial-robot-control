@@ -13,6 +13,16 @@
           "waitMs": 500
         },
         {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
           "expect": {
             "GVL_Bridge.eState": "E_PackMLState.Stopped"
           }

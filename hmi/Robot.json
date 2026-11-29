@@ -1,7 +1,7 @@
 {
  "name": "Robot",
  "title": "Robot",
- "subtitle": "6-axis arm R-1, joint space",
+ "subtitle": "6-axis arm R-1",
  "icon": "machine",
  "size": "1920x1080",
  "accent": "#2F5D8A",
@@ -15,13 +15,12 @@
    "value": "GVL_HmiView.sMode"
   },
   {
-   "label": "Placed",
-   "value": "GVL_HmiView.uiPlaced",
-   "unit": "parts"
+   "label": "User",
+   "value": "GVL_HmiView.sUser"
   },
   {
-   "label": "Newest alarm",
-   "value": "GVL_HmiView.sNewestAlarm"
+   "label": "Message",
+   "value": "GVL_HmiView.sDenied"
   }
  ],
  "machine": {
@@ -87,271 +86,97 @@
  "widgets": [
   {
    "type": "bar",
-   "title": "J1",
+   "title": "Joint 1",
    "at": [
     1,
     1,
-    1,
+    2,
     3
    ],
    "value": "GVL_Bridge.aJointPosSp[1]",
    "min": -180,
    "max": 180,
-   "unit": "°",
-   "decimals": 1
+   "unit": "deg",
+   "decimals": 0
   },
   {
    "type": "bar",
-   "title": "J2",
+   "title": "Joint 2",
    "at": [
+    3,
+    1,
     2,
-    1,
-    1,
     3
    ],
    "value": "GVL_Bridge.aJointPosSp[2]",
    "min": -180,
    "max": 180,
-   "unit": "°",
-   "decimals": 1
+   "unit": "deg",
+   "decimals": 0
   },
   {
    "type": "bar",
-   "title": "J3",
+   "title": "Joint 3",
    "at": [
-    3,
+    5,
     1,
-    1,
+    2,
     3
    ],
    "value": "GVL_Bridge.aJointPosSp[3]",
    "min": -180,
    "max": 180,
-   "unit": "°",
-   "decimals": 1
+   "unit": "deg",
+   "decimals": 0
   },
   {
    "type": "bar",
-   "title": "J4",
+   "title": "Joint 4",
    "at": [
-    4,
+    7,
     1,
-    1,
+    2,
     3
    ],
    "value": "GVL_Bridge.aJointPosSp[4]",
    "min": -360,
    "max": 360,
-   "unit": "°",
-   "decimals": 1
+   "unit": "deg",
+   "decimals": 0
   },
   {
    "type": "bar",
-   "title": "J5",
+   "title": "Joint 5",
    "at": [
-    5,
+    9,
     1,
-    1,
+    2,
     3
    ],
    "value": "GVL_Bridge.aJointPosSp[5]",
    "min": -180,
    "max": 180,
-   "unit": "°",
-   "decimals": 1
+   "unit": "deg",
+   "decimals": 0
   },
   {
    "type": "bar",
-   "title": "J6",
+   "title": "Joint 6",
    "at": [
-    6,
+    11,
     1,
-    1,
+    2,
     3
    ],
    "value": "GVL_Bridge.aJointPosSp[6]",
    "min": -360,
    "max": 360,
-   "unit": "°",
-   "decimals": 1
-  },
-  {
-   "type": "bar",
-   "title": "J1 error",
-   "at": [
-    7,
-    1,
-    1,
-    3
-   ],
-   "value": "GVL_Bridge.aFollowingError[1]",
-   "min": 0,
-   "max": 6,
-   "unit": "°",
-   "decimals": 2,
-   "bands": [
-    {
-     "from": 0,
-     "tone": "accent"
-    },
-    {
-     "from": 2,
-     "tone": "warn"
-    },
-    {
-     "from": 5,
-     "tone": "alarm"
-    }
-   ]
-  },
-  {
-   "type": "bar",
-   "title": "J2 error",
-   "at": [
-    8,
-    1,
-    1,
-    3
-   ],
-   "value": "GVL_Bridge.aFollowingError[2]",
-   "min": 0,
-   "max": 6,
-   "unit": "°",
-   "decimals": 2,
-   "bands": [
-    {
-     "from": 0,
-     "tone": "accent"
-    },
-    {
-     "from": 2,
-     "tone": "warn"
-    },
-    {
-     "from": 5,
-     "tone": "alarm"
-    }
-   ]
-  },
-  {
-   "type": "bar",
-   "title": "J3 error",
-   "at": [
-    9,
-    1,
-    1,
-    3
-   ],
-   "value": "GVL_Bridge.aFollowingError[3]",
-   "min": 0,
-   "max": 6,
-   "unit": "°",
-   "decimals": 2,
-   "bands": [
-    {
-     "from": 0,
-     "tone": "accent"
-    },
-    {
-     "from": 2,
-     "tone": "warn"
-    },
-    {
-     "from": 5,
-     "tone": "alarm"
-    }
-   ]
-  },
-  {
-   "type": "bar",
-   "title": "J4 error",
-   "at": [
-    10,
-    1,
-    1,
-    3
-   ],
-   "value": "GVL_Bridge.aFollowingError[4]",
-   "min": 0,
-   "max": 6,
-   "unit": "°",
-   "decimals": 2,
-   "bands": [
-    {
-     "from": 0,
-     "tone": "accent"
-    },
-    {
-     "from": 2,
-     "tone": "warn"
-    },
-    {
-     "from": 5,
-     "tone": "alarm"
-    }
-   ]
-  },
-  {
-   "type": "bar",
-   "title": "J5 error",
-   "at": [
-    11,
-    1,
-    1,
-    3
-   ],
-   "value": "GVL_Bridge.aFollowingError[5]",
-   "min": 0,
-   "max": 6,
-   "unit": "°",
-   "decimals": 2,
-   "bands": [
-    {
-     "from": 0,
-     "tone": "accent"
-    },
-    {
-     "from": 2,
-     "tone": "warn"
-    },
-    {
-     "from": 5,
-     "tone": "alarm"
-    }
-   ]
-  },
-  {
-   "type": "bar",
-   "title": "J6 error",
-   "at": [
-    12,
-    1,
-    1,
-    3
-   ],
-   "value": "GVL_Bridge.aFollowingError[6]",
-   "min": 0,
-   "max": 6,
-   "unit": "°",
-   "decimals": 2,
-   "bands": [
-    {
-     "from": 0,
-     "tone": "accent"
-    },
-    {
-     "from": 2,
-     "tone": "warn"
-    },
-    {
-     "from": 5,
-     "tone": "alarm"
-    }
-   ]
+   "unit": "deg",
+   "decimals": 0
   },
   {
    "type": "buttons",
-   "title": "Jog J1-J3 (Manual)",
+   "title": "Jog J1 to J3",
    "icon": "manual",
    "at": [
     1,
@@ -362,39 +187,39 @@
    "items": [
     {
      "label": "J1 -",
-     "variable": "GVL_Hmi.axJogMinus[1]",
+     "variable": "GVL_HmiPanel.axJogMinus[1]",
      "mode": "tap"
     },
     {
      "label": "J1 +",
-     "variable": "GVL_Hmi.axJogPlus[1]",
+     "variable": "GVL_HmiPanel.axJogPlus[1]",
      "mode": "tap"
     },
     {
      "label": "J2 -",
-     "variable": "GVL_Hmi.axJogMinus[2]",
+     "variable": "GVL_HmiPanel.axJogMinus[2]",
      "mode": "tap"
     },
     {
      "label": "J2 +",
-     "variable": "GVL_Hmi.axJogPlus[2]",
+     "variable": "GVL_HmiPanel.axJogPlus[2]",
      "mode": "tap"
     },
     {
      "label": "J3 -",
-     "variable": "GVL_Hmi.axJogMinus[3]",
+     "variable": "GVL_HmiPanel.axJogMinus[3]",
      "mode": "tap"
     },
     {
      "label": "J3 +",
-     "variable": "GVL_Hmi.axJogPlus[3]",
+     "variable": "GVL_HmiPanel.axJogPlus[3]",
      "mode": "tap"
     }
    ]
   },
   {
    "type": "buttons",
-   "title": "Jog J4-J6 (Manual)",
+   "title": "Jog J4 to J6",
    "icon": "manual",
    "at": [
     4,
@@ -405,32 +230,32 @@
    "items": [
     {
      "label": "J4 -",
-     "variable": "GVL_Hmi.axJogMinus[4]",
+     "variable": "GVL_HmiPanel.axJogMinus[4]",
      "mode": "tap"
     },
     {
      "label": "J4 +",
-     "variable": "GVL_Hmi.axJogPlus[4]",
+     "variable": "GVL_HmiPanel.axJogPlus[4]",
      "mode": "tap"
     },
     {
      "label": "J5 -",
-     "variable": "GVL_Hmi.axJogMinus[5]",
+     "variable": "GVL_HmiPanel.axJogMinus[5]",
      "mode": "tap"
     },
     {
      "label": "J5 +",
-     "variable": "GVL_Hmi.axJogPlus[5]",
+     "variable": "GVL_HmiPanel.axJogPlus[5]",
      "mode": "tap"
     },
     {
      "label": "J6 -",
-     "variable": "GVL_Hmi.axJogMinus[6]",
+     "variable": "GVL_HmiPanel.axJogMinus[6]",
      "mode": "tap"
     },
     {
      "label": "J6 +",
-     "variable": "GVL_Hmi.axJogPlus[6]",
+     "variable": "GVL_HmiPanel.axJogPlus[6]",
      "mode": "tap"
     }
    ]
@@ -447,14 +272,14 @@
    ],
    "items": [
     {
-     "label": "Jog permitted",
+     "label": "Jog allowed",
      "off": "Jog locked",
      "on": "GVL_HmiView.xJogPermitted",
      "tone": "accent"
     },
     {
-     "label": "Robot moving",
-     "off": "Robot at rest",
+     "label": "Moving",
+     "off": "At rest",
      "on": "GVL_HmiView.xRobotMoving"
     },
     {
@@ -484,7 +309,7 @@
     3,
     3
    ],
-   "variable": "GVL_Hmi.rOverride",
+   "variable": "GVL_HmiPanel.rOverride",
    "min": 0.1,
    "max": 1.0,
    "step": 0.1,
@@ -492,56 +317,49 @@
   },
   {
    "type": "value",
-   "title": "Worst joint",
+   "title": "Largest following error, last minute",
    "icon": "machine",
    "at": [
     1,
     7,
-    3,
+    6,
     2
    ],
-   "value": "GVL_Bridge.iWorstJoint",
-   "decimals": 0
+   "value": "GVL_HmiView.arFollowErrHistory[12]",
+   "unit": "deg",
+   "decimals": 2,
+   "min": 0,
+   "max": 6,
+   "bands": [
+    {
+     "from": 0,
+     "tone": "accent"
+    },
+    {
+     "from": 2,
+     "tone": "warn"
+    },
+    {
+     "from": 5,
+     "tone": "alarm"
+    }
+   ]
   },
   {
    "type": "value",
-   "title": "Vision class (0 box, 1 jar, 2 can)",
-   "icon": "info",
-   "at": [
-    4,
-    7,
-    3,
-    2
-   ],
-   "value": "GVL_Bridge.stVision.usiClass",
-   "decimals": 0
-  },
-  {
-   "type": "value",
-   "title": "Vision confidence",
-   "icon": "info",
+   "title": "Belt speed",
+   "icon": "speed",
    "at": [
     7,
     7,
-    3,
+    6,
     2
    ],
-   "value": "GVL_Bridge.stVision.rConfidence",
-   "decimals": 2
-  },
-  {
-   "type": "value",
-   "title": "Vision position x",
-   "icon": "info",
-   "at": [
-    10,
-    7,
-    3,
-    2
-   ],
-   "value": "GVL_Bridge.stVision.lrX",
-   "unit": "mm",
-   "decimals": 1
+   "value": "GVL_Bridge.lrBeltVel",
+   "unit": "mm/s",
+   "decimals": 0,
+   "min": 0,
+   "max": 250
   }
  ]
 }

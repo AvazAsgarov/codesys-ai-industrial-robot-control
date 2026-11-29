@@ -19,6 +19,7 @@ VAR_GLOBAL
     stVision : ST_VisionMsg;
     stDecision : ST_DecisionMsg;
     xDecisionActive : BOOL;                                // an AI decision service answers stDecision
+    stTriage : ST_TriageMsg;                               // advisory: suggested action for an alarm
     // --- outputs (PLC -> bridge) ---
     aJointPosSp : ARRAY[1..6] OF LREAL;                    // joint setpoints [deg]
     udiSetpointSeq : UDINT;                                // increments with every setpoint sample

@@ -1,7 +1,7 @@
 {
  "name": "Alarms",
  "title": "Alarms",
- "subtitle": "ISA-18.2 priorities: P1 critical, P2 error, P3 warning",
+ "subtitle": "P1 critical, P2 error, P3 warning",
  "icon": "alarm",
  "size": "1920x1080",
  "accent": "#2F5D8A",
@@ -15,13 +15,12 @@
    "value": "GVL_HmiView.sMode"
   },
   {
-   "label": "Placed",
-   "value": "GVL_HmiView.uiPlaced",
-   "unit": "parts"
+   "label": "User",
+   "value": "GVL_HmiView.sUser"
   },
   {
-   "label": "Newest alarm",
-   "value": "GVL_HmiView.sNewestAlarm"
+   "label": "Message",
+   "value": "GVL_HmiView.sDenied"
   }
  ],
  "machine": {
@@ -92,8 +91,8 @@
    "at": [
     1,
     1,
-    3,
-    5
+    4,
+    4
    ],
    "items": [
     {
@@ -102,12 +101,12 @@
      "tone": "alarm"
     },
     {
-     "label": "P1 Safety door opened in automatic mode",
+     "label": "P1 Safety door open",
      "on": "GVL_HmiView.axAlarm[2]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Connection to the digital twin bridge lost",
+     "label": "P1 Twin bridge lost",
      "on": "GVL_HmiView.axAlarm[3]",
      "tone": "alarm"
     },
@@ -117,12 +116,12 @@
      "tone": "alarm"
     },
     {
-     "label": "P1 Joint following error above fault limit",
+     "label": "P1 Following error fault",
      "on": "GVL_HmiView.axAlarm[7]",
      "tone": "alarm"
     },
     {
-     "label": "P1 Joint feedback not updated",
+     "label": "P1 Joint feedback stale",
      "on": "GVL_HmiView.axAlarm[8]",
      "tone": "alarm"
     }
@@ -133,10 +132,10 @@
    "title": "P2 error",
    "icon": "alarm",
    "at": [
-    4,
+    5,
     1,
-    3,
-    5
+    4,
+    4
    ],
    "items": [
     {
@@ -145,12 +144,12 @@
      "tone": "alarm"
     },
     {
-     "label": "P2 Vacuum not reached - part not gripped",
+     "label": "P2 No vacuum at grip",
      "on": "GVL_HmiView.axAlarm[9]",
      "tone": "alarm"
     },
     {
-     "label": "P2 Vacuum lost while carrying a part",
+     "label": "P2 Vacuum lost in transfer",
      "on": "GVL_HmiView.axAlarm[10]",
      "tone": "alarm"
     },
@@ -166,64 +165,105 @@
    "title": "P3 warning",
    "icon": "warning",
    "at": [
-    7,
+    9,
     1,
-    3,
-    5
+    4,
+    4
    ],
    "items": [
     {
-     "label": "P3 Joint following error above warning limit",
+     "label": "P3 Following error warning",
      "on": "GVL_HmiView.axAlarm[6]",
      "tone": "warn"
     },
     {
-     "label": "P3 Part left the pick window unpicked",
+     "label": "P3 Part passed unpicked",
      "on": "GVL_HmiView.axAlarm[11]",
      "tone": "warn"
     },
     {
-     "label": "P3 A bin is full - cell suspended until it is emptied",
+     "label": "P3 A bin is full",
      "on": "GVL_HmiView.axAlarm[12]",
      "tone": "warn"
     },
     {
-     "label": "P3 No vision result for a captured part",
+     "label": "P3 No vision result",
      "on": "GVL_HmiView.axAlarm[13]",
      "tone": "warn"
     },
     {
-     "label": "P3 AI decision late - fallback rule used",
+     "label": "P3 AI decision late",
      "on": "GVL_HmiView.axAlarm[14]",
      "tone": "warn"
     },
     {
-     "label": "P3 Low detection confidence - part quarantined",
+     "label": "P3 Low vision confidence",
      "on": "GVL_HmiView.axAlarm[15]",
      "tone": "warn"
     }
    ]
   },
   {
-   "type": "value",
-   "title": "Newest alarm",
-   "icon": "alarm",
+   "type": "status",
+   "title": "AI advice for the alarm (THX-02 or rule)",
+   "icon": "info",
    "at": [
     1,
-    6,
-    9,
-    3
+    5,
+    8,
+    4
    ],
-   "value": "GVL_HmiView.sNewestAlarm"
+   "items": [
+    {
+     "label": "Release the emergency stop",
+     "on": "GVL_HmiView.axTriage[1]",
+     "tone": "accent"
+    },
+    {
+     "label": "Close the safety door",
+     "on": "GVL_HmiView.axTriage[2]",
+     "tone": "accent"
+    },
+    {
+     "label": "Check the twin bridge",
+     "on": "GVL_HmiView.axTriage[3]",
+     "tone": "accent"
+    },
+    {
+     "label": "Empty the full bin",
+     "on": "GVL_HmiView.axTriage[4]",
+     "tone": "accent"
+    },
+    {
+     "label": "Check the gripper",
+     "on": "GVL_HmiView.axTriage[5]",
+     "tone": "accent"
+    },
+    {
+     "label": "Check the camera",
+     "on": "GVL_HmiView.axTriage[6]",
+     "tone": "accent"
+    },
+    {
+     "label": "Check the robot",
+     "on": "GVL_HmiView.axTriage[7]",
+     "tone": "accent"
+    },
+    {
+     "label": "Call maintenance",
+     "on": "GVL_HmiView.axTriage[8]",
+     "tone": "accent"
+    }
+   ]
   },
   {
    "type": "buttons",
    "title": "Alarm handling",
    "at": [
-    10,
-    1,
-    3,
-    3
+    9,
+    5,
+    4,
+    4
    ],
    "items": [
     {
@@ -240,59 +280,6 @@
      "label": "Abort",
      "variable": "GVL_HmiPanel.xAbort",
      "icon": "stop"
-    }
-   ]
-  },
-  {
-   "type": "status",
-   "title": "Conditions present",
-   "icon": "warning",
-   "at": [
-    10,
-    4,
-    3,
-    5
-   ],
-   "items": [
-    {
-     "label": "E-stop pressed",
-     "on": "GVL_HmiView.axAlarmActive[1]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Door open",
-     "on": "GVL_HmiView.axAlarmActive[2]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Bridge lost",
-     "on": "GVL_HmiView.axAlarmActive[3]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Axis group error",
-     "on": "GVL_HmiView.axAlarmActive[4]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Following error fault",
-     "on": "GVL_HmiView.axAlarmActive[7]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Feedback stale",
-     "on": "GVL_HmiView.axAlarmActive[8]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Vacuum lost",
-     "on": "GVL_HmiView.axAlarmActive[10]",
-     "tone": "alarm"
-    },
-    {
-     "label": "Bin full",
-     "on": "GVL_HmiView.axAlarmActive[12]",
-     "tone": "warn"
     }
    ]
   }

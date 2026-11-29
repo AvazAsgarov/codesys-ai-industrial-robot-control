@@ -1,18 +1,31 @@
 (*
     FB_HmiPanel
-    Purpose : Turns the operator panel (GVL_HmiPanel: buttons, mode selector) into the cell's
-              commands (GVL_Hmi). A button acts on its rising edge and is cleared, so a held or
-              stuck button cannot repeat a command; the PackML state machine rejects commands
-              that are not allowed in the current state.
-    Inputs  : GVL_HmiPanel (written by the visualization), GVL_Bridge.eState
-    Outputs : GVL_Hmi.eCommand / eModeRequest / xAlarmAck
-    Modes   : iModeSelect 1 Production, 2 Maintenance, 3 Manual; other values are ignored. An
-              operator change is requested only where PackML accepts a mode change (Stopped,
-              Idle, Aborted), so no request waits to take effect after a later abort. The
-              selector then shows GVL_Hmi.eModeRequest, whoever wrote it (panel or OPC UA).
+    Purpose : Turns the operator panel (GVL_HmiPanel) into the cell's commands (GVL_Hmi) when the
+              logged-in role allows it (FB_HmiAccess). A button acts on its rising edge and is
+              cleared, so a held or stuck button cannot repeat a command; the PackML state
+              machine still rejects commands that are not allowed in the current state.
+    Rights  : everyone: Stop, Abort (safety). Operator: Reset, Start, Suspend, Unsuspend,
+              Acknowledge. Maintenance and Engineer: + Clear, mode, jog, speed override,
+              recipe apply, shift reset. A refused command sets sDenied with the reason.
+    Modes   : iModeSelect 1 Production, 2 Maintenance, 3 Manual; requested only in Stopped, Idle
+              or Aborted; the selector always shows GVL_Hmi.eModeRequest.
+    Recipes : ApplyRecipe writes GVL_Recipe_Cell.aRecipes[i] to GVL_Params (Stopped or Idle only).
+    Outputs : eRole, sDenied; axJogPlus/axJogMinus for the cell (GVL_Hmi jog from OPC UA OR the
+              panel's jog while Maintenance); xShiftReset (one cycle); iActiveRecipe
 *)
 FUNCTION_BLOCK FB_HmiPanel
+VAR_OUTPUT
+    eRole : E_UserRole;
+    sDenied : STRING(40);
+    xMayOperate : BOOL;
+    xMayMaintain : BOOL;
+    axJogPlus : ARRAY[1..6] OF BOOL;
+    axJogMinus : ARRAY[1..6] OF BOOL;
+    xShiftReset : BOOL;
+    iActiveRecipe : INT;       // 0 Standard (the parameters' defaults), 1 HighSpeed
+END_VAR
 VAR
+    fbAccess : FB_HmiAccess;
     rtStart : R_TRIG;
     rtStop : R_TRIG;
     rtReset : R_TRIG;
@@ -21,9 +34,26 @@ VAR
     rtSuspend : R_TRIG;
     rtUnsuspend : R_TRIG;
     rtAck : R_TRIG;
-    iLastMode : INT := 1;  // the selector value the panel showed last cycle
-    xModeChangeAllowed : BOOL;
+    rtRecipe : R_TRIG;
+    rtShift : R_TRIG;
+    rtJog : R_TRIG;
+    iLastMode : INT := 1;      // the selector value the panel showed last cycle
+    rLastOverride : REAL := 1.0;
+    xStoppedOrIdle : BOOL;
+    xPanelJog : BOOL;
+    i : INT;
 END_VAR
+VAR CONSTANT
+    OVERRIDE_MIN : REAL := 0.1;
+    NEED_OPERATOR : STRING(40) := 'Log in to operate the cell';
+    NEED_MAINTENANCE : STRING(40) := 'Maintenance login needed';
+END_VAR
+
+fbAccess();
+eRole := fbAccess.eRole;
+xMayOperate := eRole <> E_UserRole.None;
+xMayMaintain := eRole = E_UserRole.Maintenance OR eRole = E_UserRole.Engineer;
+xStoppedOrIdle := GVL_Bridge.eState = E_PackMLState.Stopped OR GVL_Bridge.eState = E_PackMLState.Idle;
 
 rtStart(CLK := GVL_HmiPanel.xStart);
 rtStop(CLK := GVL_HmiPanel.xStop);
@@ -33,38 +63,61 @@ rtAbort(CLK := GVL_HmiPanel.xAbort);
 rtSuspend(CLK := GVL_HmiPanel.xSuspend);
 rtUnsuspend(CLK := GVL_HmiPanel.xUnsuspend);
 rtAck(CLK := GVL_HmiPanel.xAckAll);
+rtRecipe(CLK := GVL_HmiPanel.xRecipeApply);
+rtShift(CLK := GVL_HmiPanel.xShiftReset);
 
-// Abort and Stop first: a safety-relevant command wins over a start in the same cycle.
+// Abort and Stop first and for everyone: a safety-relevant command wins over a start.
 IF rtAbort.Q THEN
     GVL_Hmi.eCommand := E_PackMLCommand.Abort;
+    fbAccess.Touch();
 ELSIF rtStop.Q THEN
     GVL_Hmi.eCommand := E_PackMLCommand.Stop;
+    fbAccess.Touch();
 ELSIF rtClear.Q THEN
-    GVL_Hmi.eCommand := E_PackMLCommand.Clear;
-ELSIF rtReset.Q THEN
-    GVL_Hmi.eCommand := E_PackMLCommand.Reset;
-ELSIF rtSuspend.Q THEN
-    GVL_Hmi.eCommand := E_PackMLCommand.Suspend;
-ELSIF rtUnsuspend.Q THEN
-    GVL_Hmi.eCommand := E_PackMLCommand.Unsuspend;
-ELSIF rtStart.Q THEN
-    GVL_Hmi.eCommand := E_PackMLCommand.Start;
+    IF xMayMaintain THEN
+        GVL_Hmi.eCommand := E_PackMLCommand.Clear;
+        fbAccess.Touch();
+    ELSE
+        fbAccess.Deny(NEED_MAINTENANCE);
+    END_IF
+ELSIF rtReset.Q OR rtSuspend.Q OR rtUnsuspend.Q OR rtStart.Q THEN
+    IF NOT xMayOperate THEN
+        fbAccess.Deny(NEED_OPERATOR);
+    ELSIF rtReset.Q THEN
+        GVL_Hmi.eCommand := E_PackMLCommand.Reset;
+    ELSIF rtSuspend.Q THEN
+        GVL_Hmi.eCommand := E_PackMLCommand.Suspend;
+    ELSIF rtUnsuspend.Q THEN
+        GVL_Hmi.eCommand := E_PackMLCommand.Unsuspend;
+    ELSE
+        GVL_Hmi.eCommand := E_PackMLCommand.Start;
+    END_IF
+    IF xMayOperate THEN
+        fbAccess.Touch();
+    END_IF
 END_IF
 IF rtAck.Q THEN
-    GVL_Hmi.xAlarmAck := TRUE;
+    IF xMayOperate THEN
+        GVL_Hmi.xAlarmAck := TRUE;
+        fbAccess.Touch();
+    ELSE
+        fbAccess.Deny(NEED_OPERATOR);
+    END_IF
 END_IF
 
 // mode selector: an operator change, only where PackML accepts it
 IF GVL_HmiPanel.iModeSelect <> iLastMode THEN
-    xModeChangeAllowed := GVL_Bridge.eState = E_PackMLState.Stopped
-                          OR GVL_Bridge.eState = E_PackMLState.Idle
-                          OR GVL_Bridge.eState = E_PackMLState.Aborted;
-    IF xModeChangeAllowed THEN
+    IF NOT xMayMaintain THEN
+        fbAccess.Deny(NEED_MAINTENANCE);
+    ELSIF NOT (xStoppedOrIdle OR GVL_Bridge.eState = E_PackMLState.Aborted) THEN
+        fbAccess.Deny('Mode change only when stopped');
+    ELSE
         CASE GVL_HmiPanel.iModeSelect OF
             1: GVL_Hmi.eModeRequest := E_PackMLMode.Production;
             2: GVL_Hmi.eModeRequest := E_PackMLMode.Maintenance;
             3: GVL_Hmi.eModeRequest := E_PackMLMode.Manual;
         END_CASE   // other values: ignored
+        fbAccess.Touch();
     END_IF
 END_IF
 // the selector shows the request (refused or invalid choices fall back, OPC UA requests show)
@@ -75,6 +128,56 @@ CASE GVL_Hmi.eModeRequest OF
 END_CASE
 GVL_HmiPanel.iModeSelect := iLastMode;
 
+// speed override set-point, same pattern
+IF GVL_HmiPanel.rOverride <> rLastOverride THEN
+    IF xMayMaintain THEN
+        GVL_Hmi.rOverride := LIMIT(OVERRIDE_MIN, GVL_HmiPanel.rOverride, 1.0);
+        fbAccess.Touch();
+    ELSE
+        fbAccess.Deny(NEED_MAINTENANCE);
+    END_IF
+END_IF
+GVL_HmiPanel.rOverride := GVL_Hmi.rOverride;
+rLastOverride := GVL_Hmi.rOverride;
+
+// jog: the panel's buttons act only for Maintenance; OPC UA jog (GVL_Hmi) passes through
+xPanelJog := FALSE;
+FOR i := 1 TO 6 DO
+    axJogPlus[i] := GVL_Hmi.axJogPlus[i] OR (GVL_HmiPanel.axJogPlus[i] AND xMayMaintain);
+    axJogMinus[i] := GVL_Hmi.axJogMinus[i] OR (GVL_HmiPanel.axJogMinus[i] AND xMayMaintain);
+    xPanelJog := xPanelJog OR GVL_HmiPanel.axJogPlus[i] OR GVL_HmiPanel.axJogMinus[i];
+END_FOR
+rtJog(CLK := xPanelJog);
+IF rtJog.Q AND NOT xMayMaintain THEN
+    fbAccess.Deny(NEED_MAINTENANCE);
+ELSIF xPanelJog AND xMayMaintain THEN
+    fbAccess.Touch();
+END_IF
+
+// recipes: Maintenance, only while the cell is stopped or idle
+IF rtRecipe.Q THEN
+    IF NOT xMayMaintain THEN
+        fbAccess.Deny(NEED_MAINTENANCE);
+    ELSIF NOT xStoppedOrIdle THEN
+        fbAccess.Deny('Recipes only when stopped or idle');
+    ELSIF GVL_HmiPanel.iRecipeSelect >= 0 AND GVL_HmiPanel.iRecipeSelect <= 1 THEN
+        ApplyRecipe(GVL_HmiPanel.iRecipeSelect);
+        fbAccess.Touch();
+    END_IF
+END_IF
+
+// shift reset of the production statistics: Maintenance
+xShiftReset := FALSE;
+IF rtShift.Q THEN
+    IF xMayMaintain THEN
+        xShiftReset := TRUE;
+        fbAccess.Touch();
+    ELSE
+        fbAccess.Deny(NEED_MAINTENANCE);
+    END_IF
+END_IF
+
+sDenied := fbAccess.sDenied;
 GVL_HmiPanel.xStart := FALSE;
 GVL_HmiPanel.xStop := FALSE;
 GVL_HmiPanel.xReset := FALSE;
@@ -83,3 +186,5 @@ GVL_HmiPanel.xAbort := FALSE;
 GVL_HmiPanel.xSuspend := FALSE;
 GVL_HmiPanel.xUnsuspend := FALSE;
 GVL_HmiPanel.xAckAll := FALSE;
+GVL_HmiPanel.xRecipeApply := FALSE;
+GVL_HmiPanel.xShiftReset := FALSE;
