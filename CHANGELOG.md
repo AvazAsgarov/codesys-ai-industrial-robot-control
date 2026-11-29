@@ -35,6 +35,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Engineer applies a recipe and resets the shift; the Maintenance case applies its recipes as
   Engineer); `production.json` and `hmi_review.json` log in as Engineer for the shift reset.
 
+### Fixed
+
+- Documentation matches the built system: the architecture diagram and layer table (one 4 ms
+  `MainTask`, `CommTask` 50 ms, `VISU_TASK` 100 ms; YOLOE visual prompts; the 25° inspection
+  camera; THX-02 quality and alarm triage; the HMI login; the 20 ms OPC UA bridge), the PLC test
+  counts (99 cases; the last full run is 78/78 on v0.7.0), the end-to-end results in the README
+  (from `docs/verification.md`; an unsourced quality-run claim removed), the THX-02 live results
+  in the verification limits, and the four HMI pages (what they show and do not show).
+- Demo runbook: restart the soft-PLC shortly before the talk (demo licence), check the network
+  for THX-02, keep a recorded video, what happens offline; HighSpeed only as an Apply.
+- New docs sections: safety and security (modelled, not certified; anonymous OPC UA on loopback)
+  and a glossary of the part, quality and page names (`docs/architecture/architecture.md`).
+- `twin_demo_frame.png` (parked parts next to the cell) is replaced by a render of the dressed twin
+  (`twin_cell_render.png`) in the README and the paper.
+
 ## [0.8.0] - 2026-11-29
 
 ### Added

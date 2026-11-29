@@ -137,6 +137,8 @@ The robot arm is a **generic 6-axis arm with a spherical wrist** (like typical i
  HMI: CODESYS Visualization (TargetVisu + WebVisu), reads L0 directly.
 ```
 
+*As built (v0.8): one 4 ms `MainTask` for motion and logic instead of 2 ms / 10 ms (ADR 0007); YOLOE-26s with visual prompts, no training (ADR 0009); the camera is rendered once per part at PE1, not at 15 Hz; THX-02 also gives alarm triage advice. Current diagram: `docs/architecture/architecture.md`.*
+
 **Rule:** a slower layer never blocks a faster one. The PLC never waits on vision or AI. If a decision arrives late, the PLC applies the fallback policy (§7.3).
 
 ### 4.2 Who is master of what
@@ -235,13 +237,13 @@ Recipes (Phase 1: generated ST `PRG_Recipe_Cell` / `GVL_Recipe_Cell`, ADR 0007):
 
 ### 6.1 Camera
 
-- Fixed overhead RGB camera above the belt, upstream of the robot, 1280×720, MuJoCo offscreen renderer.
+- Fixed overhead RGB camera above the belt, upstream of the robot, 1280×720, MuJoCo offscreen renderer. *(As built, Phase 3: `cam_inspect` looks at PE1 from 750 mm, tilted 25° from the vertical down the belt; a straight top-down view hid the features the detector needs. See `docs/architecture/vision.md`.)*
 - Intrinsics and extrinsics are known from the MJCF. A checkerboard calibration routine is still implemented and compared against ground truth. This is a small paper result on calibration error.
 - Domain realism: textured scanned objects, randomised lighting, mild noise and blur.
 
 ### 6.2 Detection pipeline
 
-1. **Detector:** YOLOE-26 (segmentation variant) with **text prompts** for the part catalogue, plus YOLO26 (COCO) as a comparison. Both are exported to OpenVINO and run on CPU (iGPU tested as an option).
+1. **Detector:** YOLOE-26 (segmentation variant) with **text prompts** for the part catalogue, plus YOLO26 (COCO) as a comparison. *(Changed in Phase 3, ADR 0009: visual prompts from rendered reference views; text prompts and YOLO26 are baselines.)* Both are exported to OpenVINO and run on CPU (iGPU tested as an option).
 2. **Pose:** the centroid and principal orientation from the segmentation mask (min-area rectangle / PCA) → (x, y, θ) on the belt plane via the camera model.
 3. **Output record:** class, confidence, bbox, θ, belt coordinates, crop image, inference time.
 
@@ -283,7 +285,7 @@ THX-02 is a **supervisory decision model**, not a detector and not a controller.
 
 **Bin selection** (in the PLC, `FB_SortingLogic`): quarantine if the uncertainty check fails or detector confidence < threshold → else `scrap` / `rework` per the quality decision → else the **type bin** for the detected class (recipe class→bin mapping). So the detector's class and THX-02's decision both physically change where each part goes.
 
-**One API request per part** carries both part questions (the API accepts several typed questions per request). That keeps the load at 1 req/part, so ≤ 50 parts/min stays within the free-tier limit. Alarm triage is called only on demand (alarm selected on the HMI) and is rate-limited separately. *(Builder's call.)*
+**One API request per part** carries both part questions (the API accepts several typed questions per request). That keeps the load at 1 req/part, so ≤ 50 parts/min stays within the free-tier limit. Alarm triage is called only on demand (alarm selected on the HMI) and is rate-limited separately. *(Builder's call.)* *(As built, ADR 0006: triage is asked automatically once per alarm episode when the cell stops, with one `choice` question and no `score`, from the same rate-limit budget.)*
 
 Probabilities and the chosen option are logged for every call.
 
@@ -312,6 +314,8 @@ Probabilities and the chosen option are logged for every call.
 - **Scenario config (YAML):** spawn rate, part mix, defect rate, random seed, belt speed override for tests, fault injection (drop part, block bin, lose bridge, slow AI).
 - **Viewer:** MuJoCo native viewer for development; recorded showcase camera for the demo video.
 
+*As built: no safety fence, door or E-stop bodies in the scene (door, E-stop and heartbeat are signals set by the scenario's fault timeline); the showcase dressing adds stands, photo-eye bodies and the camera mast for the viewer and the video only.*
+
 ---
 
 ## 9. HMI design (CODESYS Visualization)
@@ -336,6 +340,8 @@ Probabilities and the chosen option are logged for every call.
 | 6 | **Recipes** | Recipe select, edit (role-gated), load/save |
 | 7 | **Production** | Counters per bin, defect rate, OEE breakdown (availability, performance, quality), shift reset |
 | 8 | **System** | Bridge/OPC UA health, task cycle times, user login (Operator / Maintenance / Engineer via VisuUserMgmt), language-ready texts |
+
+*As built (ADR 0010): four pages: Overview (titled "Sorting cell"), Robot, Alarms and System (login and recipes). Vision & AI, Trends, Recipes and Production were not built as screens; there is no AlarmManager table, alarm history or 3D path; the login uses role PINs in Structured Text, not VisuUserMgmt. What each page shows: `docs/demo.md`.*
 
 Showing the live camera image inside CODESYS Visualization must be verified at build time. Option A: an image element refreshed from a file the bridge writes. Option B: a WebBrowser element (TargetVisu) pointing to an MJPEG endpoint served by the bridge. If neither is reliable, the screen shows the overlay with vector graphics only and the image appears in the twin viewer. **Builder's call after a short spike.**
 

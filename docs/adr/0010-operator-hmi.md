@@ -31,7 +31,8 @@ Text that the simulation tests can reach, not in element properties of the visua
   Idle or Aborted; jog acts only in Manual mode and Execute; Clear only leaves Aborted once the
   condition is gone; Abort must be reachable by everyone.
 - **Login and roles live in Structured Text (since 2026-11-29).** The System page has a role
-  selector (Operator, Maintenance, Engineer), a PIN field and Log in / Log out. `FB_HmiAccess`
+  selector (Operator, Maintenance, Engineer), an on-screen PIN keypad (WebVisu cannot type into a
+  set-point field) and Log in / Log out. `FB_HmiAccess`
   checks the PIN (`GVL_Config.*_PIN`, classroom demo values), logs out after
   `GVL_Config.tAutoLogout` (10 min) without activity and reports refusals (`sDenied`, shown in the
   top bar for 5 s). `FB_HmiPanel` applies the rights as a three-step hierarchy, each role with
@@ -55,6 +56,12 @@ Text that the simulation tests can reach, not in element properties of the visua
 
 - No time stamps or alarm history on the screens (the PLC keeps the newest alarm and the
   bridge logs every state change); a later phase can add an ST alarm history.
+- The spec's eight screens (spec §9.2: Overview, Robot, Vision & AI, Alarms, Trends, Recipes,
+  Production, System) became the four pages above. Prepared in `GVL_HmiView` / `GVL_HmiPanel` but
+  on no page: the newest alarm text, the OEE factors, the counts per quality, the vision confidence
+  and pose, the AI decision probability and counters, whether the alarm advice came from THX-02 or
+  the rule (`xTriageAi`), and the Suspend, Unsuspend and shift-reset buttons. The top-right
+  "Login" button of the generated frame is CODESYS's own user management, unused in this build.
 - The mode selector shows the requested mode; the actual mode is in the top bar (`sMode`).
 - The jog buttons write `GVL_HmiPanel.axJogPlus/Minus` while pressed; `FB_HmiPanel` passes them on
   for Maintenance and Engineer, and `FB_SortingCell` only jogs in Manual mode and Execute

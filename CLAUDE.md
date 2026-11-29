@@ -1,11 +1,12 @@
 # CLAUDE.md
 
-Vision-guided 6-axis robot sorting cell: CODESYS SoftMotion PLC, YOLO26/YOLOE-26 perception,
+Vision-guided 6-axis robot sorting cell: CODESYS SoftMotion PLC, YOLOE perception (visual prompts),
 THX-02 decision layer, MuJoCo digital twin, ISA-101 HMI. University final project, public repo.
 
 ## Read first
 
-- Design (authoritative): `docs/specs/2026-11-23-system-design.md`
+- Design (authoritative for intent): `docs/specs/2026-11-23-system-design.md`; where the build
+  differs, the ADRs and `docs/architecture/` describe the system as built
 - Rules: `docs/conventions.md`
 - Phase plans: `docs/plans/`
 - Decisions: `docs/adr/`
