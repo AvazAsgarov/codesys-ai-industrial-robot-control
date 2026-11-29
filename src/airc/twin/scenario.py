@@ -5,6 +5,10 @@ Scenario files live in ``config/scenarios/*.yaml``.
 Parts are spawned by belt travel, not by wall time: a new part appears every ``pitch_mm`` of belt
 movement (± jitter), so spawning pauses whenever the PLC stops the belt and the spacing on the
 belt never depends on the PLC's speed or on the simulator's pace.
+
+A scenario may also supply defective parts (``spawn.defects``: the share of ``rework`` and
+``scrap`` parts). Qualities come from their own seeded random stream, so adding defects to a
+scenario leaves its classes, poses and spacing unchanged.
 """
 
 from dataclasses import dataclass
@@ -15,11 +19,28 @@ import numpy as np
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from airc.twin.twin import BELT_JUMP_M, PartSpec
+from airc.twin.twin import BELT_JUMP_M, PartQuality, PartSpec
 
 
 class _Frozen(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+_EPS = 1e-9
+
+
+class DefectMix(_Frozen):
+    """Share of defective parts in the supply (the rest are ok)."""
+
+    rework: float = Field(default=0.0, ge=0, le=1)
+    scrap: float = Field(default=0.0, ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _at_most_all(self) -> Self:
+        if self.rework + self.scrap > 1.0 + _EPS:
+            msg = f"rework {self.rework} + scrap {self.scrap} is more than all parts"
+            raise ValueError(msg)
+        return self
 
 
 class SpawnConfig(_Frozen):
@@ -30,11 +51,13 @@ class SpawnConfig(_Frozen):
     mix: tuple[float, ...] = (1.0, 1.0, 1.0)  # relative weights per class
     y_offset_mm: float = 0.0  # uniform in +/- this
     theta_deg: float = 0.0  # uniform in +/- this
+    defects: DefectMix = DefectMix()  # default: every part ok
 
+
+DEFECT_STREAM = 1  # the qualities' random stream: seeded with (seed, DEFECT_STREAM)
 
 FaultKind = Literal["estop", "door_open", "drop_part", "block_bin", "lose_bridge", "block_joint"]
 _TARGETED = ("block_bin", "block_joint")
-_EPS = 1e-9
 
 
 class Fault(_Frozen):
@@ -84,6 +107,7 @@ class SpawnSchedule:
         """Start the schedule at belt position 0."""
         self._cfg = scenario.spawn
         self._rng = np.random.default_rng(scenario.seed)
+        self._quality_rng = np.random.default_rng([scenario.seed, DEFECT_STREAM])
         weights = np.array(self._cfg.mix, dtype=np.float64)
         self._p = weights / weights.sum()
         self._next_mm: float | None = None  # belt travel at which the next part is due
@@ -98,7 +122,16 @@ class SpawnSchedule:
         cls = int(self._rng.choice(len(self._p), p=self._p))
         y = float(self._rng.uniform(-self._cfg.y_offset_mm, self._cfg.y_offset_mm))
         theta = float(self._rng.uniform(-self._cfg.theta_deg, self._cfg.theta_deg))
-        return PartSpec(cls=cls, y_mm=y, theta_deg=theta)
+        return PartSpec(cls=cls, y_mm=y, theta_deg=theta, quality=self._draw_quality())
+
+    def _draw_quality(self) -> PartQuality:
+        mix = self._cfg.defects
+        u = float(self._quality_rng.uniform())
+        if u < mix.rework:
+            return "rework"
+        if u < mix.rework + mix.scrap:
+            return "scrap"
+        return "ok"
 
     def due(self, belt_pos_mm: float) -> list[PartSpec]:
         """Parts to spawn now, given the conveyor position (mm).

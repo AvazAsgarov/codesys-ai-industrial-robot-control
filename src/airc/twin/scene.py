@@ -7,6 +7,12 @@ forward (+X), as in CODESYS; the joint directions are those measured against COD
 
 Collision groups (contype/conaffinity bits): environment 1, parts 2, suction cup 4. The arm's links
 are visual only; parts collide with the environment, each other and the cup.
+
+Every part body also carries thin, visual-only defect marks on its top face (geom group
+``DEFECT_GROUP``, no collisions, outside the parts' group so the suction ray and the photo-eyes
+never see them): a small stain for ``rework`` and a charred burn over about half of the top for
+``scrap``. They are built transparent; the twin shows the set that matches a spawned part's
+quality. Parked part bodies (the pool not in use) are made transparent by the twin as well.
 """
 
 from dataclasses import dataclass
@@ -20,6 +26,52 @@ from airc.twin.kinematics import JOINT_AXES
 MM = 0.001
 FLOOR_Z = -0.8  # the belt and the bins stand on frames; the floor is 0.8 m below their tops
 PART_GROUP = 3
+DEFECT_GROUP = 5  # visual-only defect marks on the parts' top faces
+DEFECT_KINDS = ("rework", "scrap")
+MARK_HALF_THICK_M = 0.0003
+MARK_LIFT_M = 0.0002  # lowest mark centre above the top face (pokes through an uneven scan)
+LAYER_M = 0.0002  # a mark of a later layer lies this much higher (no z-fighting)
+ROUND_ASPECT = 0.05  # a mesh whose top-view sides differ less than this is treated as round
+BROWN = (0.28, 0.16, 0.07)
+DARK_BROWN = (0.16, 0.09, 0.05)
+CHAR = (0.04, 0.03, 0.03)
+
+
+@dataclass(frozen=True)
+class DefectMark:
+    """One flat blot (thin ellipsoid) on a part's top face.
+
+    ``x``/``y`` (centre) and ``a``/``b`` (semi-axes) are fractions of the top's half extents
+    along the part's x and y; ``yaw_deg`` turns the blot; a higher ``layer`` lies on top.
+    """
+
+    kind: str  # rework | scrap
+    x: float
+    y: float
+    a: float
+    b: float
+    yaw_deg: float
+    rgb: tuple[float, float, float]
+    layer: int = 0
+
+
+# rework: a small stain; scrap: a charred burn with a scorched rim over about half of the top,
+# off centre. Every blot stays within 85 % of a round top's radius. Thin dark lines (scratches)
+# were tried and dropped: they made YOLOE lose or confuse the jar and the can.
+DEFECT_MARKS = (
+    DefectMark("rework", -0.30, 0.30, 0.24, 0.16, 25.0, DARK_BROWN),
+    DefectMark("rework", -0.18, 0.40, 0.10, 0.08, 0.0, DARK_BROWN),
+    DefectMark("scrap", 0.2, 0.0, 0.637, 0.54, 15.0, BROWN),
+    DefectMark("scrap", 0.388, 0.225, 0.315, 0.24, -30.0, BROWN),
+    DefectMark("scrap", -0.025, -0.188, 0.33, 0.255, 50.0, BROWN),
+    DefectMark("scrap", -0.138, 0.262, 0.15, 0.105, 30.0, BROWN),
+    DefectMark("scrap", 0.575, -0.075, 0.135, 0.195, 10.0, BROWN),
+    DefectMark("scrap", 0.215, 0.0, 0.54, 0.435, 20.0, CHAR, 1),
+    DefectMark("scrap", 0.365, 0.203, 0.255, 0.195, -35.0, CHAR, 1),
+    DefectMark("scrap", -0.003, -0.165, 0.27, 0.21, 55.0, CHAR, 1),
+    DefectMark("scrap", 0.44, -0.203, 0.165, 0.135, 0.0, CHAR, 1),
+    DefectMark("scrap", -0.1, 0.225, 0.105, 0.075, 30.0, CHAR, 1),
+)
 
 
 @dataclass(frozen=True)
@@ -194,6 +246,38 @@ def _part_geom(cls: int, part: PartClass, friction: float) -> str:
     return f'<geom type="cylinder" size="{_f(radius, height)}" {common}/>'
 
 
+def _top_half_extents(part: PartClass) -> tuple[float, float]:
+    """Half extents (m) of a part's top face; a round top gets its radius twice."""
+    sx, sy = part.size_mm[0] * MM / 2, part.size_mm[1] * MM / 2
+    if part.shape == "cylinder":
+        return sx, sx
+    if part.shape == "mesh" and abs(sx - sy) <= ROUND_ASPECT * max(sx, sy):
+        r = min(sx, sy)
+        return r, r
+    return sx, sy
+
+
+def _defect_marks(body: str, part: PartClass) -> str:
+    """The transparent rework and scrap marks of one part body, on its top face (body frame).
+
+    Geoms are named ``<body>_<kind>_<n>``; the twin shows a kind by making its marks opaque.
+    """
+    hx, hy = _top_half_extents(part)
+    top = (part.grip_height_mm - part.height_mm / 2) * MM + MARK_LIFT_M
+    count: dict[str, int] = dict.fromkeys(DEFECT_KINDS, 0)
+    out: list[str] = []
+    for mark in DEFECT_MARKS:
+        size = (mark.a * hx, mark.b * hy, MARK_HALF_THICK_M)
+        pos = (mark.x * hx, mark.y * hy, top + mark.layer * LAYER_M)
+        out.append(
+            f'<geom name="{body}_{mark.kind}_{count[mark.kind]}" type="ellipsoid" '
+            f'size="{_f(*size)}" pos="{_f(*pos)}" euler="0 0 {mark.yaw_deg:g}" '
+            f'rgba="{_f(*mark.rgb)} 0" contype="0" conaffinity="0" group="{DEFECT_GROUP}"/>'
+        )
+        count[mark.kind] += 1
+    return "".join(out)
+
+
 def _parts(cfg: TwinConfig) -> tuple[str, str]:
     bodies: list[str] = []
     welds: list[str] = []
@@ -202,6 +286,7 @@ def _parts(cfg: TwinConfig) -> tuple[str, str]:
         bodies.append(
             f'<body name="{slot.body}" pos="{_f(*slot.park_xyz)}"><freejoint/>'
             f"{_part_geom(slot.cls, part, cfg.parts.friction)}"
+            f"{_defect_marks(slot.body, part)}"
             f'<inertial pos="0 0 0" mass="{cfg.parts.mass_kg:g}" '
             f'diaginertia="{_f(1e-4, 1e-4, 1e-4)}"/></body>'
         )

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from airc.twin.config import TwinConfig
-from airc.twin.twin import PartSpec, Twin
+from airc.twin.twin import PartQuality, PartSpec, Twin
 from airc.vision.camera import CameraModel
 from airc.vision.render import FrameRenderer, Randomisation
 
@@ -58,3 +58,37 @@ def test_randomisation_is_seeded_and_keeps_masks(setup: tuple[Twin, FrameRendere
     varied = renderer.render(twin.data, rand_a)
     assert not np.array_equal(plain.rgb, varied.rgb)
     assert np.array_equal(plain.bodies, varied.bodies)  # ground truth does not change
+
+
+CHANGED = 40  # grey levels: a pixel this much darker than on the ok part shows a mark
+
+
+def _render_part(
+    twin: Twin, renderer: FrameRenderer, cls: int, quality: PartQuality
+) -> tuple[np.ndarray, np.ndarray]:
+    """Grey image and part mask of one part alone at a fixed pose under PE1."""
+    for other in twin.parts():  # parts left by earlier tests of the module
+        twin.remove_part(other.pid)
+    pid = twin.spawn(
+        PartSpec(cls=cls, y_mm=0.0, theta_deg=20.0, x_mm=twin.geo.pe1_x, quality=quality)
+    )
+    twin.step(twin.joint_positions_rad(), 0.0, 0.0, False)
+    frame = renderer.render(twin.data)
+    mask = frame.body_mask(twin.part_body_id(pid))
+    twin.remove_part(pid)
+    return frame.rgb.astype(np.float64).mean(axis=2), mask
+
+
+@pytest.mark.parametrize("cls", [0, 1, 2])
+def test_defect_marks_are_visible(setup: tuple[Twin, FrameRenderer], cls: int) -> None:
+    twin, renderer = setup
+    ok, mask = _render_part(twin, renderer, cls, "ok")
+    marked: dict[str, float] = {}
+    for quality in ("rework", "scrap"):
+        grey, other = _render_part(twin, renderer, cls, quality)
+        iou = (other & mask).sum() / (other | mask).sum()
+        assert iou > 0.98  # the marks lie on the part: its silhouette stays the same
+        marked[quality] = float((ok[mask] - grey[mask] > CHANGED).mean())
+    assert marked["rework"] >= 0.01  # a small, clearly visible stain
+    assert marked["scrap"] >= 0.12  # a burn over much of what the camera sees of the part
+    assert marked["scrap"] > 3 * marked["rework"]
