@@ -3,23 +3,23 @@
   "answers": {
     "ident_reliable": {
       "type": "noul",
-      "noul": 0.8860767021586231
+      "noul": 0.9178335138993972
     },
     "quality": {
       "type": "choice",
       "probabilities": {
-        "scrap": 0.03441411231149649,
-        "ok": 0.8946024112805544,
-        "rework": 0.07098347640794905
+        "ok": 0.9524004104584303,
+        "rework": 0.036637539541813,
+        "scrap": 0.010962049999756739
       },
       "choice": "ok",
-      "confidence": 0.8419036169208316
+      "confidence": 0.9286006156876454
     }
   },
   "usage": {
-    "input_tokens": 390,
+    "input_tokens": 618,
     "output_tokens": 0,
     "thoughts": 0
   },
-  "latency_ms": 146.6
+  "latency_ms": 146.1
 }

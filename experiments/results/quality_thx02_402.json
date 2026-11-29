@@ -1,0 +1,658 @@
+{
+  "command": "airc eval quality --seed 402 --parts 60 --detector yoloe-visual",
+  "seed": 402,
+  "parts": 60,
+  "detector": "yoloe-visual",
+  "classes": [
+    "probiotic_box",
+    "vitamin_jar",
+    "coffee_can"
+  ],
+  "mode": "api",
+  "model": "thx-02",
+  "started": "2026-11-29T18:24:32+0400",
+  "recording": "experiments/results/quality_thx02_402.jsonl",
+  "asked": 60,
+  "answered": 60,
+  "accuracy": 0.3333,
+  "accuracy_answered": 0.3333,
+  "confusion": {
+    "truth": [
+      "ok",
+      "rework",
+      "scrap"
+    ],
+    "predicted": [
+      "ok",
+      "rework",
+      "scrap",
+      "none"
+    ],
+    "matrix": [
+      [
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        20,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "recall": {
+    "ok": 1.0,
+    "rework": 0.0,
+    "scrap": 0.0
+  },
+  "defect_detection": {
+    "precision": null,
+    "recall": 0.0
+  },
+  "fallback_reasons": {},
+  "quality_prob_mean": 0.7247,
+  "ident_reliable_share": 1.0,
+  "decision_latency_ms": {
+    "mean": 1118.6198,
+    "p50": 1143.6289,
+    "p95": 1656.41,
+    "max": 1833.2881,
+    "n": 60.0
+  },
+  "detection": {
+    "ok": {
+      "parts": 20,
+      "detected": 20,
+      "class_correct": 20,
+      "confidence": {
+        "mean": 0.9225,
+        "p50": 0.9273,
+        "p95": 0.9562,
+        "max": 0.9639,
+        "n": 20.0
+      }
+    },
+    "rework": {
+      "parts": 20,
+      "detected": 20,
+      "class_correct": 20,
+      "confidence": {
+        "mean": 0.9021,
+        "p50": 0.9221,
+        "p95": 0.9642,
+        "max": 0.9726,
+        "n": 20.0
+      }
+    },
+    "scrap": {
+      "parts": 20,
+      "detected": 20,
+      "class_correct": 20,
+      "confidence": {
+        "mean": 0.9191,
+        "p50": 0.9253,
+        "p95": 0.9641,
+        "max": 0.977,
+        "n": 20.0
+      }
+    }
+  },
+  "api_latency_ms": {
+    "mean": 181.1329,
+    "p50": 175.5852,
+    "p95": 204.07,
+    "max": 373.281,
+    "n": 60.0
+  },
+  "outcomes": [
+    {
+      "part_id": 1,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.6932,
+      "reason": null
+    },
+    {
+      "part_id": 2,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7682,
+      "reason": null
+    },
+    {
+      "part_id": 3,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7182,
+      "reason": null
+    },
+    {
+      "part_id": 4,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.741,
+      "reason": null
+    },
+    {
+      "part_id": 5,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7342,
+      "reason": null
+    },
+    {
+      "part_id": 6,
+      "cls": 2,
+      "quality": "ok",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.8347,
+      "reason": null
+    },
+    {
+      "part_id": 7,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.6518,
+      "reason": null
+    },
+    {
+      "part_id": 8,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7855,
+      "reason": null
+    },
+    {
+      "part_id": 9,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.752,
+      "reason": null
+    },
+    {
+      "part_id": 10,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.8244,
+      "reason": null
+    },
+    {
+      "part_id": 11,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7528,
+      "reason": null
+    },
+    {
+      "part_id": 12,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.7739,
+      "reason": null
+    },
+    {
+      "part_id": 13,
+      "cls": 2,
+      "quality": "ok",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.8051,
+      "reason": null
+    },
+    {
+      "part_id": 14,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7244,
+      "reason": null
+    },
+    {
+      "part_id": 15,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.6795,
+      "reason": null
+    },
+    {
+      "part_id": 16,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.714,
+      "reason": null
+    },
+    {
+      "part_id": 17,
+      "cls": 0,
+      "quality": "rework",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.5471,
+      "reason": null
+    },
+    {
+      "part_id": 18,
+      "cls": 0,
+      "quality": "rework",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.7297,
+      "reason": null
+    },
+    {
+      "part_id": 19,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.6209,
+      "reason": null
+    },
+    {
+      "part_id": 20,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.6866,
+      "reason": null
+    },
+    {
+      "part_id": 21,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.8515,
+      "reason": null
+    },
+    {
+      "part_id": 22,
+      "cls": 2,
+      "quality": "rework",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.6532,
+      "reason": null
+    },
+    {
+      "part_id": 23,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7583,
+      "reason": null
+    },
+    {
+      "part_id": 24,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7528,
+      "reason": null
+    },
+    {
+      "part_id": 25,
+      "cls": 2,
+      "quality": "rework",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.6472,
+      "reason": null
+    },
+    {
+      "part_id": 26,
+      "cls": 2,
+      "quality": "rework",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.6821,
+      "reason": null
+    },
+    {
+      "part_id": 27,
+      "cls": 0,
+      "quality": "rework",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.4671,
+      "reason": null
+    },
+    {
+      "part_id": 28,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.8247,
+      "reason": null
+    },
+    {
+      "part_id": 29,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7713,
+      "reason": null
+    },
+    {
+      "part_id": 30,
+      "cls": 2,
+      "quality": "ok",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.815,
+      "reason": null
+    },
+    {
+      "part_id": 31,
+      "cls": 2,
+      "quality": "scrap",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7987,
+      "reason": null
+    },
+    {
+      "part_id": 32,
+      "cls": 2,
+      "quality": "scrap",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7883,
+      "reason": null
+    },
+    {
+      "part_id": 33,
+      "cls": 0,
+      "quality": "rework",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.6766,
+      "reason": null
+    },
+    {
+      "part_id": 34,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.8565,
+      "reason": null
+    },
+    {
+      "part_id": 35,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.8425,
+      "reason": null
+    },
+    {
+      "part_id": 36,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.7823,
+      "reason": null
+    },
+    {
+      "part_id": 37,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.708,
+      "reason": null
+    },
+    {
+      "part_id": 38,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7373,
+      "reason": null
+    },
+    {
+      "part_id": 39,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7588,
+      "reason": null
+    },
+    {
+      "part_id": 40,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.6805,
+      "reason": null
+    },
+    {
+      "part_id": 41,
+      "cls": 2,
+      "quality": "rework",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.6458,
+      "reason": null
+    },
+    {
+      "part_id": 42,
+      "cls": 2,
+      "quality": "scrap",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.8081,
+      "reason": null
+    },
+    {
+      "part_id": 43,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.6866,
+      "reason": null
+    },
+    {
+      "part_id": 44,
+      "cls": 2,
+      "quality": "ok",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7783,
+      "reason": null
+    },
+    {
+      "part_id": 45,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.6896,
+      "reason": null
+    },
+    {
+      "part_id": 46,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7615,
+      "reason": null
+    },
+    {
+      "part_id": 47,
+      "cls": 2,
+      "quality": "ok",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7777,
+      "reason": null
+    },
+    {
+      "part_id": 48,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7675,
+      "reason": null
+    },
+    {
+      "part_id": 49,
+      "cls": 1,
+      "quality": "scrap",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.6754,
+      "reason": null
+    },
+    {
+      "part_id": 50,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.7987,
+      "reason": null
+    },
+    {
+      "part_id": 51,
+      "cls": 0,
+      "quality": "ok",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.8454,
+      "reason": null
+    },
+    {
+      "part_id": 52,
+      "cls": 2,
+      "quality": "rework",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.5615,
+      "reason": null
+    },
+    {
+      "part_id": 53,
+      "cls": 2,
+      "quality": "scrap",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7571,
+      "reason": null
+    },
+    {
+      "part_id": 54,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7708,
+      "reason": null
+    },
+    {
+      "part_id": 55,
+      "cls": 1,
+      "quality": "ok",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.4979,
+      "reason": null
+    },
+    {
+      "part_id": 56,
+      "cls": 1,
+      "quality": "rework",
+      "detected_cls": 1,
+      "predicted": "ok",
+      "quality_prob": 0.7175,
+      "reason": null
+    },
+    {
+      "part_id": 57,
+      "cls": 0,
+      "quality": "rework",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.4593,
+      "reason": null
+    },
+    {
+      "part_id": 58,
+      "cls": 2,
+      "quality": "scrap",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7641,
+      "reason": null
+    },
+    {
+      "part_id": 59,
+      "cls": 2,
+      "quality": "scrap",
+      "detected_cls": 2,
+      "predicted": "ok",
+      "quality_prob": 0.7887,
+      "reason": null
+    },
+    {
+      "part_id": 60,
+      "cls": 0,
+      "quality": "scrap",
+      "detected_cls": 0,
+      "predicted": "ok",
+      "quality_prob": 0.5382,
+      "reason": null
+    }
+  ]
+}

@@ -149,6 +149,41 @@ def render_quality_samples(
         renderer.close()
 
 
+NEUTRAL = Randomisation(  # the reference images: no image randomisation
+    light_scale=1.0, light_tilt_deg=(0.0, 0.0), noise_sigma=0.0, blur_sigma_px=0.0
+)
+
+
+def render_reference_crops(twin_cfg: TwinConfig) -> dict[str, NDArray[np.uint8]]:
+    """One good (``ok``) part per class, as the cell's reference images for THX-02.
+
+    Each part lies at PE1 on the belt centre line at yaw 0, rendered by ``cam_inspect`` without
+    the image randomisation and cut like the vision worker cuts a crop (true box + margin).
+
+    Args:
+        twin_cfg: Twin configuration with catalogue parts.
+
+    Returns:
+        Class name -> RGB crop, in class order.
+    """
+    twin = Twin(cfg=twin_cfg)
+    camera = CameraModel.from_mujoco(twin.model, twin.data, "cam_inspect")
+    roi = pe1_roi(camera, twin.geo, twin_cfg)
+    renderer = FrameRenderer(twin.model, "cam_inspect", twin_cfg)
+    out: dict[str, NDArray[np.uint8]] = {}
+    try:
+        for cls, part in enumerate(twin_cfg.parts.classes):
+            pid = twin.spawn(PartSpec(cls=cls, x_mm=twin.geo.pe1_x, y_mm=0.0, theta_deg=0.0))
+            window = crop_roi(renderer.render(twin.data, NEUTRAL), roi)
+            mask = window.bodies == twin.part_body_id(pid)
+            twin.remove_part(pid)
+            box = Detection("reference", cls, 1.0, _true_box(mask), mask)
+            out[part.name] = crop_part(window.rgb, box)
+    finally:
+        renderer.close()
+    return out
+
+
 async def ask_all(
     service: DecisionService,
     samples: Iterable[QualitySample],

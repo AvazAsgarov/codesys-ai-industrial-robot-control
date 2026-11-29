@@ -2,21 +2,22 @@
   "model": "thx-02",
   "state": "{\"detected_class\": \"box\", \"detector_confidence\": 0.91}",
   "images": [
-    "<synthetic 96x96 PNG (grey rectangle on dark background), base64 data URI, omitted>"
+    "<synthetic 96x96 PNG (grey rectangle on a dark background): the reference>",
+    "<the same synthetic PNG: the crop>"
   ],
   "questions": {
     "quality": {
       "type": "choice",
-      "instructions": "What is the quality disposition of the part in the image?",
+      "instructions": "The first image shows a good part of the detected type; the second image shows the part to inspect. Compare the top surface of the inspected part with the good part and look for stains, discoloration and burn marks. What is the inspected part's quality disposition?",
       "criteria": {
-        "ok": "Intact part without visible defects",
-        "rework": "Small defect that can be repaired: dent, scratch, misprint or loose label",
-        "scrap": "Severe damage, the part cannot be used: crushed, torn, broken or leaking"
+        "ok": "The top surface looks like the good part's: the same colours all over, with no dark area that the good part does not have",
+        "rework": "Small cosmetic defect that can be cleaned off: one small dark spot or stain, much smaller than the top surface",
+        "scrap": "Severe damage, the part must be discarded: a large black, charred or dark brown area, burn mark or hole on the top surface (a third of it or more), or a crushed or broken part"
       }
     },
     "ident_reliable": {
       "type": "noul",
-      "instructions": "Does the image show one whole box, as the detector says?"
+      "instructions": "Does the second image show one whole box, as the detector says?"
     }
   }
 }

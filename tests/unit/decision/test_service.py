@@ -1,6 +1,7 @@
 """DecisionService: deadline, rate limit, fallback, recording and replay, modes."""
 
 import asyncio
+import base64
 import json
 import time
 from pathlib import Path
@@ -14,7 +15,7 @@ from airc.bridge.messages import DecisionSource, Quality
 from airc.common.config import DecisionConfig
 from airc.decision.ratelimit import TokenBucket
 from airc.decision.recorder import Recorder, ReplaySource
-from airc.decision.service import DecisionService, PartRequest, crop_to_png
+from airc.decision.service import DecisionService, PartRequest, crop_to_png, load_references
 from airc.decision.thx02 import Thx02Client
 from tests.unit.decision.conftest import BASE_URL, PNG, FakeSleep, answer, transport
 
@@ -257,3 +258,57 @@ def test_crop_to_png_round_trips_rgb():
 def test_crop_to_png_rejects_an_empty_crop():
     with pytest.raises(ValueError, match="empty"):
         crop_to_png(np.zeros((0, 0, 3), dtype=np.uint8))
+
+
+REF = b"good-box-png"
+
+
+def test_decide_sends_the_reference_of_the_detected_class():
+    bodies: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=answer("ok", 0.9))
+
+    async def scenario():
+        svc = _service(handler, references={"box": REF})
+        try:
+            await svc.decide(_part(1))  # a box: its reference goes first
+            await svc.decide(PartRequest(2, PNG, "jar", 0.9))  # no reference for jars
+        finally:
+            await svc.aclose()
+
+    asyncio.run(scenario())
+    assert len(bodies[0]["images"]) == 2
+    assert bodies[0]["images"][0].endswith(base64.b64encode(REF).decode())
+    assert len(bodies[1]["images"]) == 1
+
+
+def test_load_references_reads_one_png_per_class(tmp_path: Path):
+    (tmp_path / "box.png").write_bytes(REF)
+    (tmp_path / "notes.txt").write_text("not an image", encoding="utf-8")
+    assert load_references(tmp_path) == {"box": REF}
+    assert load_references(None) == {}
+    with pytest.raises(FileNotFoundError):
+        load_references(tmp_path / "missing")
+
+
+def test_from_config_loads_the_references(tmp_path: Path):
+    (tmp_path / "box.png").write_bytes(REF)
+    bodies: list[dict] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json=answer("ok", 0.9))
+
+    cfg = DecisionConfig(mode="api", base_url=BASE_URL, reference_dir=tmp_path)
+
+    async def scenario():
+        svc = DecisionService.from_config(cfg, run_id="t", transport=transport(handler))
+        try:
+            await svc.decide(_part(1))
+        finally:
+            await svc.aclose()
+
+    asyncio.run(scenario())
+    assert len(bodies[0]["images"]) == 2

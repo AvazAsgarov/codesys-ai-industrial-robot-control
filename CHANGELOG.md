@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `airc eval quality`: THX-02's ok/rework/scrap answers on rendered vision crops, with confusion
   matrix and accuracy, recorded and replayable (`--replay`). First result on seed 401: accuracy
   0.42 (ok 20/20, rework 5/20, scrap 0/20), see `docs/architecture/quality.md`.
+- THX-02 gets a reference image of a good part of the detected class with every crop
+  (`assets/quality_refs/<class>.png`, rendered by `tools/render_quality_refs.py`, configured as
+  `decision.reference_dir`), and the quality question compares the two and names the visible
+  defects (small dark stain -> rework, large black burn or hole -> scrap). Tuned on dev seeds 400
+  and 403 only. Held out, 60 parts each: seed 401 accuracy 0.42 -> 0.92 (ok 20/20, rework 20/20,
+  scrap 15/20), fresh seed 402 0.33 -> 0.95 (ok 20/20, rework 20/20, scrap 17/20).
 
 ### Changed
 
