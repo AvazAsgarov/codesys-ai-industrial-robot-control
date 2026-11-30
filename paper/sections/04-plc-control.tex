@@ -11,8 +11,8 @@ All cell logic runs in one cyclic task, \texttt{MainTask} (4\,ms, priority~1), w
 SoftMotion bus cycle task. A planned split into a 2\,ms motion task and a 10\,ms logic task was
 dropped: commanding the axis group from a second task would need cross-task synchronisation for
 no gain on a soft-PLC. The robotics path planner runs in the freewheeling
-\texttt{SoftMotion\_PlanningTask} (priority~15), and a 50\,ms \texttt{CommTask} is reserved for
-communication housekeeping.
+\texttt{SoftMotion\_PlanningTask} (priority~15), and the web visualisation in a 100\,ms
+\texttt{VISU\_TASK}.
 
 The application is organised in folders by responsibility: \emph{Types} (enumerations and
 structures, e.g.\ \texttt{E\_PackMLState}, \texttt{ST\_PartRecord}), \emph{Interfaces},

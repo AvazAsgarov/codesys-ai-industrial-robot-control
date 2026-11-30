@@ -667,7 +667,10 @@ class Runner:
         """Run cycles until ``duration_s`` passes or ``stop`` is set.
 
         The video recorder, if any, is closed when the run ends (also on an error or when the
-        run is cancelled, e.g. by Ctrl+C), so its file is complete.
+        run is cancelled, e.g. by Ctrl+C), so its file is complete. A run that ends normally
+        writes its last inputs with ``twin_active`` and ``decision_active`` FALSE: the PLC
+        returns to loopback feedback and its own decision rule instead of aborting on the
+        frozen feedback; a cancelled or crashed run leaves that to the PLC's watchdogs.
 
         Returns:
             The run report.
@@ -676,8 +679,11 @@ class Runner:
             await self.client.ensure_connected()  # connect first: the cycle gaps show steady state
             report = await self._loop(duration_s, stop)
             if self._pending is not None:  # flush the last cycle's inputs
-                # no decision service after the run: the PLC decides by its rule again
-                last = replace(self._pending, decision_active=False)
+                # No decision service after the run: the PLC decides by its rule again. No twin
+                # either: the PLC goes back to loopback feedback, so its stale-feedback check and
+                # bridge watchdog do not abort the cell (also from Stopped) once the twin is gone.
+                # A run that dies instead (crash, killed process) still trips the watchdog.
+                last = replace(self._pending, decision_active=False, twin_active=False)
                 try:
                     await self.client.write_inputs(last)
                 except BridgeDisconnectedError:

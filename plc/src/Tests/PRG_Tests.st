@@ -1,7 +1,7 @@
 (*
     PRG_Tests
     Purpose : Calls every simulation test harness (TEST programs in this folder).
-    Task    : TestTask, cyclic 10 ms
+    Task    : MainTask, cyclic 4 ms, after PRG_Main
 *)
 PROGRAM PRG_Tests
 VAR

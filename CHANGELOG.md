@@ -38,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before; Suspend is refused outside Execute (`Suspend only in Execute`) and Unsuspend outside
   Suspended (`The cell is not suspended`). System: "Shift reset" (Engineer only) and "Parts this
   shift". The System page's "Logged in as" lamp names the new Maintenance right.
+- `airc run` ends a normal run by writing `twin_active` FALSE (with `decision_active` FALSE): the
+  PLC goes back to loopback feedback. Before, the frozen feedback of the ended twin tripped
+  FeedbackStale and then BridgeLost and aborted the cell, even from Stopped (the robot stays
+  enabled in Stopped, so the joint monitor kept supervising). A cancelled or crashed run still
+  trips the PLC's watchdogs.
 - PLC specs: 103 cases (`hmi_access.json` 12, `hmi_ai.json` 4, `hmi_review.json` 6).
   `tests/unit/test_hmi_screens.py` checks that every panel command has a control on a page.
 - The suction gripper is visible: the flange capsule that hid the cup is shortened and a steel
@@ -72,6 +77,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and a glossary of the part, quality and page names (`docs/architecture/architecture.md`).
 - `twin_demo_frame.png` (parked parts next to the cell) is replaced by a render of the dressed twin
   (`twin_cell_render.png`) in the README and the paper.
+
+### Removed
+
+- `CommTask` (cyclic 50 ms) and its program `PRG_Comm`, which was empty ("until Phase 2") and
+  never ran anything: the bridge exchange needs no PLC task of its own. Tasks now:
+  `SoftMotion_PlanningTask`, `MainTask` (4 ms: `PRG_Main`, `PRG_Tests`, `PRG_Recipe_Cell`) and
+  `VISU_TASK` (100 ms). `PRG_Tests`' header named a "TestTask 10 ms" that does not exist; it runs
+  in `MainTask`.
 
 ## [0.8.0] - 2026-11-29
 

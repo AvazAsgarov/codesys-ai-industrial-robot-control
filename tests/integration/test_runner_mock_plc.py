@@ -38,7 +38,6 @@ def test_heartbeat_toggles_every_cycle() -> None:
             assert report.cycles >= 10
             assert len(beats) == report.cycles
             assert all(a != b for a, b in pairwise(beats))
-            assert await plc.get("twin_active") is True
             assert await plc.get("feedback_seq") == report.cycles
         finally:
             await plc.stop()
@@ -347,6 +346,28 @@ def test_runs_against_a_plc_without_bin_empty_counters() -> None:
             report = await runner.run(duration_s=0.3)
             assert report.cycles >= 5
             assert (report.reconnects, report.bins_emptied) == (0, 0)
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
+def test_a_clean_end_tells_the_plc_the_twin_is_gone() -> None:
+    # Without it the PLC keeps using the twin's (now frozen) feedback: FeedbackStale and then
+    # BridgeLost abort the cell even from Stopped. twin_active FALSE switches it to loopback.
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), TagMap.load())
+        await plc.start()
+        try:
+            runner = await _runner(plc, Twin())
+            report = await runner.run(duration_s=0.3)
+            active = [v for name, v in plc.write_values if name == "twin_active"]
+            assert report.cycles >= 5
+            assert len(active) >= 2
+            assert all(active[:-1])  # the twin was active during the run
+            assert active[-1] is False  # the last write on the way out
+            assert await plc.get("twin_active") is False
+            assert await plc.get("decision_active") is False
         finally:
             await plc.stop()
 

@@ -1,6 +1,6 @@
 {
   "project": "C:\\dev\\airc-hmifix\\plc\\RobotCell.project",
-  "exported": "2026-11-29T23:58:18.633Z",
+  "exported": "2026-11-30T01:25:21.251Z",
   "files": [
     "Comm/FB_BridgeWatchdog.st",
     "Comm/FB_MessageIntake.st",
@@ -100,7 +100,6 @@
     "Process/FB_SortingCell/PlacedCount.st",
     "Process/FB_SortingCell/RobotMoving.st",
     "Process/F_SelectBin.st",
-    "Programs/PRG_Comm.st",
     "Programs/PRG_Main.st",
     "ST_Recipe_Cell.st",
     "Tests/PRG_TestAlarms.st",

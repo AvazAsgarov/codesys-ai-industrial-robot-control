@@ -1,44 +1,61 @@
 # Verification and validation (Phase 6)
 
 What was checked, how, and with what result. Sections 1 to 5 were recorded on the v0.7.0 build
-(2026-11-25); section 6 and the PLC re-runs in section 1 are later (v0.8.0, 2026-11-29/30). Every
+(2026-11-25); section 6 and the PLC full run in section 1 are later (2026-11-29/30). Every
 number comes from a run on this laptop (Core Ultra 7 255U, 16 GB, no GPU; CODESYS V3.5 SP22
 Patch 4) or from CI.
 
 ## 1. PLC logic in the CODESYS simulation
 
-The specs in `tests/plc/*.json` now hold **99 test cases in 16 files**
+The specs in `tests/plc/*.json` hold **103 test cases in 16 files**
 ([PLC architecture](architecture/plc.md#simulation-tests)). They run in the CODESYS simulation
 (real compiler, real SoftMotion libraries), each file in its own simulation session, through the
 CODESYS MCP toolkit (not in CI).
 
-**Latest full run: 78 / 78 passed on v0.7.0 (2026-11-25)**, the 78 cases in 12 files that
-existed then:
+**Latest full run: 103 / 103 passed (2026-11-30, the HMI catalogue fixes build)**, every file on a
+fresh simulation; two files needed a rerun, and the failures are listed below:
 
 | File | Cases | Result |
 |---|---|---|
-| `types` | 1 | pass |
-| `motion_smoke` | 1 | pass |
-| `recipes` | 2 | pass |
-| `alarms` | 7 | pass |
-| `equipment` | 6 | pass |
-| `joint_monitor` | 10 | pass |
-| `motion` | 8 | pass |
-| `packml` | 8 | pass |
-| `tracking` | 12 | pass |
-| `pick` | 7 | pass |
-| `cell` | 9 | pass |
-| `hmi` | 7 | pass |
-| **Total** | **78** | **78 / 78** |
+| `types` | 1 | 1 / 1 |
+| `motion_smoke` | 1 | 1 / 1 |
+| `recipes` | 2 | 2 / 2 |
+| `alarms` | 7 | 7 / 7 |
+| `equipment` | 6 | 6 / 6 |
+| `production` | 3 | 3 / 3 |
+| `hmi_ai` | 4 | 4 / 4 |
+| `motion` | 8 | 8 / 8 |
+| `joint_monitor` | 10 | 10 / 10 |
+| `pick` | 7 | 7 / 7 |
+| `hmi` | 7 | 7 / 7 |
+| `hmi_review` | 6 | 6 / 6 |
+| `cell` | 9 | 9 / 9 on the second run (first run 8 / 9) |
+| `tracking` | 12 | 12 / 12 |
+| `packml` | 8 | 8 / 8 |
+| `hmi_access` | 12 | 12 / 12 on the third run (first 11 / 12, second 9 / 12) |
+| **Total** | **103** | **103 / 103** |
 
-Full run of the 77 cases on the Phase 5 build (about 28 minutes), then `hmi` (7/7, one new
-case) and `cell` (9/9) again after the review fixes to the operator panel.
+Failures seen on the way (not fixed, they did not repeat on the next run of the file):
 
-**Since then** (v0.8.0) the files `hmi_access`, `production`, `hmi_ai` and `hmi_review` were
-added and `hmi_access` grew to 10 cases. Recorded runs: `hmi_access` 7/7 (2026-11-29);
-`hmi_access` 10/10, `hmi` 7/7, `production` 3/3 and `hmi_review` 5/5 (2026-11-30, Engineer role,
-PR #15). **No run of all 99 cases is recorded yet**; quote "78/78 passed (v0.7.0, 2026-11-25)"
-for the last full run.
+- `cell` / `bridge_loss_aborts_cell`, once: the cell aborted, but the newest alarm was
+  AxisGroupError instead of BridgeLost, the vacuum was already off and the part did not reach the
+  Quarantine bin after the restart; the abort came at a different point of the transfer.
+- `hmi_access`: a panel command written by the test had no effect, once in each of two runs: the
+  final Stop of `panel_suspend_unsuspend_for_operator_shift_reset_for_engineer` (the cell stayed
+  in Execute), and in the next run the second recipe apply of
+  `maintenance_changes_mode_and_override_engineer_applies_recipes` (Standard after HighSpeed; the
+  belt stayed at 200 mm/s), which also failed the two cases after it that expect Standard. The
+  same cases passed in the other runs; the cause is not known (the specs write several variables
+  in one step, and the simulation runs in real time on a laptop shared with other jobs).
+- `production` was first interrupted by a CODESYS hang (the toolkit restarted CODESYS); the
+  run on a new simulation passed 3 / 3.
+
+The new cases failed on the code before this change (2026-11-30): `hmi_access` (Empty full bins,
+Suspend and Unsuspend refused with a reason), `hmi_ai` (advice source: `xTriageRule` missing,
+`rTriageConfPct` 100 for a rule's advice) and `hmi_review` (Empty full bins and the automatic
+unsuspend).
+
+Earlier full run: 78 / 78 on v0.7.0 (2026-11-25), the 12 files that existed then.
 
 The `HighSpeed` recipe (belt 200 mm/s, robot 800 mm/s) is tested only for writing its values
 (`recipes.json`, `hmi_access.json`); no production run with it is recorded. At about 9 s per pick

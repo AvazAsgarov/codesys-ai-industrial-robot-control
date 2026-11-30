@@ -17,7 +17,7 @@ kinematics are in [`plc/scripts/README.md`](../../plc/scripts/README.md); design
 | `Process` | `FB_SortingCell`, `FB_PickSequence`, `FB_PartTracker`, `F_SelectBin`, `FB_ProductionStats` | Cell logic, production statistics (OEE) |
 | `Comm` | `GVL_Bridge`, `GVL_Hmi`, `FB_MessageIntake`, `FB_BridgeWatchdog` | Exchange with the Python bridge and the HMI |
 | `Hmi` | `FB_HmiAccess`, `FB_HmiPanel`, `FB_HmiView`, `GVL_HmiPanel`, `GVL_HmiView` | Login and roles, operator commands, display data ([ADR 0010](../adr/0010-operator-hmi.md)) |
-| `Programs` | `PRG_Main`, `PRG_Comm` | Thin entry programs |
+| `Programs` | `PRG_Main` | Thin entry program |
 | `Tests` | `PRG_Test*`, `PRG_Tests` | Simulation test harnesses |
 | *(root)* | `PRG_Recipe_Cell`, `GVL_Recipe_Cell`, `ST_Recipe_Cell` | Generated recipes |
 
@@ -30,7 +30,6 @@ kinematics are in [`plc/scripts/README.md`](../../plc/scripts/README.md); design
 | Axis group | `AxisGroup_Robot`, `Kin_ArticulatedRobot_6DOF` |
 | `MainTask` | 4 ms, prio 1, bus cycle task → `PRG_Main`, `PRG_Tests`, `PRG_Recipe_Cell` |
 | `SoftMotion_PlanningTask` | freewheeling, prio 15 |
-| `CommTask` | 50 ms, prio 10 → `PRG_Comm` |
 | `VISU_TASK` | 100 ms, prio 31 → `VisuElems.Visu_Prg` and the generated `PRG_HMI_*` of the four pages |
 
 ## PackML state actions (`FB_SortingCell`)
@@ -117,6 +116,6 @@ simulation (see `plc/scripts/README.md`).
 Time-based cases use real-time waits; CODESYS's simulation slows down under CPU load, so the waits
 have margin and expectations check steady states.
 
-Recorded results are in [`docs/verification.md`](../verification.md): the last full run is 78/78 on
-v0.7.0 (2026-11-25, the first 12 files); since then single files were re-run (latest on
-2026-11-30), and no run of all 99 cases is recorded yet.
+Recorded results are in [`docs/verification.md`](../verification.md): the last full run is 103/103
+(2026-11-30, every file on a fresh simulation; `cell` and `hmi_access` needed a rerun, the failures
+are listed there).

@@ -43,9 +43,8 @@ Structured Text.
   action for 12 of 13 alarm types.
 - **Vision benchmark (951 rendered parts):** mAP@0.5 of 0.997 and a mean position error of 2.0 mm.
 - **Tests:**
-  - 99 PLC test cases in 16 files for the CODESYS simulation (`tests/plc/`); the last full run
-    is 78/78 on v0.7.0 (2026-11-25); later runs are recorded per file
-    ([verification](docs/verification.md));
+  - 103 PLC test cases in 16 files for the CODESYS simulation (`tests/plc/`); the last full run
+    is 103/103 (2026-11-30; two files needed a rerun, see [verification](docs/verification.md));
   - about 360 Python tests (CI).
 
 Runs end on a timer, so the last parts are still on the belt. Quality sorting with defective

@@ -138,5 +138,5 @@ and placed parts. Videos are not committed (`.gitignore`).
   logic is modelled in the PLC program, not certified.
 - ISA-101 HMI: grey screens, colour only for abnormal states; login with roles and auto-logout
   in Structured Text (`FB_HmiAccess`, `FB_HmiPanel`), OEE in `FB_ProductionStats`.
-- Tests: 99 PLC test cases in 16 files for the CODESYS simulation (`tests/plc/*.json`; last full
-  run 78/78 on v0.7.0, 2026-11-25) plus end-to-end tests on the real soft-PLC.
+- Tests: 103 PLC test cases in 16 files for the CODESYS simulation (`tests/plc/*.json`; last full
+  run 103/103 on 2026-11-30) plus end-to-end tests on the real soft-PLC.

@@ -19,7 +19,7 @@
         <mxCell id="band-l1" value="L1 · Integration (20 ms bridge cycle)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#fafafa;strokeColor=#b0bec5;verticalAlign=top;align=left;spacingLeft=60;spacingTop=4;convertToSvg=1;" vertex="1" parent="1">
           <mxGeometry x="0" y="330" width="1000" height="120" as="geometry"/>
         </mxCell>
-        <mxCell id="band-l0" value="L0 · Control: CODESYS Control Win V3 x64 soft-PLC (MainTask 4 ms · CommTask 50 ms · VISU_TASK 100 ms)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#f3e5f5;strokeColor=#6a1b9a;verticalAlign=top;align=left;spacingLeft=60;spacingTop=4;convertToSvg=1;" vertex="1" parent="1">
+        <mxCell id="band-l0" value="L0 · Control: CODESYS Control Win V3 x64 soft-PLC (MainTask 4 ms · VISU_TASK 100 ms)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#f3e5f5;strokeColor=#6a1b9a;verticalAlign=top;align=left;spacingLeft=60;spacingTop=4;convertToSvg=1;" vertex="1" parent="1">
           <mxGeometry x="0" y="465" width="1000" height="120" as="geometry"/>
         </mxCell>
         <mxCell id="band-plant" value="Plant · MuJoCo digital twin (2 ms physics steps, 10 per bridge cycle)" style="rounded=0;whiteSpace=wrap;html=1;fontFamily=Arial;fontSize=12;fontStyle=1;fillColor=#eceff1;strokeColor=#455a64;verticalAlign=top;align=left;spacingLeft=60;spacingTop=4;convertToSvg=1;" vertex="1" parent="1">

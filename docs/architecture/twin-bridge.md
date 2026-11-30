@@ -66,7 +66,7 @@ also on Ctrl+C.
 | Bridge cycle | 20 ms; one OPC UA round trip (read + previous write), about 2–3 ms on loopback |
 | Twin step | 10 × 2 ms physics, about 2.5 ms of CPU |
 | Joint supervision | `FB_JointMonitor` compares feedback with the setpoint *sample it answers* (128 samples of history), so transport delay is not following error; a blocked joint still faults |
-| Watchdogs | heartbeat (`FB_BridgeWatchdog`) and feedback freshness (`tFeedbackTimeout`), 500 ms |
+| Watchdogs | heartbeat (`FB_BridgeWatchdog`) and feedback freshness (`tFeedbackTimeout`), 500 ms; a run that ends normally writes `twin_active` FALSE last, so the PLC returns to loopback feedback instead of aborting (a cancelled or crashed run still trips them) |
 | Windows pacing | asyncio's clock ticks every 15.6 ms on Windows; the runner uses an event loop on `time.perf_counter`, 1 ms system timer resolution and above-normal priority |
 
 ## Kinematics
