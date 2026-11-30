@@ -3,9 +3,9 @@
     Purpose : Cell entry point: maps the bridge and HMI variable lists to the sorting cell unit.
     Task    : MainTask, cyclic 4 ms, SoftMotion bus cycle task
     Rule    : thin program - only instantiation, mapping and calls, no logic.
-    Commands: GVL_Hmi.eCommand / xAlarmAck are written asynchronously (HMI, OPC UA). They are
-              read once per cycle into a snapshot and cleared only if they still hold that
-              value, so a command written during the cycle is never lost.
+    Commands: GVL_Hmi.eCommand / xAlarmAck / xEmptyFullBins are written asynchronously (HMI,
+              OPC UA). They are read once per cycle into a snapshot and cleared only if they
+              still hold that value, so a command written during the cycle is never lost.
     HMI     : fbHmiPanel turns the visualization's buttons into GVL_Hmi commands (role checks)
               before the snapshot; fbStats counts the production; fbHmiView prepares
               GVL_HmiView after the cell has run.
@@ -21,6 +21,7 @@ VAR
     fbHmiView : FB_HmiView;
     eCommand : E_PackMLCommand;
     xAlarmAck : BOOL;
+    xEmptyFullBins : BOOL;
 END_VAR
 
 IF NOT GVL_Config.xCellEnabled THEN
@@ -30,11 +31,13 @@ END_IF
 fbHmiPanel();
 eCommand := GVL_Hmi.eCommand;
 xAlarmAck := GVL_Hmi.xAlarmAck;
+xEmptyFullBins := GVL_Hmi.xEmptyFullBins;
 fbCell(AxisGroup := AxisGroup_Robot,
        ConveyorAxis := Axis_Conveyor,
        eCommand := eCommand,
        eModeRequest := GVL_Hmi.eModeRequest,
        xAlarmAck := xAlarmAck,
+       xEmptyFullBins := xEmptyFullBins,
        axJogPlus := fbHmiPanel.axJogPlus,      // OPC UA jog OR the panel's jog (Maintenance)
        axJogMinus := fbHmiPanel.axJogMinus,
        rOverride := GVL_Hmi.rOverride,
@@ -59,6 +62,7 @@ fbCell(AxisGroup := AxisGroup_Robot,
        lrBeltVel => GVL_Bridge.lrBeltVel,
        xVacuumOn => GVL_Bridge.xVacuumOn,
        stCapture => GVL_Bridge.stCapture,
+       audiBinEmptySeq => GVL_Bridge.audiBinEmptySeq,
        eState => GVL_Bridge.eState,
        eMode => GVL_Bridge.eMode,
        ePickStep => GVL_Bridge.ePickStep,
@@ -73,6 +77,9 @@ IF GVL_Hmi.eCommand = eCommand THEN
 END_IF
 IF xAlarmAck THEN
     GVL_Hmi.xAlarmAck := FALSE;
+END_IF
+IF xEmptyFullBins THEN
+    GVL_Hmi.xEmptyFullBins := FALSE;
 END_IF
 fbStats(eState := fbCell.eState,
         uiTypeABin := fbCell.BinCount(E_Bin.TypeA),

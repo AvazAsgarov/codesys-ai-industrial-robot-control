@@ -61,6 +61,23 @@ def test_bin_full_at_capacity() -> None:
     assert not state.bin_full[0]
 
 
+def test_emptying_a_full_bin_restarts_its_fill_and_keeps_the_placed_total() -> None:
+    twin = Twin(bin_capacity=2)
+    twin.drop_into_bin(PartSpec(cls=0, y_mm=0.0, theta_deg=0.0), bin_index=4)
+    twin.drop_into_bin(PartSpec(cls=0, y_mm=0.0, theta_deg=0.0), bin_index=4)
+    for _ in range(60):
+        twin.step(HOME_RAD, 0.0, 0.0, False)
+    assert twin.state().bin_full[4]
+    twin.empty_bin(4)
+    state = twin.state()
+    assert not state.bin_full[4]
+    assert state.bin_counts[4] == 0
+    assert state.bin_placed[4] == 2  # the run's total keeps the parts placed before
+    for _ in range(20):  # the parts already lying in the bin are not counted again
+        state = twin.step(HOME_RAD, 0.0, 0.0, False)
+    assert (state.bin_counts[4], state.bin_placed[4]) == (0, 2)
+
+
 def test_part_resting_on_another_in_the_bin_counts() -> None:
     twin = Twin()
     twin.drop_into_bin(PartSpec(cls=0, y_mm=0.0, theta_deg=0.0), bin_index=0)

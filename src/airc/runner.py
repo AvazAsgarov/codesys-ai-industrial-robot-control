@@ -21,6 +21,11 @@ alarm is pending any more, or for a full bin when the cell is no longer suspende
 answers in the decision worker's thread; without a worker, or when no answer comes within the
 triage deadline plus a grace, the bridge's rule advice is written instead. The advice goes to
 ``GVL_Bridge.stTriage``; the PLC only shows it on the HMI.
+
+Emptying a bin: the PLC counts, per bin, how often the operator emptied it on the HMI
+("Empty full bins", ``GVL_Bridge.audiBinEmptySeq``). A counter that changed empties that bin in
+the twin, so its full sensor clears and the cell unsuspends; counts from before the run are
+taken as they are.
 """
 
 import asyncio
@@ -158,7 +163,8 @@ class RunReport:
     spawned: int = 0
     spawn_skipped: int = 0
     captures: int = 0
-    bin_counts: tuple[int, ...] = ()
+    bin_counts: tuple[int, ...] = ()  # parts placed per bin in the run (emptied ones included)
+    bins_emptied: int = 0  # bins the operator emptied on the HMI
     wrong_bin: int = 0  # placed in a bin other than its expected bin (type and quality)
     quality_correct: int = 0  # in a bin of its quality: type bin if ok, Rework, Scrap
     quality_wrong: int = 0  # defective in a type bin, ok in Rework/Scrap, rework <-> scrap
@@ -258,6 +264,13 @@ def _state_name(state: int) -> str:
         return f"STATE {state}"
 
 
+def _bin_name(index: int) -> str:
+    try:
+        return Bin(index).name
+    except ValueError:
+        return str(index)
+
+
 def _six(values: np.ndarray) -> Six:
     v = [float(x) for x in values]
     return (v[0], v[1], v[2], v[3], v[4], v[5])
@@ -311,6 +324,7 @@ class Runner:
         self.estop_ok = True
         self.bridge_lost = False
         self._forced_full: set[int] = set()
+        self._bin_empty_seq: tuple[int, ...] | None = None  # PLC's empty counters last seen
         self._saved_damping: dict[int, float] = {}
         self._t0: float | None = None
         self.after_cycle: Callable[[], None] | None = None  # e.g. a viewer sync
@@ -369,6 +383,7 @@ class Runner:
         gap_ms = 0.0 if self._last_exchange is None else (t0 - self._last_exchange) * 1000.0
         self._last_exchange = t0
         self._watch_alarms(out, t0, gap_ms)
+        self._empty_bins(out.bin_empty_seq)
         state = self.twin.step(
             np.radians(np.array(out.joint_sp_deg)),
             out.belt_pos_mm * MM,
@@ -384,7 +399,7 @@ class Runner:
             except RuntimeError:
                 self._report.spawn_skipped += 1
         if self.recorder is not None:  # a state copy every 1/fps s; rendered in its thread
-            self.recorder.capture(self.twin, _state_name(out.state), sum(state.bin_counts))
+            self.recorder.capture(self.twin, _state_name(out.state), sum(state.bin_placed))
         t2 = time.perf_counter()
         if self.vision is not None:
             if out.capture.seq not in (0, self._last_capture):
@@ -416,6 +431,19 @@ class Runner:
                 (t2 - t1) * 1000.0,
                 (t3 - t2) * 1000.0,
             )
+
+    def _empty_bins(self, seqs: tuple[int, ...] | None) -> None:
+        """Empty the twin's bins whose counter the PLC raised since the last cycle."""
+        if seqs is None:  # the PLC application has no empty counters (or did not answer)
+            return
+        last, self._bin_empty_seq = self._bin_empty_seq, seqs
+        if last is None:  # first answer: emptied before this run
+            return
+        for index, (now, before) in enumerate(zip(seqs, last, strict=False)):
+            if now != before:
+                self.twin.empty_bin(index)
+                self._report.bins_emptied += 1
+                _log.info("bin %s emptied by the operator", _bin_name(index))
 
     def _request_decision(self, result: VisionResult) -> None:
         """Send a part vision saw (with its crop) to the decision worker (returns at once)."""
@@ -624,7 +652,7 @@ class Runner:
     def _finish(self) -> RunReport:
         report = self._report
         state = self.twin.state()
-        report.bin_counts = state.bin_counts
+        report.bin_counts = state.bin_placed
         judge_parts(
             report,
             [*self.twin.recycled_parts(), *self.twin.parts()],  # recycled bodies: no part lost
@@ -639,7 +667,10 @@ class Runner:
         """Run cycles until ``duration_s`` passes or ``stop`` is set.
 
         The video recorder, if any, is closed when the run ends (also on an error or when the
-        run is cancelled, e.g. by Ctrl+C), so its file is complete.
+        run is cancelled, e.g. by Ctrl+C), so its file is complete. A run that ends normally
+        writes its last inputs with ``twin_active`` and ``decision_active`` FALSE: the PLC
+        returns to loopback feedback and its own decision rule instead of aborting on the
+        frozen feedback; a cancelled or crashed run leaves that to the PLC's watchdogs.
 
         Returns:
             The run report.
@@ -648,8 +679,11 @@ class Runner:
             await self.client.ensure_connected()  # connect first: the cycle gaps show steady state
             report = await self._loop(duration_s, stop)
             if self._pending is not None:  # flush the last cycle's inputs
-                # no decision service after the run: the PLC decides by its rule again
-                last = replace(self._pending, decision_active=False)
+                # No decision service after the run: the PLC decides by its rule again. No twin
+                # either: the PLC goes back to loopback feedback, so its stale-feedback check and
+                # bridge watchdog do not abort the cell (also from Stopped) once the twin is gone.
+                # A run that dies instead (crash, killed process) still trips the watchdog.
+                last = replace(self._pending, decision_active=False, twin_active=False)
                 try:
                     await self.client.write_inputs(last)
                 except BridgeDisconnectedError:

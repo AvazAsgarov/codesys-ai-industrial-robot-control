@@ -63,9 +63,9 @@ fails with `SMC_MODULO_AXIS_FOR_LIMITED_ROTARY_JOINT`).
 
 | Task | Type | Calls | Note |
 |---|---|---|---|
-| `MainTask` | cyclic 4 ms, prio 1 | `PRG_Main`, `PRG_Tests` | SoftMotion bus cycle task (highest priority) |
+| `MainTask` | cyclic 4 ms, prio 1 | `PRG_Main`, `PRG_Tests`, `PRG_Recipe_Cell` | SoftMotion bus cycle task (highest priority) |
 | `SoftMotion_PlanningTask` | freewheeling, prio 15 | — | used by the robotics planner |
-| `CommTask` | cyclic 50 ms, prio 10 | `PRG_Comm` | OPC UA consistency (Phase 2) |
+| `VISU_TASK` | cyclic 100 ms, prio 31 | `VisuElems.Visu_Prg`, `PRG_HMI_*` | WebVisu and the generated page programs |
 
 ## PLC tests
 

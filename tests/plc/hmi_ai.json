@@ -38,6 +38,32 @@
         {"write": {"PRG_TestCell.xActive": false}},
         {"waitMs": 200}
       ]
+    },
+    {
+      "name": "triage_source_shown_rule_or_thx02",
+      "steps": [
+        {"write": {"PRG_TestCell.xActive": true, "GVL_Config.xCellEnabled": true}},
+        {"write": {"GVL_Bridge.xEStopOk": false}},
+        {"waitMs": 1500},
+        {"expect": {"GVL_Bridge.eState": "E_PackMLState.Aborted"}},
+        {"write": {"GVL_Bridge.stTriage.eAlarm": 1, "GVL_Bridge.stTriage.eAdvice": 1, "GVL_Bridge.stTriage.rConfidence": 1.0, "GVL_Bridge.stTriage.xAi": false, "GVL_Bridge.stTriage.udiSeq": 2}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.axTriage[1]": true, "GVL_HmiView.xTriageRule": true, "GVL_HmiView.xTriageAi": false, "GVL_HmiView.rTriageConfPct": {"op": "=", "value": 0.0, "tolerance": 0.1}}},
+        {"write": {"GVL_Bridge.stTriage.rConfidence": 0.97, "GVL_Bridge.stTriage.xAi": true, "GVL_Bridge.stTriage.udiSeq": 3}},
+        {"waitMs": 300},
+        {"expect": {"GVL_HmiView.axTriage[1]": true, "GVL_HmiView.xTriageRule": false, "GVL_HmiView.xTriageAi": true, "GVL_HmiView.rTriageConfPct": {"op": "=", "value": 97.0, "tolerance": 0.1}}},
+        {"write": {"GVL_Bridge.xEStopOk": true}},
+        {"waitMs": 300},
+        {"write": {"GVL_HmiPanel.iLoginRole": 2, "GVL_HmiPanel.diPin": 2222, "GVL_HmiPanel.xLogin": true}},
+        {"waitMs": 300},
+        {"write": {"GVL_HmiPanel.xClear": true}},
+        {"waitMs": 4000},
+        {"write": {"GVL_HmiPanel.xAckAll": true}},
+        {"waitMs": 500},
+        {"expect": {"GVL_Bridge.eState": "E_PackMLState.Stopped", "GVL_HmiView.xTriageRule": false, "GVL_HmiView.xTriageAi": false, "GVL_HmiView.rTriageConfPct": {"op": "=", "value": 0.0, "tolerance": 0.1}}},
+        {"write": {"PRG_TestCell.xActive": false}},
+        {"waitMs": 200}
+      ]
     }
   ]
 }

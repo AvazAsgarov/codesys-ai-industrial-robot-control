@@ -20,8 +20,10 @@ showed:
 
 1. **One control task.** `MainTask` (cyclic 4 ms, priority 1) is the SoftMotion bus cycle task
    and runs the whole cell: PackML, equipment, motion, part tracking, alarms. The robotics planner
-   runs in `SoftMotion_PlanningTask` (freewheeling, priority 15). `CommTask` (50 ms) is reserved
-   for OPC UA consistency in Phase 2.
+   runs in `SoftMotion_PlanningTask` (freewheeling, priority 15). `CommTask` (50 ms) was reserved
+   for OPC UA consistency in Phase 2; it was removed on 2026-11-30 together with its empty
+   `PRG_Comm`, because the OPC UA exchange needed no PLC task of its own (the bridge reads and
+   writes `GVL_Bridge`, which `PRG_Main` maps every cycle).
 2. **Alarms in Structured Text.** `FB_AlarmHandler` keeps a latching alarm list (ISA-18.2 style:
    an alarm leaves the list only when its condition is gone and it is acknowledged). Classes map to
    PackML: Critical → Abort, Error → Stop, Warning → no state change (BinFull suspends the unit).

@@ -5,6 +5,7 @@ import logging
 import time
 from itertools import pairwise
 
+import numpy as np
 import pytest
 
 from airc.bridge.client import BridgeClient, BridgeDisconnectedError
@@ -37,7 +38,6 @@ def test_heartbeat_toggles_every_cycle() -> None:
             assert report.cycles >= 10
             assert len(beats) == report.cycles
             assert all(a != b for a, b in pairwise(beats))
-            assert await plc.get("twin_active") is True
             assert await plc.get("feedback_seq") == report.cycles
         finally:
             await plc.stop()
@@ -275,6 +275,99 @@ def test_flight_recorder_dumped_when_the_cell_aborts(caplog: pytest.LogCaptureFi
             assert len(dumps) == 1  # once per transition
             assert "ABORTING" in dumps[0]
             assert "max error" in dumps[0]
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
+HOME_DEG = [0.0, -30.0, 60.0, 0.0, 60.0, 0.0]
+
+
+def _twin_with_a_full_bin(index: int) -> Twin:
+    """A twin whose bin ``index`` holds one part and is full (capacity 1)."""
+    twin = Twin(bin_capacity=1)
+    twin.drop_into_bin(PartSpec(cls=0, y_mm=0.0, theta_deg=0.0), bin_index=index)
+    for _ in range(60):
+        twin.step(np.radians(HOME_DEG), 0.0, 0.0, False)
+    assert twin.state().bin_full[index]
+    return twin
+
+
+def test_operator_empties_a_full_bin_in_the_twin() -> None:
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), TagMap.load())
+        await plc.start()
+        try:
+            await plc.set("joint_sp_deg", HOME_DEG)
+            runner = await _runner(plc, _twin_with_a_full_bin(2))
+            await runner.run(duration_s=0.2)
+            assert (await plc.get("bin_full"))[2] is True
+            await plc.set("bin_empty_seq", [0, 0, 1, 0, 0, 0])  # HMI: "Empty full bins"
+            report = await runner.run(duration_s=0.2)
+            assert (await plc.get("bin_full"))[2] is False
+            assert report.bins_emptied == 1
+            assert report.bin_counts[2] == 1  # the run's total keeps the emptied part
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
+def test_a_bin_emptied_before_the_run_is_not_emptied_again() -> None:
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), TagMap.load())
+        await plc.start()
+        try:
+            await plc.set("joint_sp_deg", HOME_DEG)
+            await plc.set("bin_empty_seq", [0, 0, 4, 0, 0, 0])  # from an earlier run
+            runner = await _runner(plc, _twin_with_a_full_bin(2))
+            report = await runner.run(duration_s=0.3)
+            assert (await plc.get("bin_full"))[2] is True
+            assert report.bins_emptied == 0
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
+def test_runs_against_a_plc_without_bin_empty_counters() -> None:
+    full = TagMap.load()
+    old = TagMap(
+        namespace_prefix=full.namespace_prefix,
+        tags={k: v for k, v in full.tags.items() if k != "bin_empty_seq"},
+    )
+
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), old)  # a PLC application built before "Empty full bins"
+        await plc.start()
+        try:
+            runner = await _runner(plc, Twin())
+            report = await runner.run(duration_s=0.3)
+            assert report.cycles >= 5
+            assert (report.reconnects, report.bins_emptied) == (0, 0)
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
+def test_a_clean_end_tells_the_plc_the_twin_is_gone() -> None:
+    # Without it the PLC keeps using the twin's (now frozen) feedback: FeedbackStale and then
+    # BridgeLost abort the cell even from Stopped. twin_active FALSE switches it to loopback.
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), TagMap.load())
+        await plc.start()
+        try:
+            runner = await _runner(plc, Twin())
+            report = await runner.run(duration_s=0.3)
+            active = [v for name, v in plc.write_values if name == "twin_active"]
+            assert report.cycles >= 5
+            assert len(active) >= 2
+            assert all(active[:-1])  # the twin was active during the run
+            assert active[-1] is False  # the last write on the way out
+            assert await plc.get("twin_active") is False
+            assert await plc.get("decision_active") is False
         finally:
             await plc.stop()
 

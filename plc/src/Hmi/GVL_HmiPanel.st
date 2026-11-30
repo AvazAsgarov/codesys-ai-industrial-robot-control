@@ -24,6 +24,7 @@ VAR_GLOBAL
     axJogPlus : ARRAY[1..6] OF BOOL;                       // held while pressed
     axJogMinus : ARRAY[1..6] OF BOOL;
     rOverride : REAL := 1.0;                               // speed override set-point ]0, 1]
+    xEmptyFullBins : BOOL;                                 // empty every bin that reports full
     iRecipeSelect : INT;                                   // 0 Standard, 1 HighSpeed
     xRecipeApply : BOOL;
     xShiftReset : BOOL;                                    // restart the production statistics

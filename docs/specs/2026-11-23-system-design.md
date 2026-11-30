@@ -180,7 +180,7 @@ The camera-to-pick distance and belt speed are chosen so that **THX-02 has at le
 | Device | CODESYS Control Win V3 x64 |
 | `MainTask` | 4 ms, highest priority, SoftMotion bus cycle task: PackML, equipment logic, axis group, conveyor tracking, part tracking, alarms *(changed in Phase 1, ADR 0007: one control task instead of separate 2 ms / 10 ms tasks)* |
 | `SoftMotion_PlanningTask` | freewheeling, priority 15: robotics path planning |
-| `CommTask` | 50 ms: OPC UA tag packing, watchdog, statistics |
+| `CommTask` | 50 ms: OPC UA tag packing, watchdog, statistics *(not built: the watchdog and statistics run in `MainTask`; the empty task was removed on 2026-11-30, ADR 0007)* |
 | `VisuTask` | 100 ms: visualization |
 | OPC UA | Symbol configuration with OPC UA, exposing only `GVL_Bridge` and `GVL_Hmi` structures (read/write rights per variable) |
 

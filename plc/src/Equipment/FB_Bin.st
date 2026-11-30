@@ -2,8 +2,8 @@
     FB_Bin
     Purpose : Output bin: counts placed parts and reports the full sensor.
     Inputs  : eBin - which bin; xFullSensor; xPlaced - rising edge = one part placed
-    Outputs : uiCount, xFull
-    Methods : Empty() - operator emptied the bin
+    Outputs : uiCount - parts in the bin since it was last emptied, xFull, udiEmptied
+    Methods : Empty() - the operator empties the bin: the count restarts, udiEmptied counts it
 *)
 FUNCTION_BLOCK FB_Bin
 VAR_INPUT
@@ -14,6 +14,7 @@ END_VAR
 VAR_OUTPUT
     uiCount : UINT;
     xFull : BOOL;
+    udiEmptied : UDINT;        // times the bin was emptied (the bridge empties the twin's bin)
 END_VAR
 VAR
     rtPlaced : R_TRIG;

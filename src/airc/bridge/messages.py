@@ -282,6 +282,9 @@ class PlcOutputs:
     state: int = 0
     mode: int = 0
     diag: PlcDiagnostics = field(default_factory=PlcDiagnostics)
+    # Per bin (E_Bin order): +1 each time the operator empties it ("Empty full bins" on the HMI).
+    # None: the PLC application does not publish it (built before the button).
+    bin_empty_seq: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True)

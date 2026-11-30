@@ -316,7 +316,7 @@
    "at": [
     5,
     6,
-    3,
+    2,
     3
    ],
    "items": [
@@ -342,7 +342,7 @@
    "title": "AI quality",
    "icon": "check",
    "at": [
-    8,
+    7,
     6,
     2,
     3
@@ -369,9 +369,9 @@
    "title": "Safety",
    "icon": "warning",
    "at": [
-    10,
+    9,
     6,
-    3,
+    2,
     3
    ],
    "items": [
@@ -394,6 +394,29 @@
      "label": "Alarm pending",
      "on": "GVL_HmiView.xAnyAlarm",
      "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "buttons",
+   "title": "Pause",
+   "icon": "pause",
+   "at": [
+    11,
+    6,
+    2,
+    3
+   ],
+   "items": [
+    {
+     "label": "Suspend",
+     "variable": "GVL_HmiPanel.xSuspend",
+     "icon": "pause"
+    },
+    {
+     "label": "Unsuspend",
+     "variable": "GVL_HmiPanel.xUnsuspend",
+     "icon": "play"
     }
    ]
   }

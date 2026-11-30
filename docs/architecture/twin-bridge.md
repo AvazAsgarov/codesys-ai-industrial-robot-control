@@ -45,8 +45,9 @@ also on Ctrl+C.
 ## One bridge cycle (20 ms)
 
 1. Read the PLC outputs: joint setpoints and their sample number (`udiSetpointSeq`), conveyor
-   position and velocity, vacuum valve, capture request, PackML state. The previous cycle's inputs
-   are written in the same round trip.
+   position and velocity, vacuum valve, capture request, PackML state, and per bin how often the
+   operator emptied it (`audiBinEmptySeq`: a counter that changed empties that bin in the twin).
+   The previous cycle's inputs are written in the same round trip.
 2. Step the twin ten times 2 ms: each joint is a simulated servo drive (PD with velocity
    feed-forward, torque limit, rotor inertia), the setpoint is interpolated over the cycle. Parts
    lying on the belt move with the PLC's conveyor position, so the twin's parts and the PLC's part
@@ -65,7 +66,7 @@ also on Ctrl+C.
 | Bridge cycle | 20 ms; one OPC UA round trip (read + previous write), about 2–3 ms on loopback |
 | Twin step | 10 × 2 ms physics, about 2.5 ms of CPU |
 | Joint supervision | `FB_JointMonitor` compares feedback with the setpoint *sample it answers* (128 samples of history), so transport delay is not following error; a blocked joint still faults |
-| Watchdogs | heartbeat (`FB_BridgeWatchdog`) and feedback freshness (`tFeedbackTimeout`), 500 ms |
+| Watchdogs | heartbeat (`FB_BridgeWatchdog`) and feedback freshness (`tFeedbackTimeout`), 500 ms; a run that ends normally writes `twin_active` FALSE last, so the PLC returns to loopback feedback instead of aborting (a cancelled or crashed run still trips them) |
 | Windows pacing | asyncio's clock ticks every 15.6 ms on Windows; the runner uses an event loop on `time.perf_counter`, 1 ms system timer resolution and above-normal priority |
 
 ## Kinematics

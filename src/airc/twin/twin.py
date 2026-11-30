@@ -78,8 +78,9 @@ class TwinState:
     pe1: bool
     pe2: bool
     vacuum_ok: bool
-    bin_counts: tuple[int, ...]
+    bin_counts: tuple[int, ...]  # parts in each bin now (its full sensor's count)
     bin_full: tuple[bool, ...]
+    bin_placed: tuple[int, ...]  # parts placed in each bin since the twin started
 
 
 @dataclass
@@ -158,6 +159,7 @@ class Twin:
         self._last_sp: FloatArray | None = None
         self._last_belt: float | None = None
         self._bin_counts = [0] * len(self.geo.bin_drop_xy)
+        self._bin_placed = [0] * len(self.geo.bin_drop_xy)
         self._pe = (False, False)
         for slot in range(len(self._slots)):
             self._show(slot, visible=False)
@@ -471,10 +473,15 @@ class Twin:
                 if abs(x - bx * MM) <= w / 2 and abs(y - by * MM) <= d / 2:
                     a.in_bin = i
                     self._bin_counts[i] += 1
+                    self._bin_placed[i] += 1
                     break
 
     def empty_bin(self, index: int) -> None:
-        """Operator empties a bin: its count restarts at zero."""
+        """Operator empties a bin: its count (and full sensor) restarts at zero.
+
+        The parts placed so far stay in ``bin_placed``; their bodies stay where they lie until
+        the part pool recycles them, and are not counted again.
+        """
         self._bin_counts[index] = 0
 
     # --- stepping -------------------------------------------------------------------------------
@@ -534,4 +541,5 @@ class Twin:
             vacuum_ok=self._held is not None,
             bin_counts=tuple(self._bin_counts),
             bin_full=tuple(c >= self.capacity for c in self._bin_counts),
+            bin_placed=tuple(self._bin_placed),
         )
