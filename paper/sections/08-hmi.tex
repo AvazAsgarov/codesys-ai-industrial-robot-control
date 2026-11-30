@@ -1,25 +1,27 @@
 \section{Operator Interface}\label{sec:hmi}
 
 The operator interface is a native CODESYS visualization served by the soft-PLC both as
-TargetVisu and as WebVisu (Fig.~\ref{fig:hmi}). It has three pages: \emph{Overview} (line mimic,
-belt speed, placed parts per bin, safety and link status, alarm summary, commands),
-\emph{Robot} (joint positions against their limits, following error per joint, worst joint, jog
-panel, speed override) and \emph{Alarms}.
+TargetVisu and as WebVisu (Fig.~\ref{fig:hmi}). It has four pages: \emph{Overview} (line mimic,
+parts per bin, efficiency and parts per minute, the camera's class and the AI quality of the last
+part, safety and link status, Suspend and Unsuspend), \emph{Robot} (measured joint positions
+against their limits with the setpoint as a marker, jog panel, robot status, speed override,
+largest following error of the last minute), \emph{Alarms} (alarm lamps by priority, the advice
+for the pending alarm and whether THX-02 or the rule gave it) and \emph{System} (login with role
+and PIN, recipes, shift reset).
 
 \subsection{Design}
 
 The screens follow the high-performance principles of ISA-101~\cite{ISA-101.01}: neutral grey
 surfaces, one accent colour for navigation and the primary command, and colour otherwise reserved
 for abnormal states and alarms. Analog values are shown with their range. Alarms are grouped by
-priority after ISA-18.2~\cite{ISA-18.2}: P1 Critical, P2 Error and P3 Warning, each row with its
-priority prefix. A row is lit while its alarm is active or unacknowledged, and a separate list
-shows which conditions are still present, so the operator can see why a reset would fail. A top
-bar on every page shows the PackML state, the current pick step, the mode and the number of
-placed parts; the mode selector and the Reset, Start and Stop commands sit in a bottom bar.
+priority after ISA-18.2~\cite{ISA-18.2}: P1 Critical, P2 Error and P3 Warning, each priority on
+its own card. A lamp is lit while its alarm is active or unacknowledged. A top
+bar on every page shows the PackML state, the current pick step, the mode and the logged-in user;
+the mode selector and the Reset, Start and Stop commands sit in a bottom bar.
 
 \subsection{Logic in the PLC, Not in the Screens}
 
-The screens contain no logic. Two function blocks carry it, so that the simulation tests can
+The screens contain no logic. Function blocks carry it, so that the simulation tests can
 reach it. \texttt{FB\_HmiPanel} turns the panel buttons into cell commands: each button acts on
 its rising edge and is cleared after one cycle, so a held or stuck button cannot repeat a
 command; when several buttons arrive in one cycle, the order of priority is Abort, Stop, Clear,
@@ -29,18 +31,23 @@ rejects any command that is not allowed in the current state. \texttt{FB\_HmiVie
 everything the screens display: state, mode and pick-step texts, state groups, alarm rows and
 equipment signals.
 
-Access rights use the visualization's user groups (Operator, Maintenance, Admin): Clear, Abort,
-jogging and the speed override require Maintenance. The jog buttons act only in Manual mode and
-in Execute, which the Robot page shows with a \emph{jog permitted} lamp. The screens themselves are
+Access rights come from a PIN login in Structured Text (\texttt{FB\_HmiAccess}) with three roles,
+each with the rights of the one before it: without a login only Stop and Abort work; Operator
+runs the cell; Maintenance adds Clear, the mode, jogging, the speed override and emptying full
+bins; Engineer adds the recipes and the shift reset. The PINs are fixed classroom values, not a
+security measure. The jog buttons act only in Manual mode, in Execute and with Maintenance, which
+the Robot page shows with a \emph{Jog allowed} lamp. The screens themselves are
 generated from text descriptions by a script and exported as visualization objects, so they are
 versioned like the code.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.72\textwidth]{hmi_overview_live}
-\caption{Overview page of the operator HMI during a live run (Production, Execute, ten parts
-placed): line mimic, belt speed, parts per bin, safety and link status, alarm lists by priority,
-and the commands. Colour appears only for status lamps and the primary command.}
+\caption{Overview page of the operator HMI during a live run with camera, YOLOE and THX-02
+(Production, Execute, Operator logged in, 26 parts in the bins, OEE 82\,\%): line mimic, parts
+per bin, efficiency, parts per minute, the last part's class and quality, safety and link
+status, Suspend and Unsuspend, and the commands. Colour appears only for status lamps and the
+primary command. The CODESYS demo-mode badge in the top-right corner is masked.}
 \label{fig:hmi}
 \end{figure*}
 

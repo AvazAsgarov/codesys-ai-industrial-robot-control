@@ -91,8 +91,8 @@ backup video for it.
    for writing its values, not in production, and at 200 mm/s parts come faster than the robot
    picks.
 
-Keep a live run to about 15 minutes: a bin holds 30 parts, a full bin suspends the cell, and the
-HMI has no button to empty it.
+A bin holds 30 parts and a full bin suspends the cell, so a live run of more than about 15
+minutes needs **Empty full bins** on the Alarms page (Maintenance); the cell then resumes by itself.
 
 ## What the HMI shows, and what it does not
 
@@ -100,22 +100,21 @@ The four pages show exactly what `hmi/build_screens.py` describes:
 
 | Page | Cards |
 |---|---|
-| Overview ("Sorting cell") | the line (conveyor, camera, robot, gripper, bins), six bin counters, OEE, parts per minute, Camera sees, AI quality, Safety (E-stop, door, twin connected, alarm pending) |
-| Robot | joint setpoints J1-J6, jog J1-J6, robot status lamps, speed override, largest following error of the last minute, belt speed |
-| Alarms | P1 critical, P2 error and P3 warning lamps, AI advice for the alarm, Acknowledge all / Clear / Abort |
-| System | role, PIN keypad, PIN digits, Log in / Log out, logged-in role, recipe selector, Apply, belt and robot speed |
+| Overview ("Sorting cell") | the line (conveyor, camera, robot, gripper, bins), six bin counters, OEE, parts per minute, Camera sees, AI quality, Safety (E-stop, door, twin connected, alarm pending), Pause (Suspend / Unsuspend) |
+| Robot | measured joints J1-J6 (the bar's marker is the PLC setpoint), jog J1-J6, robot status lamps (Jog allowed, Moving, Vacuum on, Twin connected, Following error), speed override, largest following error of the last minute, belt speed |
+| Alarms | P1 critical, P2 error and P3 warning lamps, Advice for the alarm, Advice from (THX-02 (AI) / Rule (fallback)), THX-02 confidence, Acknowledge all / Clear / Abort / Empty full bins |
+| System | role, PIN keypad, PIN digits, Log in / Log out, logged-in role, Shift reset, parts this shift, recipe selector, Apply, belt and robot speed |
 
 Every page has the machine bar (state and pick step), the top bar (State, Mode, User, Message)
 and the bottom bar (mode selector, Reset, Start, Stop).
 
 Not on any page, although the PLC prepares or accepts them: the newest alarm text, alarm time
-stamps and history, the Suspend and Unsuspend commands, the shift reset of the statistics, the
-OEE factors (availability, performance, quality), the counts per quality, the vision confidence
-and pose, the AI decision probability, the AI/fallback counters and whether the alarm advice came
-from THX-02 or the rule. The design's eight screens (spec §9.2) became these four pages
+stamps and history, the OEE factors (availability, performance, quality), the counts per
+quality, the vision confidence and pose, the AI decision probability and the AI/fallback
+counters. The design's eight screens (spec §9.2) became these four pages
 ([ADR 0010](adr/0010-operator-hmi.md)). The top-right "Login" button of the generated frame
 belongs to CODESYS's own visualization user management, which this build does not use; log in on
-the System page.
+the System page. (The README screenshots paint over that button and the "Demo mode" badge.)
 
 ## Recording a video instead
 
