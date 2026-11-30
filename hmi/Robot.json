@@ -1,7 +1,7 @@
 {
  "name": "Robot",
  "title": "Robot",
- "subtitle": "6-axis arm R-1",
+ "subtitle": "6-axis arm R-1, measured joints",
  "icon": "machine",
  "size": "1920x1080",
  "accent": "#2F5D8A",
@@ -93,7 +93,8 @@
     2,
     3
    ],
-   "value": "GVL_Bridge.aJointPosSp[1]",
+   "value": "GVL_Bridge.aJointPosFb[1]",
+   "set": "GVL_Bridge.aJointPosSp[1]",
    "min": -180,
    "max": 180,
    "unit": "deg",
@@ -108,7 +109,8 @@
     2,
     3
    ],
-   "value": "GVL_Bridge.aJointPosSp[2]",
+   "value": "GVL_Bridge.aJointPosFb[2]",
+   "set": "GVL_Bridge.aJointPosSp[2]",
    "min": -180,
    "max": 180,
    "unit": "deg",
@@ -123,7 +125,8 @@
     2,
     3
    ],
-   "value": "GVL_Bridge.aJointPosSp[3]",
+   "value": "GVL_Bridge.aJointPosFb[3]",
+   "set": "GVL_Bridge.aJointPosSp[3]",
    "min": -180,
    "max": 180,
    "unit": "deg",
@@ -138,7 +141,8 @@
     2,
     3
    ],
-   "value": "GVL_Bridge.aJointPosSp[4]",
+   "value": "GVL_Bridge.aJointPosFb[4]",
+   "set": "GVL_Bridge.aJointPosSp[4]",
    "min": -360,
    "max": 360,
    "unit": "deg",
@@ -153,7 +157,8 @@
     2,
     3
    ],
-   "value": "GVL_Bridge.aJointPosSp[5]",
+   "value": "GVL_Bridge.aJointPosFb[5]",
+   "set": "GVL_Bridge.aJointPosSp[5]",
    "min": -180,
    "max": 180,
    "unit": "deg",
@@ -168,7 +173,8 @@
     2,
     3
    ],
-   "value": "GVL_Bridge.aJointPosSp[6]",
+   "value": "GVL_Bridge.aJointPosFb[6]",
+   "set": "GVL_Bridge.aJointPosSp[6]",
    "min": -360,
    "max": 360,
    "unit": "deg",
@@ -286,6 +292,11 @@
      "label": "Vacuum on",
      "off": "Vacuum off",
      "on": "GVL_Bridge.xVacuumOn"
+    },
+    {
+     "label": "Twin connected",
+     "off": "Twin off",
+     "on": "GVL_Bridge.xTwinActive"
     },
     {
      "label": "Following error",

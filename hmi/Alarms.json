@@ -205,12 +205,12 @@
   },
   {
    "type": "status",
-   "title": "AI advice for the alarm",
+   "title": "Advice for the alarm",
    "icon": "info",
    "at": [
     1,
     5,
-    8,
+    6,
     4
    ],
    "items": [
@@ -257,6 +257,43 @@
    ]
   },
   {
+   "type": "status",
+   "title": "Advice from",
+   "icon": "info",
+   "at": [
+    7,
+    5,
+    2,
+    2
+   ],
+   "items": [
+    {
+     "label": "THX-02 (AI)",
+     "on": "GVL_HmiView.xTriageAi",
+     "tone": "accent"
+    },
+    {
+     "label": "Rule (fallback)",
+     "on": "GVL_HmiView.xTriageRule",
+     "tone": "accent"
+    }
+   ]
+  },
+  {
+   "type": "value",
+   "title": "THX-02 confidence",
+   "icon": "info",
+   "at": [
+    7,
+    7,
+    2,
+    2
+   ],
+   "value": "GVL_HmiView.rTriageConfPct",
+   "unit": "%",
+   "decimals": 0
+  },
+  {
    "type": "buttons",
    "title": "Alarm handling",
    "at": [
@@ -280,6 +317,11 @@
      "label": "Abort",
      "variable": "GVL_HmiPanel.xAbort",
      "icon": "stop"
+    },
+    {
+     "label": "Empty full bins",
+     "variable": "GVL_HmiPanel.xEmptyFullBins",
+     "icon": "level"
     }
    ]
   }

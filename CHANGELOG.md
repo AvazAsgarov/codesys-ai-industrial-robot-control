@@ -14,9 +14,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pose, a tiled floor and a sky. Visual only (geom group 2, no collisions, no new bodies); the
   inspection camera's renderer leaves that group out and the model keeps the plain model's
   extent and centre, so `cam_inspect` images stay the same pixel for pixel.
+- "Empty full bins" on the Alarms page (Maintenance and up; Operator and logged-out users get
+  `Maintenance login needed`, no full bin `No bin is full`). Before, a bin that reached its
+  capacity suspended the cell for the rest of the run. The PLC empties every bin whose full sensor
+  is on (`FB_Bin.Empty`: the Overview counter restarts, the production statistics keep their
+  totals) and counts it per bin in the new OPC UA output `GVL_Bridge.audiBinEmptySeq`; the runner
+  empties that bin in the twin (`Twin.empty_bin`), the full sensor clears and the cell unsuspends
+  by itself. The run report keeps the parts placed per bin (`TwinState.bin_placed`) and counts the
+  bins emptied. A PLC application without the new output still runs (the counters read as None).
 
 ### Changed
 
+- Alarms page: the advice card shows who gave the advice ("Advice from": THX-02 (AI) or Rule
+  (fallback)) and THX-02's confidence; the card is now "Advice for the alarm" instead of "AI
+  advice for the alarm", which was wrong whenever the rule answered. New
+  `GVL_HmiView.xTriageRule`; `rTriageConfPct` is 0 unless THX-02 gave the advice.
+- Robot page: the joint bars show the joint positions the twin measures
+  (`GVL_Bridge.aJointPosFb`) with the PLC's setpoint as the bar's marker; before, they showed
+  only the setpoints. The robot status card has a "Twin connected / Twin off" lamp.
+- System page: the PIN keypad is one row of keys on a wider card, so all keys fit (the "0" key
+  was cut off); PIN digits and Session sit under it.
+- Overview: a "Pause" card with Suspend and Unsuspend (Operator and up), which had no button
+  before; Suspend is refused outside Execute (`Suspend only in Execute`) and Unsuspend outside
+  Suspended (`The cell is not suspended`). System: "Shift reset" (Engineer only) and "Parts this
+  shift". The System page's "Logged in as" lamp names the new Maintenance right.
+- PLC specs: 103 cases (`hmi_access.json` 12, `hmi_ai.json` 4, `hmi_review.json` 6).
+  `tests/unit/test_hmi_screens.py` checks that every panel command has a control on a page.
 - The suction gripper is visible: the flange capsule that hid the cup is shortened and a steel
   flange plate, a thin tool body with a vacuum port and black rubber bellows lead to the cup.
   Visual only: the cup geom, the TCP site and the flange body's mass properties are unchanged

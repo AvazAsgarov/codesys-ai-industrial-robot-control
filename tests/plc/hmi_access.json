@@ -700,6 +700,348 @@
           "waitMs": 200
         }
       ]
+    },
+    {
+      "name": "empty_full_bins_refused_for_operator_and_logged_out",
+      "steps": [
+        {
+          "write": {
+            "PRG_TestCell.xActive": true,
+            "GVL_Config.xCellEnabled": true,
+            "GVL_HmiPanel.xLogout": true
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "write": {
+            "GVL_Bridge.axBinFull[3]": true,
+            "PRG_Main.fbCell.aBins[3].uiCount": 30
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xAnyBinFull": true,
+            "GVL_HmiView.xLoggedOut": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xEmptyFullBins": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbCell.aBins[3].uiCount": 30,
+            "GVL_Bridge.audiBinEmptySeq[3]": 0,
+            "GVL_HmiView.sDenied": "Maintenance login needed",
+            "GVL_HmiPanel.xEmptyFullBins": false
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.xRoleOperator": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xEmptyFullBins": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbCell.aBins[3].uiCount": 30,
+            "GVL_Bridge.audiBinEmptySeq[3]": 0,
+            "GVL_Hmi.xEmptyFullBins": false,
+            "GVL_HmiView.sDenied": "Maintenance login needed"
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.axBinFull[3]": false,
+            "PRG_Main.fbCell.aBins[3].uiCount": 0,
+            "PRG_TestCell.xActive": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
+    },
+    {
+      "name": "panel_suspend_unsuspend_for_operator_shift_reset_for_engineer",
+      "steps": [
+        {
+          "write": {
+            "PRG_TestCell.xActive": true,
+            "GVL_Config.xCellEnabled": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 3,
+            "GVL_HmiPanel.diPin": 3333,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iModeSelect": 3
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eMode": "E_PackMLMode.Manual"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xShiftReset": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 0
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[1].uiCount": 3
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 3
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xShiftReset": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 3,
+            "GVL_HmiView.sDenied": "Engineer login needed"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xUnsuspend": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped",
+            "GVL_HmiView.sDenied": "The cell is not suspended"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xReset": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Idle"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xStart": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Execute"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xLogout": true
+          }
+        },
+        {
+          "waitMs": 200
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xSuspend": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Execute",
+            "GVL_HmiView.sDenied": "Log in to operate the cell"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xShiftReset": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.uiTotal": 3,
+            "GVL_HmiView.sDenied": "Engineer login needed"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 1,
+            "GVL_HmiPanel.diPin": 1111,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xSuspend": true
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Suspended"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xSuspend": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Suspended",
+            "GVL_HmiView.sDenied": "Suspend only in Execute"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xUnsuspend": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Execute"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xStop": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iModeSelect": 1
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eMode": "E_PackMLMode.Production"
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[1].uiCount": 0,
+            "PRG_TestCell.xActive": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
     }
   ]
 }

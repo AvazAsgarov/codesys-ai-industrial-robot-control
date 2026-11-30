@@ -412,6 +412,174 @@
           "waitMs": 200
         }
       ]
+    },
+    {
+      "name": "maintenance_empties_the_full_bins_and_the_cell_resumes",
+      "steps": [
+        {
+          "write": {
+            "PRG_TestCell.xActive": true,
+            "GVL_Config.xCellEnabled": true
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iLoginRole": 2,
+            "GVL_HmiPanel.diPin": 2222,
+            "GVL_HmiPanel.xLogin": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iModeSelect": 3
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eMode": "E_PackMLMode.Manual"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xReset": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Idle"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xStart": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Execute"
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[0].uiCount": 4,
+            "PRG_Main.fbCell.aBins[2].uiCount": 30,
+            "PRG_Main.fbCell.aBins[4].uiCount": 30,
+            "GVL_Bridge.axBinFull[2]": true,
+            "GVL_Bridge.axBinFull[4]": true
+          }
+        },
+        {
+          "waitMs": 1500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Suspended",
+            "GVL_HmiView.uiGood": 34,
+            "GVL_HmiView.uiScrap": 30,
+            "GVL_HmiView.uiTotal": 64
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xEmptyFullBins": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "PRG_Main.fbCell.aBins[2].uiCount": 0,
+            "PRG_Main.fbCell.aBins[4].uiCount": 0,
+            "PRG_Main.fbCell.aBins[0].uiCount": 4,
+            "GVL_Bridge.audiBinEmptySeq[2]": 1,
+            "GVL_Bridge.audiBinEmptySeq[4]": 1,
+            "GVL_Bridge.audiBinEmptySeq[0]": 0,
+            "GVL_HmiView.uiGood": 34,
+            "GVL_HmiView.uiScrap": 30,
+            "GVL_HmiView.uiTotal": 64,
+            "GVL_Hmi.xEmptyFullBins": false,
+            "GVL_Bridge.eState": "E_PackMLState.Suspended"
+          }
+        },
+        {
+          "write": {
+            "GVL_Bridge.axBinFull[2]": false,
+            "GVL_Bridge.axBinFull[4]": false
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Execute",
+            "GVL_HmiView.xAnyBinFull": false,
+            "GVL_HmiView.axAlarmActive[12]": false
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xEmptyFullBins": true
+          }
+        },
+        {
+          "waitMs": 300
+        },
+        {
+          "expect": {
+            "GVL_HmiView.sDenied": "No bin is full",
+            "GVL_Bridge.audiBinEmptySeq[2]": 1
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.xStop": true
+          }
+        },
+        {
+          "waitMs": 3000
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eState": "E_PackMLState.Stopped"
+          }
+        },
+        {
+          "write": {
+            "GVL_HmiPanel.iModeSelect": 1
+          }
+        },
+        {
+          "waitMs": 500
+        },
+        {
+          "expect": {
+            "GVL_Bridge.eMode": "E_PackMLMode.Production"
+          }
+        },
+        {
+          "write": {
+            "PRG_Main.fbCell.aBins[0].uiCount": 0,
+            "PRG_TestCell.xActive": false
+          }
+        },
+        {
+          "waitMs": 200
+        }
+      ]
     }
   ]
 }

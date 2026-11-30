@@ -27,6 +27,7 @@ VAR_GLOBAL
     lrBeltVel : LREAL;                                     // conveyor velocity [mm/s]
     xVacuumOn : BOOL;                                      // vacuum valve
     stCapture : ST_CaptureMsg;
+    audiBinEmptySeq : ARRAY[E_Bin.TypeA..E_Bin.Quarantine] OF UDINT;  // +1 each time the operator empties the bin
     eState : E_PackMLState;
     eMode : E_PackMLMode;
     // --- diagnostics (PLC -> bridge, HMI) ---

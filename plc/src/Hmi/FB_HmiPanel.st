@@ -6,14 +6,17 @@
               machine still rejects commands that are not allowed in the current state.
     Rights  : each role has the rights of the ones below it. Everyone: Stop, Abort (safety).
               Operator: + Reset, Start, Suspend, Unsuspend, Acknowledge. Maintenance: + Clear,
-              mode, jog, speed override. Engineer: + recipe apply (process parameters), shift
-              reset. A refused command sets sDenied with the reason.
+              mode, jog, speed override, empty full bins. Engineer: + recipe apply (process
+              parameters), shift reset. A refused command sets sDenied with the reason.
     Jog     : the panel's jog buttons act only after all of them were released once since the
               login, so a button stuck from a lost web client never moves the robot by itself;
               a press counts as activity, a held button does not keep the session alive.
     Modes   : iModeSelect 1 Production, 2 Maintenance, 3 Manual; requested only in Stopped, Idle
               or Aborted; the selector always shows GVL_Hmi.eModeRequest.
+    Suspend : Suspend only in Execute, Unsuspend only in Suspended (else refused with the reason).
     Recipes : ApplyRecipe writes GVL_Recipe_Cell.aRecipes[i] to GVL_Params (Stopped or Idle only).
+    Bins    : Empty full bins asks the cell (GVL_Hmi.xEmptyFullBins) to empty every bin whose
+              full sensor is on; refused when no bin is full.
     Outputs : eRole, sDenied, xMayOperate / xMayMaintain / xMayEngineer (role or higher);
               axJogPlus/axJogMinus for the cell (GVL_Hmi jog from OPC UA OR the panel's jog
               while Maintenance or higher); xShiftReset (one cycle); iActiveRecipe
@@ -42,12 +45,15 @@ VAR
     rtAck : R_TRIG;
     rtRecipe : R_TRIG;
     rtShift : R_TRIG;
+    rtEmptyBins : R_TRIG;
     rtJog : R_TRIG;
     iLastMode : INT := 1;      // the selector value the panel showed last cycle
     rLastOverride : REAL := 1.0;
     xStoppedOrIdle : BOOL;
     xPanelJog : BOOL;
     xJogArmed : BOOL;          // every panel jog button released once since this login
+    xAnyBinFull : BOOL;
+    eBin : E_Bin;
     i : INT;
 END_VAR
 VAR CONSTANT
@@ -55,6 +61,9 @@ VAR CONSTANT
     NEED_OPERATOR : STRING(40) := 'Log in to operate the cell';
     NEED_MAINTENANCE : STRING(40) := 'Maintenance login needed';
     NEED_ENGINEER : STRING(40) := 'Engineer login needed';
+    NO_BIN_FULL : STRING(40) := 'No bin is full';
+    SUSPEND_IN_EXECUTE : STRING(40) := 'Suspend only in Execute';
+    NOT_SUSPENDED : STRING(40) := 'The cell is not suspended';
 END_VAR
 
 fbAccess();
@@ -74,6 +83,7 @@ rtUnsuspend(CLK := GVL_HmiPanel.xUnsuspend);
 rtAck(CLK := GVL_HmiPanel.xAckAll);
 rtRecipe(CLK := GVL_HmiPanel.xRecipeApply);
 rtShift(CLK := GVL_HmiPanel.xShiftReset);
+rtEmptyBins(CLK := GVL_HmiPanel.xEmptyFullBins);
 
 // Abort and Stop first and for everyone: a safety-relevant command wins over a start.
 IF rtAbort.Q THEN
@@ -95,9 +105,17 @@ ELSIF rtReset.Q OR rtSuspend.Q OR rtUnsuspend.Q OR rtStart.Q THEN
     ELSIF rtReset.Q THEN
         GVL_Hmi.eCommand := E_PackMLCommand.Reset;
     ELSIF rtSuspend.Q THEN
-        GVL_Hmi.eCommand := E_PackMLCommand.Suspend;
+        IF GVL_Bridge.eState = E_PackMLState.Execute THEN
+            GVL_Hmi.eCommand := E_PackMLCommand.Suspend;
+        ELSE
+            fbAccess.Deny(SUSPEND_IN_EXECUTE);
+        END_IF
     ELSIF rtUnsuspend.Q THEN
-        GVL_Hmi.eCommand := E_PackMLCommand.Unsuspend;
+        IF GVL_Bridge.eState = E_PackMLState.Suspended THEN
+            GVL_Hmi.eCommand := E_PackMLCommand.Unsuspend;
+        ELSE
+            fbAccess.Deny(NOT_SUSPENDED);
+        END_IF
     ELSE
         GVL_Hmi.eCommand := E_PackMLCommand.Start;
     END_IF
@@ -196,6 +214,22 @@ IF rtShift.Q THEN
     END_IF
 END_IF
 
+// emptying the full bins: Maintenance or higher; the cell empties every bin that reports full
+IF rtEmptyBins.Q THEN
+    xAnyBinFull := FALSE;
+    FOR eBin := E_Bin.TypeA TO E_Bin.Quarantine DO
+        xAnyBinFull := xAnyBinFull OR GVL_Bridge.axBinFull[eBin];
+    END_FOR
+    IF NOT xMayMaintain THEN
+        fbAccess.Deny(NEED_MAINTENANCE);
+    ELSIF NOT xAnyBinFull THEN
+        fbAccess.Deny(NO_BIN_FULL);
+    ELSE
+        GVL_Hmi.xEmptyFullBins := TRUE;
+        fbAccess.Touch();
+    END_IF
+END_IF
+
 iActiveRecipe := GVL_Params.iActiveRecipe;
 sDenied := fbAccess.sDenied;
 GVL_HmiPanel.xStart := FALSE;
@@ -208,3 +242,4 @@ GVL_HmiPanel.xUnsuspend := FALSE;
 GVL_HmiPanel.xAckAll := FALSE;
 GVL_HmiPanel.xRecipeApply := FALSE;
 GVL_HmiPanel.xShiftReset := FALSE;
+GVL_HmiPanel.xEmptyFullBins := FALSE;

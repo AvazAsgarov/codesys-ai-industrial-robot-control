@@ -39,6 +39,7 @@ OUTPUT_TAGS = (
     "capture.seq",
     "capture.part_id",
     "capture.belt_pos_mm",
+    "bin_empty_seq",  # optional: read as None from a PLC application built before it
 )
 DIAG_TAGS = (
     "diag.newest_alarm",
@@ -105,6 +106,13 @@ class UnknownTagError(LookupError):
 def _six(value: object) -> Six:
     seq = cast("Sequence[float]", value)
     return (seq[0], seq[1], seq[2], seq[3], seq[4], seq[5])
+
+
+def _counters(value: object) -> tuple[int, ...] | None:
+    """An array of counters, or None when the PLC does not publish the variable."""
+    if not isinstance(value, list | tuple):
+        return None
+    return tuple(int(x) for x in cast("Sequence[int]", value))
 
 
 def _diag(values: Sequence[Any]) -> PlcDiagnostics:
@@ -198,7 +206,11 @@ class BridgeClient:
         return self._client
 
     async def read_outputs(self) -> PlcOutputs:
-        """Read every PLC output and the alarm summary in one request."""
+        """Read every PLC output and the alarm summary in one request.
+
+        A variable the PLC application does not have reads as None (asyncua returns no value
+        for a node the server does not know); only ``bin_empty_seq`` may be missing.
+        """
         names = OUTPUT_TAGS + DIAG_TAGS
         client = self._require()
         try:
@@ -220,6 +232,7 @@ class BridgeClient:
                 belt_pos_mm=float(v["capture.belt_pos_mm"]),
             ),
             diag=_diag(values[len(OUTPUT_TAGS) :]),
+            bin_empty_seq=_counters(v["bin_empty_seq"]),
         )
 
     def _value(self, name: str, value: object) -> ua.DataValue:

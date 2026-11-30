@@ -290,7 +290,8 @@ def _print_report(report: RunReport, *, decisions: bool) -> None:
     )
     typer.echo(
         f"parts spawned {report.spawned} (skipped {report.spawn_skipped}), captures "
-        f"{report.captures}, bins {report.bin_counts}, wrong bin {report.wrong_bin}, "
+        f"{report.captures}, bins {report.bin_counts}, emptied by the operator "
+        f"{report.bins_emptied}, wrong bin {report.wrong_bin}, "
         f"missed {report.missed}, lost {report.lost}; quality (type bins = ok, Rework, Scrap) "
         f"right {report.quality_correct}, wrong {report.quality_wrong}"
     )

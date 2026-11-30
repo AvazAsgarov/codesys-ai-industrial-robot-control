@@ -172,10 +172,10 @@ The second command runs a 5-minute end-to-end test against the running soft-PLC 
 twin and the cell by itself). Expected: about 30 parts spawned, 29 placed, `wrong 0` (the v0.7.0
 record is in [`docs/verification.md`](../verification.md)).
 
-The PLC itself is tested in CODESYS's simulation with the specs in `tests/plc/*.json` (99 cases
-in 16 files; the last full run, 78/78, was on v0.7.0); those run through the CODESYS MCP toolkit
-used during development (see [`plc/scripts/README.md`](../../plc/scripts/README.md)), not through
-pytest.
+The PLC itself is tested in CODESYS's simulation with the specs in `tests/plc/*.json` (103 cases
+in 16 files; the latest full run is in [`docs/verification.md`](../verification.md)); those run
+through the CODESYS MCP toolkit used during development (see
+[`plc/scripts/README.md`](../../plc/scripts/README.md)), not through pytest.
 
 ## 7. Daily use and troubleshooting
 

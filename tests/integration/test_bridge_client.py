@@ -144,6 +144,42 @@ def test_outputs_carry_the_alarm_summary() -> None:
     asyncio.run(scenario())
 
 
+def test_outputs_carry_the_bin_empty_counters() -> None:
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), TagMap.load())
+        await plc.start()
+        try:
+            await plc.set("bin_empty_seq", [0, 0, 3, 0, 0, 1])
+            client = BridgeClient(plc.endpoint, TagMap.load())
+            await client.connect()
+            out = await client.read_outputs()
+            assert out.bin_empty_seq == (0, 0, 3, 0, 0, 1)
+            await client.close()
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
+def test_outputs_of_a_plc_without_bin_empty_counters() -> None:
+    async def scenario() -> None:
+        plc = FakePlc(free_port(), _without("bin_empty_seq"))  # built before "Empty full bins"
+        await plc.start()
+        try:
+            await plc.set("setpoint_seq", 12)
+            client = BridgeClient(plc.endpoint, TagMap.load())
+            await client.connect()
+            out = await client.read_outputs()
+            assert out.bin_empty_seq is None
+            assert out.setpoint_seq == 12
+            assert client.connected
+            await client.close()
+        finally:
+            await plc.stop()
+
+    asyncio.run(scenario())
+
+
 def test_triage_seq_written_last() -> None:
     async def scenario() -> None:
         plc = FakePlc(free_port(), TagMap.load())

@@ -5,6 +5,7 @@
     In/Out  : AxisGroup (AxisGroup_Robot), ConveyorAxis (Axis_Conveyor)
     Inputs  : operator commands (GVL_Hmi), sensors and messages (GVL_Bridge), xLoopback (feedback := setpoint)
     Outputs : setpoints, belt and vacuum to the bridge; eState, eMode, ePickStep, aActAcs;
+              audiBinEmptySeq (per bin: times emptied, the bridge empties the twin's bin);
               diagnostics (newest alarm, alarm classes, worst joint, following errors)
     States  : Resetting  - acknowledge alarms, reset equipment and the pick sequence, forget the
                            tracked parts; done when safe and fault-free
@@ -17,6 +18,9 @@
     Interlocks: Critical alarm or not safe -> Abort; Error alarm -> Stop; any bin full -> Suspend,
               and Unsuspend automatically when that bin is emptied (not after an operator Suspend).
               Resetting and Clearing are not interrupted by the alarms they are clearing.
+    Bins    : xEmptyFullBins (one-shot) empties every bin whose full sensor is on: its count
+              restarts (the production statistics keep their totals); the full sensor clears
+              once the bin is really empty (the twin's, when the bridge has emptied it).
 *)
 FUNCTION_BLOCK FB_SortingCell
 VAR_IN_OUT
@@ -27,6 +31,7 @@ VAR_INPUT
     eCommand : E_PackMLCommand;
     eModeRequest : E_PackMLMode := E_PackMLMode.Production;
     xAlarmAck : BOOL;
+    xEmptyFullBins : BOOL;                   // one-shot: empty every bin that reports full
     axJogPlus : ARRAY[1..6] OF BOOL;
     axJogMinus : ARRAY[1..6] OF BOOL;
     rOverride : REAL := 1.0;
@@ -51,6 +56,7 @@ VAR_OUTPUT
     lrBeltVel : LREAL;
     xVacuumOn : BOOL;
     stCapture : ST_CaptureMsg;
+    audiBinEmptySeq : ARRAY[E_Bin.TypeA..E_Bin.Quarantine] OF UDINT;  // per bin: times emptied
     eState : E_PackMLState := E_PackMLState.Stopped;
     eMode : E_PackMLMode := E_PackMLMode.Production;
     ePickStep : E_PickStep;
@@ -124,6 +130,10 @@ FOR eBin := E_Bin.TypeA TO E_Bin.Quarantine DO
     aBins[eBin](eBin := eBin,
                 xFullSensor := axBinFull[eBin],
                 xPlaced := fbSeq.xPlacedPulse AND fbSeq.eLastBin = eBin);
+    IF xEmptyFullBins AND aBins[eBin].xFull THEN
+        aBins[eBin].Empty();
+    END_IF
+    audiBinEmptySeq[eBin] := aBins[eBin].udiEmptied;
     xAnyBinFull := xAnyBinFull OR aBins[eBin].xFull;
 END_FOR
 IF xAnyBinFull THEN

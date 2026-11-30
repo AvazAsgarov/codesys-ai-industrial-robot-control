@@ -4,7 +4,8 @@
               state groups for the machine bar, alarm rows (active or unacknowledged, and the
               condition itself), newest alarm text, equipment signals, the logged-in user and
               refused commands, production statistics, the active recipe, the last vision
-              answer, the last AI quality decision and the alarm triage advice.
+              answer, the last AI quality decision and the alarm triage advice with its source
+              (THX-02 with its confidence, or the bridge's rule).
     In/Out  : Cell - the sorting cell; Panel - the operator panel; Stats - production statistics
               (all read only)
     Outputs : GVL_HmiView
@@ -201,8 +202,13 @@ GVL_HmiView.xTriageValid := xTriagePending AND GVL_Bridge.stTriage.eAdvice <> E_
 FOR i := 1 TO 8 DO
     GVL_HmiView.axTriage[i] := GVL_HmiView.xTriageValid AND GVL_Bridge.stTriage.eAdvice = TRIAGE_ROWS[i];
 END_FOR
-GVL_HmiView.rTriageConfPct := GVL_Bridge.stTriage.rConfidence * 100.0;
 GVL_HmiView.xTriageAi := GVL_HmiView.xTriageValid AND GVL_Bridge.stTriage.xAi;
+GVL_HmiView.xTriageRule := GVL_HmiView.xTriageValid AND NOT GVL_Bridge.stTriage.xAi;
+IF GVL_HmiView.xTriageAi THEN
+    GVL_HmiView.rTriageConfPct := GVL_Bridge.stTriage.rConfidence * 100.0;
+ELSE
+    GVL_HmiView.rTriageConfPct := 0;                       // the rule's advice has no confidence
+END_IF
 IF GVL_HmiView.xTriageValid THEN
     GVL_HmiView.sTriageAlarm := GVL_AlarmDefs.aDefs[ALARM_ROWS[iTriageRow]].sText;
 ELSE

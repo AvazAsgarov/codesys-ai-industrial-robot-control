@@ -76,9 +76,12 @@ backup video for it.
 6. **Show a fault:** press **Abort** on the Alarms page, or run the fault scenario instead of the
    quality scenario (`--scenario config/scenarios/p2_faults.yaml`: E-stop at 60 s, full bin at
    120 s, lost bridge at 180 s, open door at 240 s). The cell aborts and the alarm lamp lights on
-   the Alarms page; under it, **AI advice for the alarm** shows the first corrective action
-   (THX-02, or the rule mapping if THX-02 is off or late; the card does not say which). Recover:
-   **Acknowledge all**, **Clear** (needs Maintenance), **Reset**, **Start**.
+   the Alarms page; under it, **Advice for the alarm** shows the first corrective action and
+   **Advice from** who gave it: THX-02 (with its confidence) or the rule mapping if THX-02 is off
+   or late. Recover: **Acknowledge all**, **Clear** (needs Maintenance), **Reset**, **Start**.
+   A bin that really fills up suspends the cell: **Empty full bins** (Maintenance) empties it and
+   the cell resumes by itself (the scenario's injected full bin is a stuck sensor and stays full
+   until the fault ends).
 7. **Manual mode** (Maintenance login): Stop, select **Manual** in the bottom bar, Reset, Start;
    the jog buttons on the Robot page move single joints (`Jog allowed` lamp). The speed override
    also needs Maintenance; the recipe (System page: Standard / High speed, only when stopped)

@@ -45,8 +45,9 @@ also on Ctrl+C.
 ## One bridge cycle (20 ms)
 
 1. Read the PLC outputs: joint setpoints and their sample number (`udiSetpointSeq`), conveyor
-   position and velocity, vacuum valve, capture request, PackML state. The previous cycle's inputs
-   are written in the same round trip.
+   position and velocity, vacuum valve, capture request, PackML state, and per bin how often the
+   operator emptied it (`audiBinEmptySeq`: a counter that changed empties that bin in the twin).
+   The previous cycle's inputs are written in the same round trip.
 2. Step the twin ten times 2 ms: each joint is a simulated servo drive (PD with velocity
    feed-forward, torque limit, rotor inertia), the setpoint is interpolated over the cycle. Parts
    lying on the belt move with the PLC's conveyor position, so the twin's parts and the PLC's part

@@ -16,6 +16,8 @@ tags:
   capture.seq: {path: GVL_Bridge.stCapture.udiSeq, variant: UInt32}
   capture.part_id: {path: GVL_Bridge.stCapture.udiPartId, variant: UInt32}
   capture.belt_pos_mm: {path: GVL_Bridge.stCapture.lrBeltPos, variant: Double}
+  # per bin: +1 each time the operator empties it on the HMI (the bridge empties the twin's bin)
+  bin_empty_seq: {path: GVL_Bridge.audiBinEmptySeq, variant: UInt32}
 
   # --- bridge -> PLC ---------------------------------------------------------------------------
   heartbeat: {path: GVL_Bridge.xHeartbeat, variant: Boolean}

@@ -37,8 +37,9 @@ Text that the simulation tests can reach, not in element properties of the visua
   `GVL_Config.tAutoLogout` (10 min) without activity and reports refusals (`sDenied`, shown in the
   top bar for 5 s). `FB_HmiPanel` applies the rights as a three-step hierarchy, each role with
   the rights of the ones below it: Stop and Abort for everyone (safety); Reset, Start, Suspend,
-  Unsuspend and Acknowledge for Operator and up; Clear, mode, jog and speed override for
-  Maintenance and up; recipe apply (the process parameters) and shift reset for Engineer only.
+  Unsuspend and Acknowledge for Operator and up; Clear, mode, jog, speed override and emptying
+  the full bins for Maintenance and up; recipe apply (the process parameters) and shift reset for
+  Engineer only.
   `FB_HmiPanel` reports them as `xMayOperate`, `xMayMaintain` and `xMayEngineer` (also in
   `GVL_HmiView`); a refused command names the role it needs (`Maintenance login needed`,
   `Engineer login needed`). This replaces the visualization's own user groups, which the SP22
@@ -46,11 +47,21 @@ Text that the simulation tests can reach, not in element properties of the visua
   once all of them were released after the login, so a button stuck from a lost web client never
   moves the robot on its own.
 - **The four pages:** Overview (the line, bin counters, OEE, parts per minute, camera class, AI
-  quality, safety), Robot (joint positions, jog, robot status, speed override, largest following
-  error of the last minute, belt speed), Alarms (P1/P2/P3 lamps, the alarm advice of THX-02 or the
-  rule fallback, Acknowledge / Clear / Abort) and System (login with the rights of each role,
-  recipes). `FB_ProductionStats` computes the counts and OEE (availability x performance x
-  quality since the last shift reset).
+  quality, safety, Suspend / Unsuspend), Robot (the joint positions the twin measures, with the PLC's setpoint as the
+  bar's marker; jog, robot status with the twin connection, speed override, largest following
+  error of the last minute, belt speed), Alarms (P1/P2/P3 lamps; the alarm advice and who gave it:
+  THX-02 with its confidence, or the bridge's rule; Acknowledge / Clear / Abort / Empty full
+  bins) and System (login with the rights of each role, recipes, shift reset with the parts of the
+  shift). The frame's bottom bar holds only Reset, Start, Stop and the mode (the HMI toolkit's
+  frame has no other buttons), so Suspend and Unsuspend sit on the Overview; Suspend is refused
+  outside Execute and Unsuspend outside Suspended, with the reason. `FB_ProductionStats` computes
+  the counts and OEE (availability x performance x quality since the last shift reset).
+- **Emptying a full bin (since 2026-11-30).** A full bin suspends the cell. "Empty full bins"
+  (Alarms page, Maintenance and up) empties every bin whose full sensor is on: `FB_Bin.Empty`
+  restarts its count (the Overview counter; the production statistics keep their totals) and
+  raises its counter in `GVL_Bridge.audiBinEmptySeq`. The bridge empties that bin in the twin,
+  the full sensor clears and the cell unsuspends by itself. Without a full bin the button is
+  refused (`No bin is full`).
 
 ## Consequences
 

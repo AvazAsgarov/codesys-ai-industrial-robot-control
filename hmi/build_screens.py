@@ -1,8 +1,9 @@
 """Builds the operator screen descriptions (hmi/*.json) for the CODESYS HMI tool.
 
 Four pages (ISA-101: few, calm pages; colour only for abnormal states):
-Overview (the line, bins, efficiency, camera and AI), Robot (joints, jog, speed), Alarms (alarm
-lists and the AI's advice) and System (login and recipes).
+Overview (the line, bins, efficiency, camera and AI, Suspend / Unsuspend), Robot (measured
+joints, jog, speed), Alarms (alarm lists, the advice and who gave it, emptying full bins) and
+System (login, recipes, shift reset).
 
 The screens bind only to GVL_HmiView / GVL_HmiPanel / GVL_Bridge; texts, permissions and state
 groups come from FB_HmiView and FB_HmiPanel (no logic in the visualization). Layout rules that
@@ -110,7 +111,7 @@ def page(name: str, title: str, subtitle: str, icon: str, widgets: list[dict]) -
 
 
 def bin_card(i: int) -> dict:
-    """A bin counter: parts placed in bin i since the PLC started."""
+    """A bin counter: parts in bin i (since the PLC started or the bin was last emptied)."""
     return {
         "type": "value",
         "title": BINS[i],
@@ -205,7 +206,7 @@ overview = page(
             "type": "status",
             "title": "Camera sees",
             "icon": "info",
-            "at": [5, 6, 3, 3],
+            "at": [5, 6, 2, 3],
             "items": [
                 {"label": "Box", "on": "GVL_HmiView.axVisionClass[0]", "tone": "accent"},
                 {"label": "Jar", "on": "GVL_HmiView.axVisionClass[1]", "tone": "accent"},
@@ -216,7 +217,7 @@ overview = page(
             "type": "status",
             "title": "AI quality",
             "icon": "check",
-            "at": [8, 6, 2, 3],
+            "at": [7, 6, 2, 3],
             "items": [
                 {"label": "Good", "on": "GVL_HmiView.axDecisionQuality[1]"},
                 {"label": "Rework", "on": "GVL_HmiView.axDecisionQuality[2]", "tone": "warn"},
@@ -227,12 +228,22 @@ overview = page(
             "type": "status",
             "title": "Safety",
             "icon": "warning",
-            "at": [10, 6, 3, 3],
+            "at": [9, 6, 2, 3],
             "items": [
                 {"label": "E-stop released", "off": "E-STOP PRESSED", "on": "GVL_Bridge.xEStopOk"},
                 {"label": "Door closed", "off": "DOOR OPEN", "on": "GVL_Bridge.xDoorClosed"},
                 {"label": "Twin connected", "off": "Twin off", "on": "GVL_Bridge.xTwinActive"},
                 {"label": "Alarm pending", "on": "GVL_HmiView.xAnyAlarm", "tone": "warn"},
+            ],
+        },
+        {  # with the cell's state; the bottom bar of the frame holds only Reset, Start and Stop
+            "type": "buttons",
+            "title": "Pause",
+            "icon": "pause",
+            "at": [11, 6, 2, 3],
+            "items": [
+                {"label": "Suspend", "variable": "GVL_HmiPanel.xSuspend", "icon": "pause"},
+                {"label": "Unsuspend", "variable": "GVL_HmiPanel.xUnsuspend", "icon": "play"},
             ],
         },
     ],
@@ -241,15 +252,16 @@ overview = page(
 robot = page(
     "Robot",
     "Robot",
-    "6-axis arm R-1",
+    "6-axis arm R-1, measured joints",
     "machine",
     [
-        *[
+        *[  # the twin's measured position; the marker is the PLC's setpoint
             {
                 "type": "bar",
                 "title": f"Joint {j}",
                 "at": [2 * j - 1, 1, 2, 3],
-                "value": f"GVL_Bridge.aJointPosSp[{j}]",
+                "value": f"GVL_Bridge.aJointPosFb[{j}]",
+                "set": f"GVL_Bridge.aJointPosSp[{j}]",
                 "min": -JOINT_RANGE[j - 1],
                 "max": JOINT_RANGE[j - 1],
                 "unit": "deg",
@@ -299,6 +311,7 @@ robot = page(
                 },
                 {"label": "Moving", "off": "At rest", "on": "GVL_HmiView.xRobotMoving"},
                 {"label": "Vacuum on", "off": "Vacuum off", "on": "GVL_Bridge.xVacuumOn"},
+                {"label": "Twin connected", "off": "Twin off", "on": "GVL_Bridge.xTwinActive"},
                 {
                     "label": "Following error",
                     "on": "GVL_HmiView.axAlarmActive[6]",
@@ -372,13 +385,32 @@ alarms = page(
         },
         {
             "type": "status",
-            "title": "AI advice for the alarm",
+            "title": "Advice for the alarm",
             "icon": "info",
-            "at": [1, 5, 8, 4],
+            "at": [1, 5, 6, 4],
             "items": [
                 {"label": text, "on": f"GVL_HmiView.axTriage[{i}]", "tone": "accent"}
                 for i, text in enumerate(TRIAGE, start=1)
             ],
+        },
+        {
+            "type": "status",
+            "title": "Advice from",
+            "icon": "info",
+            "at": [7, 5, 2, 2],
+            "items": [
+                {"label": "THX-02 (AI)", "on": "GVL_HmiView.xTriageAi", "tone": "accent"},
+                {"label": "Rule (fallback)", "on": "GVL_HmiView.xTriageRule", "tone": "accent"},
+            ],
+        },
+        {
+            "type": "value",
+            "title": "THX-02 confidence",
+            "icon": "info",
+            "at": [7, 7, 2, 2],
+            "value": "GVL_HmiView.rTriageConfPct",
+            "unit": "%",
+            "decimals": 0,
         },
         {
             "type": "buttons",
@@ -388,6 +420,11 @@ alarms = page(
                 {"label": "Acknowledge all", "variable": "GVL_HmiPanel.xAckAll", "icon": "check"},
                 {"label": "Clear", "variable": "GVL_HmiPanel.xClear", "icon": "reset"},
                 {"label": "Abort", "variable": "GVL_HmiPanel.xAbort", "icon": "stop"},
+                {
+                    "label": "Empty full bins",
+                    "variable": "GVL_HmiPanel.xEmptyFullBins",
+                    "icon": "level",
+                },
             ],
         },
     ],
@@ -396,7 +433,7 @@ alarms = page(
 system = page(
     "System",
     "System",
-    "Login and recipes",
+    "Login, recipes and shift",
     "settings",
     [
         {
@@ -408,33 +445,27 @@ system = page(
             "options": ["Operator", "Maintenance", "Engineer"],
             "values": ["1", "2", "3"],
         },
-        {
+        {  # one row of keys: the toolkit lays out buttons in a row, two columns or one
             "type": "buttons",
-            "at": [1, 3, 4, 4],
+            "at": [1, 3, 6, 2],
             "title": "PIN keypad",
             "icon": "login",
             "items": [
-                {"label": "1", "variable": "GVL_HmiPanel.axPinKey[1]", "action": "tap"},
-                {"label": "2", "variable": "GVL_HmiPanel.axPinKey[2]", "action": "tap"},
-                {"label": "3", "variable": "GVL_HmiPanel.axPinKey[3]", "action": "tap"},
-                {"label": "4", "variable": "GVL_HmiPanel.axPinKey[4]", "action": "tap"},
-                {"label": "5", "variable": "GVL_HmiPanel.axPinKey[5]", "action": "tap"},
-                {"label": "6", "variable": "GVL_HmiPanel.axPinKey[6]", "action": "tap"},
-                {"label": "7", "variable": "GVL_HmiPanel.axPinKey[7]", "action": "tap"},
-                {"label": "8", "variable": "GVL_HmiPanel.axPinKey[8]", "action": "tap"},
-                {"label": "9", "variable": "GVL_HmiPanel.axPinKey[9]", "action": "tap"},
+                *[
+                    {"label": str(d), "variable": f"GVL_HmiPanel.axPinKey[{d}]", "action": "tap"}
+                    for d in (1, 2, 3, 4, 5, 6, 7, 8, 9, 0)
+                ],
                 {
                     "label": "C",
                     "variable": "GVL_HmiPanel.xPinClear",
                     "action": "tap",
                     "icon": "reset",
                 },
-                {"label": "0", "variable": "GVL_HmiPanel.axPinKey[0]", "action": "tap"},
             ],
         },
         {
             "type": "value",
-            "at": [5, 3, 2, 2],
+            "at": [1, 5, 3, 2],
             "title": "PIN digits",
             "icon": "login",
             "value": "GVL_HmiPanel.iPinDigits",
@@ -443,7 +474,7 @@ system = page(
         },
         {
             "type": "buttons",
-            "at": [5, 5, 2, 2],
+            "at": [4, 5, 3, 2],
             "title": "Session",
             "icon": "user",
             "items": [
@@ -478,7 +509,7 @@ system = page(
                     "tone": "accent",
                 },
                 {
-                    "label": "Maintenance: + mode, jog, speed",
+                    "label": "Maintenance: + mode, jog, speed, empty bins",
                     "on": "GVL_HmiView.xRoleMaintenance",
                     "tone": "accent",
                 },
@@ -488,6 +519,29 @@ system = page(
                     "tone": "accent",
                 },
             ],
+        },
+        {
+            "type": "buttons",
+            "at": [7, 5, 3, 2],
+            "title": "Shift",
+            "icon": "time",
+            "items": [
+                {
+                    "label": "Shift reset",
+                    "variable": "GVL_HmiPanel.xShiftReset",
+                    "action": "tap",
+                    "icon": "reset",
+                }
+            ],
+        },
+        {
+            "type": "value",
+            "at": [10, 5, 3, 2],
+            "title": "Parts this shift",
+            "icon": "count",
+            "value": "GVL_HmiView.uiTotal",
+            "unit": "pcs",
+            "decimals": 0,
         },
         {
             "type": "mode",

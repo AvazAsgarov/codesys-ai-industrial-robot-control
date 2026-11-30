@@ -66,7 +66,8 @@ VAR_GLOBAL
     udiFallbacks : UDINT;
     xTriageValid : BOOL;                                   // advice shown while its alarm is pending
     axTriage : ARRAY[1..8] OF BOOL;                        // per E_TriageAdvice 1..8
-    rTriageConfPct : REAL;
-    xTriageAi : BOOL;
+    rTriageConfPct : REAL;                                 // THX-02's confidence in the advice shown, else 0
+    xTriageAi : BOOL;                                      // the advice shown comes from THX-02
+    xTriageRule : BOOL;                                    // the advice shown is the bridge's rule (fallback)
     sTriageAlarm : STRING(80);
 END_VAR

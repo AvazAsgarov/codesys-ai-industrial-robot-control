@@ -16,6 +16,7 @@ ARRAY_LENGTH = {
     "GVL_Bridge.aJointTorqueFb": 6,
     "GVL_Bridge.aFollowingError": 6,
     "GVL_Bridge.axBinFull": 6,
+    "GVL_Bridge.audiBinEmptySeq": 6,
 }
 DEFAULTS: dict[str, Any] = {
     "Boolean": False,
