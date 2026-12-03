@@ -26,9 +26,13 @@ Structured Text.
 |---|---|
 | ![Twin](docs/images/twin_cell_render.png) | ![Robot page](docs/images/hmi_robot_live.png) |
 
-| Alarms with AI advice | System: login and recipes |
+| Alarms: E-stop, advice from THX-02 | System: login, recipes and shift |
 |---|---|
 | ![Alarms page](docs/images/hmi_alarms_live.png) | ![System page](docs/images/hmi_system_live.png) |
+
+HMI screenshots: WebVisu at 1920x1080 during a live run with camera, YOLOE and THX-02
+(2026-11-30). The CODESYS "Demo mode" badge and the frame's unused Login button in the top-right
+corner are painted over.
 
 ## Results
 
