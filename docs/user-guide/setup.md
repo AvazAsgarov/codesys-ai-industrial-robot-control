@@ -133,10 +133,9 @@ the HMI:
 1. **System** page: choose the role, type the PIN on the keypad, press **Log in**.
    Demo PINs (classroom values in `GVL_Config`): Operator **1111**, Maintenance **2222**,
    Engineer **3333**. The top bar shows the user. Each role has the rights of the one before it:
-   Operator runs the cell (Reset, Start, Acknowledge); Maintenance adds Clear, the mode, jog and
-   the speed override; Engineer adds the recipes. Stop and Abort work for everyone. (Suspend,
-   Unsuspend and the shift reset of the statistics are rights in the PLC but have no button on the
-   four pages.)
+   Operator runs the cell (Reset, Start, Acknowledge, Suspend / Unsuspend on the Overview's Pause
+   card); Maintenance adds Clear, the mode, jog, the speed override and Empty full bins; Engineer
+   adds the recipes and the shift reset (System page). Stop and Abort work for everyone.
 2. Bottom bar: **Reset** (Stopped → Idle), then **Start** (Starting → Execute).
 3. Parts come along the belt; the robot sorts them. Overview shows the bin counters, OEE,
    parts per minute, the camera's class and the AI's quality decision.
