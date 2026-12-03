@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-gripper" data-group="plc" data-parts="gripper-head gripper-part vacuum" role="img" aria-label="Vacuum gripper">
+  <title>Vacuum gripper</title>
+  <g class="gripper-head">
+    <rect x="15" y="7" width="18" height="4.5" rx="1.5"/>
+    <path d="M21 11.5v5h6v-5"/>
+    <path d="M19 16.5h10l-1.5 2.5 1.5 2.5H19l1.5-2.5z"/>
+    <path class="acc vacuum" style="fill:var(--ic-accent,#D9FF5C)" d="M20 21.5h8l4 6.5H16z"/>
+  </g>
+  <g class="gripper-part">
+    <rect x="13" y="29" width="22" height="12" rx="2.5"/>
+    <path d="M18 35h12"/>
+  </g>
+</svg>

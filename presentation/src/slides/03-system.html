@@ -1,0 +1,102 @@
+<section class="slide" data-slide="03" data-state="Starting" data-steps="4" data-title="The system">
+  <h2 class="h-display h-m s03-title">The system at a glance</h2>
+
+  <!-- Step 0: only the soft-PLC is lit; the four satellites wait as hatched outlines (as on slide 11).
+       Step k: satellite k fills in, its 3D object pops, its link draws and a slow pulse keeps looping on it.
+       Each satellite and its link hold a hidden [data-step] marker; the CSS lights them from the marker's
+       .is-on, so the engine's default step styling never touches the visible parts. data-s03 ties a card to
+       its link (hover a lit card: its link pulses). -->
+  <div class="s03-hub">
+    <article class="s03-sat s03-sat--twin" data-s03="1">
+      <i class="s03-step" data-step="1" aria-hidden="true"></i>
+      <div class="s03-sat__top">
+        <img class="s03-logo s03-logo--mujoco" src="assets/logos/mujoco.png" alt="MuJoCo logo">
+        <span class="s03-obj tilt"><img src="assets/ai/robot-arm.png" alt="Robot arm"></span>
+      </div>
+      <div>
+        <h3 class="s03-sat__name">Digital twin</h3>
+        <p class="s03-sat__tech"><i class="s03-lamp" aria-hidden="true"></i>OPC UA · 20 ms</p>
+      </div>
+    </article>
+
+    <article class="s03-sat s03-sat--cam" data-s03="2">
+      <i class="s03-step" data-step="2" aria-hidden="true"></i>
+      <div class="s03-sat__top">
+        <span class="s03-logos">
+          <img class="s03-logo s03-logo--ultra" src="assets/logos/ultralytics.png" alt="Ultralytics logo">
+          <img class="s03-logo s03-logo--ov" src="assets/logos/openvino.svg" alt="OpenVINO logo">
+        </span>
+        <span class="s03-obj tilt"><img src="assets/ai/camera.png" alt="Camera"></span>
+      </div>
+      <div>
+        <h3 class="s03-sat__name">Camera + YOLOE</h3>
+        <p class="s03-sat__tech"><i class="s03-lamp" aria-hidden="true"></i>Visual prompts · CPU</p>
+      </div>
+    </article>
+
+    <article class="s03-sat s03-sat--thx" data-s03="3">
+      <i class="s03-step" data-step="3" aria-hidden="true"></i>
+      <div class="s03-sat__top">
+        <img class="s03-logo s03-logo--hf" src="assets/logos/huggingface.png" alt="Hugging Face logo">
+        <span class="s03-obj tilt"><img src="assets/ai/ai.png" alt="AI chip"></span>
+      </div>
+      <div>
+        <h3 class="s03-sat__name">THX-02</h3>
+        <p class="s03-sat__tech"><i class="s03-lamp" aria-hidden="true"></i>HAL-X · hosted API</p>
+      </div>
+    </article>
+
+    <article class="s03-sat s03-sat--hmi" data-s03="4">
+      <i class="s03-step" data-step="4" aria-hidden="true"></i>
+      <div class="s03-sat__top">
+        <span class="s03-obj tilt"><img src="assets/ai/hmi.png" alt="Operator panel"></span>
+      </div>
+      <div>
+        <h3 class="s03-sat__name">Operator HMI</h3>
+        <p class="s03-sat__tech"><i class="s03-lamp" aria-hidden="true"></i>CODESYS WebVisu</p>
+      </div>
+    </article>
+
+    <div class="s03-plc panel panel--ink">
+      <span class="s03-plc__logo"><img src="assets/logos/codesys.png" alt="CODESYS logo"></span>
+      <span class="s03-plc__obj tilt"><img src="assets/ai/plc.png" alt="PLC"></span>
+      <h3 class="s03-plc__name">Soft-PLC</h3>
+      <ul class="s03-plc__tags">
+        <li>IEC 61131-3</li><li>PackML</li><li>SoftMotion</li>
+      </ul>
+      <p class="s03-plc__rule"><span class="s03-plc__ai">AI advises.</span> <span class="s03-plc__who">The PLC</span> <span class="hl s03-hl">decides.</span></p>
+    </div>
+
+    <!-- Links: the upper lane leaves the PLC, the lower lane enters it; the AI links have one inbound lane.
+         Each lane's run clips its pulses: they come out of one box and fade into the arrow head. -->
+    <div class="s03-link s03-link--twin" data-s03="1">
+      <i class="s03-step" data-step="1" aria-hidden="true"></i>
+      <span class="s03-lbl s03-lbl--top">Setpoints</span>
+      <div class="s03-lane s03-lane--a s03-lane--rtl"><i class="s03-lane__ghost"></i><i class="s03-lane__line"></i><span class="s03-lane__run"><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i></span><i class="s03-lane__head"></i></div>
+      <div class="s03-lane s03-lane--b s03-lane--ltr"><i class="s03-lane__ghost"></i><i class="s03-lane__line"></i><span class="s03-lane__run"><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i></span><i class="s03-lane__head"></i></div>
+      <span class="s03-lbl s03-lbl--bot">Feedback</span>
+    </div>
+
+    <div class="s03-link s03-link--cam" data-s03="2">
+      <i class="s03-step" data-step="2" aria-hidden="true"></i>
+      <span class="s03-lbl s03-lbl--top">Part type</span>
+      <div class="s03-lane s03-lane--c s03-lane--rtl"><i class="s03-lane__ghost"></i><i class="s03-lane__line"></i><span class="s03-lane__run"><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i></span><i class="s03-lane__head"></i></div>
+      <span class="s03-lbl s03-lbl--bot">Pose</span>
+    </div>
+
+    <div class="s03-link s03-link--thx" data-s03="3">
+      <i class="s03-step" data-step="3" aria-hidden="true"></i>
+      <span class="s03-lbl s03-lbl--top">Quality</span>
+      <div class="s03-lane s03-lane--c s03-lane--rtl"><i class="s03-lane__ghost"></i><i class="s03-lane__line"></i><span class="s03-lane__run"><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i></span><i class="s03-lane__head"></i></div>
+      <span class="s03-lbl s03-lbl--bot">Alarm advice</span>
+    </div>
+
+    <div class="s03-link s03-link--hmi" data-s03="4">
+      <i class="s03-step" data-step="4" aria-hidden="true"></i>
+      <span class="s03-lbl s03-lbl--top">View</span>
+      <div class="s03-lane s03-lane--a s03-lane--rtl"><i class="s03-lane__ghost"></i><i class="s03-lane__line"></i><span class="s03-lane__run"><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i></span><i class="s03-lane__head"></i></div>
+      <div class="s03-lane s03-lane--b s03-lane--ltr"><i class="s03-lane__ghost"></i><i class="s03-lane__line"></i><span class="s03-lane__run"><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i><i class="s03-pulse"></i></span><i class="s03-lane__head"></i></div>
+      <span class="s03-lbl s03-lbl--bot">Commands</span>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,100 @@
+<section class="slide" data-slide="18" data-state="Completing" data-steps="3" data-title="Scenarios">
+
+  <header class="s18-head">
+    <h2 class="h-display h-m s18-title">Four faults. <span class="hl">Zero parts lost.</span></h2>
+    <span class="chip chip--tick is-ok s18-chip" data-val="EXECUTE">
+      <span class="chip__name">GVL_Bridge.eState</span><span class="chip__val">EXECUTE</span>
+    </span>
+  </header>
+
+  <!-- One recording per fault: the operator HMI | the robot (video-src/tools/fault_variants.py). The build inlines
+       each assets/video/fault-scenario-<fault>.timing.json as data-timing; the slide JS drives the strip and the chip
+       from it. data-s18-pending = the .mp4 is not rendered yet: the slide never requests it (no console error) and
+       shows the poster. Delete data-s18-pending once the file exists. -->
+  <figure class="video-frame s18-video">
+    <video class="vid s18-vid" data-src="assets/video/fault-scenario-estop.mp4"
+           poster="assets/video/fault-scenario-estop.jpg" muted playsinline loop
+           aria-label="E-stop: the operator recovers the cell on the HMI while the robot stops and restarts"></video>
+    <video class="vid s18-vid" data-step="1" data-src="assets/video/fault-scenario-door.mp4"
+           poster="assets/video/fault-scenario-door.jpg" muted playsinline loop
+           aria-label="Door open: the operator recovers the cell on the HMI while the robot stops and restarts"></video>
+    <video class="vid s18-vid" data-step="2" data-src="assets/video/fault-scenario-bridge.mp4"
+           poster="assets/video/fault-scenario-bridge.jpg" muted playsinline loop
+           aria-label="Bridge lost: the operator recovers the cell on the HMI while the robot stops and restarts"></video>
+    <video class="vid s18-vid" data-step="3" data-src="assets/video/fault-scenario-binfull.mp4"
+           poster="assets/video/fault-scenario-binfull.jpg" muted playsinline loop
+           aria-label="Bin full: the cell waits, the bin is emptied and the cell resumes by itself"></video>
+    <figcaption class="video-frame__cap s18-cap">Operator on the HMI</figcaption>
+  </figure>
+
+  <!-- the recovery of the shown fault: one variant per fault, the latest one switched on wins.
+       data-ev = the event in the timing file that lights the step; data-seg = the eState level after it. -->
+  <div class="s18-strip">
+
+    <ol class="sv" data-kind="abort">
+      <li class="st st--alarm" data-ev="fault" data-seg="alarm"><b class="st__name">Alarm</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Aborted</span></li>
+      <li class="st st--ai" data-ev="advice" data-seg="alarm"><b class="st__name">AI advice</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__text">“Release the emergency stop”<svg class="ic st__ok" aria-hidden="true"><use href="assets/icons/icons.svg#check"/></svg></span></li>
+      <li class="st" data-ev="ack" data-seg="alarm"><b class="st__name">Acknowledge</b><i class="st__line"><i></i></i><i class="st__dot"></i></li>
+      <li class="st" data-ev="clear" data-seg="off"><b class="st__name">Clear</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Stopped</span></li>
+      <li class="st" data-ev="reset" data-seg="off"><b class="st__name">Reset</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Idle</span></li>
+      <li class="st st--run" data-ev="start" data-seg="ok"><b class="st__name">Start</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Execute<span class="st__op"> · operator <b data-s18-live>31</b> s</span></span></li>
+    </ol>
+
+    <ol class="sv" data-kind="abort" data-step="1">
+      <li class="st st--alarm" data-ev="fault" data-seg="alarm"><b class="st__name">Alarm</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Aborted</span></li>
+      <li class="st st--ai" data-ev="advice" data-seg="alarm"><b class="st__name">AI advice</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__text">“Close the safety door”<svg class="ic st__ok" aria-hidden="true"><use href="assets/icons/icons.svg#check"/></svg></span></li>
+      <li class="st" data-ev="ack" data-seg="alarm"><b class="st__name">Acknowledge</b><i class="st__line"><i></i></i><i class="st__dot"></i></li>
+      <li class="st" data-ev="clear" data-seg="off"><b class="st__name">Clear</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Stopped</span></li>
+      <li class="st" data-ev="reset" data-seg="off"><b class="st__name">Reset</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Idle</span></li>
+      <li class="st st--run" data-ev="start" data-seg="ok"><b class="st__name">Start</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Execute<span class="st__op"> · operator <b data-s18-live>31</b> s</span></span></li>
+    </ol>
+
+    <ol class="sv" data-kind="abort" data-step="2">
+      <li class="st st--alarm" data-ev="fault" data-seg="alarm"><b class="st__name">Alarm</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Aborted</span></li>
+      <li class="st st--ai" data-ev="advice" data-seg="alarm"><b class="st__name">AI advice</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__text">“Check the robot”<small class="st__qual">(following error)</small><svg class="ic st__ok" aria-hidden="true"><use href="assets/icons/icons.svg#check"/></svg></span></li>
+      <li class="st" data-ev="ack" data-seg="alarm"><b class="st__name">Acknowledge</b><i class="st__line"><i></i></i><i class="st__dot"></i></li>
+      <li class="st" data-ev="clear" data-seg="off"><b class="st__name">Clear</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Stopped</span></li>
+      <li class="st" data-ev="reset" data-seg="off"><b class="st__name">Reset</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Idle</span></li>
+      <li class="st st--run" data-ev="start" data-seg="ok"><b class="st__name">Start</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Execute<span class="st__op"> · operator <b data-s18-live>30</b> s</span></span></li>
+    </ol>
+
+    <ol class="sv sv--suspend" data-kind="suspend" data-step="3">
+      <li class="st st--warn" data-ev="fault" data-seg="warn"><b class="st__name">Alarm</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Suspended</span></li>
+      <li class="st st--ai" data-ev="advice" data-seg="warn"><b class="st__name">AI advice</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__text">“Empty the full bin”<svg class="ic st__ok" aria-hidden="true"><use href="assets/icons/icons.svg#check"/></svg></span></li>
+      <li class="st" data-ev="empty" data-seg="warn"><b class="st__name">Empty full bins</b><i class="st__line"><i></i></i><i class="st__dot"></i></li>
+      <li class="st st--run" data-ev="unsuspend" data-seg="ok"><b class="st__name">Resumes by itself</b><i class="st__line"><i></i></i><i class="st__dot"></i><span class="st__state">Execute<span class="st__op"> · operator <b data-s18-live>11</b> s</span></span></li>
+    </ol>
+
+    <i class="s18-playhead" aria-hidden="true"></i>
+  </div>
+
+  <div class="s18-faults">
+    <div class="s18-faults__head">
+      <span class="label">Automated test</span>
+      <span class="label">Back in Execute</span>
+    </div>
+    <ol class="s18-list">
+      <li class="fault fault--0" data-step="0" data-step-mode="highlight" data-goto-step="0">
+        <span class="fault__tile"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#estop"/></svg></span>
+        <span class="fault__body"><span class="fault__name">E-stop</span><span class="fault__meta"><i class="pdot pdot--alarm"></i>P1 · Abort</span></span>
+        <span class="fault__time"><span class="fault__num" data-count-to="6" data-count-style="roll">6</span><small>s</small></span>
+      </li>
+      <li class="fault fault--1" data-step="1" data-step-mode="highlight" data-goto-step="1">
+        <span class="fault__tile"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#door"/></svg></span>
+        <span class="fault__body"><span class="fault__name">Door open</span><span class="fault__meta"><i class="pdot pdot--alarm"></i>P1 · Abort</span></span>
+        <span class="fault__time"><span class="fault__num" data-count-to="9" data-count-style="roll">9</span><small>s</small></span>
+      </li>
+      <li class="fault fault--2" data-step="2" data-step-mode="highlight" data-goto-step="2">
+        <span class="fault__tile"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#bridge"/></svg></span>
+        <span class="fault__body"><span class="fault__name">Bridge lost</span><span class="fault__meta"><i class="pdot pdot--alarm"></i>P1 · Abort</span></span>
+        <span class="fault__time"><span class="fault__num" data-count-to="6" data-count-style="roll">6</span><small>s</small></span>
+      </li>
+      <li class="fault fault--3" data-step="3" data-step-mode="highlight" data-goto-step="3">
+        <span class="fault__tile"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#bin"/></svg></span>
+        <span class="fault__body"><span class="fault__name">Bin full</span><span class="fault__meta"><i class="pdot pdot--warn"></i>P3 · Suspend</span></span>
+        <span class="fault__time"><span class="fault__num" data-count-to="16" data-count-style="roll">16</span><small>s</small></span>
+      </li>
+    </ol>
+  </div>
+
+</section>

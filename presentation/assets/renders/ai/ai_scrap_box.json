@@ -1,0 +1,46 @@
+{
+  "image": "ai_scrap_box_overlay.png",
+  "size_px": [
+    1280,
+    1280
+  ],
+  "note": "the detector ran on the 640x640 window; pixels here are x2",
+  "label": "probiotic_box",
+  "plc_class": 0,
+  "confidence": 0.923,
+  "box_xyxy_px": [
+    458,
+    434,
+    800,
+    787
+  ],
+  "mask_centroid_px": [
+    630,
+    611
+  ],
+  "pick_point_px": [
+    661,
+    610
+  ],
+  "yaw_arrow_tip_px": [
+    781,
+    660
+  ],
+  "pick_belt_mm": {
+    "x": 300.1,
+    "y": 11.8,
+    "theta_deg": -20.2
+  },
+  "truth_belt_mm": {
+    "x": 300.0,
+    "y": 10.2,
+    "theta_deg": -20.0,
+    "quality": "scrap"
+  },
+  "window_in_full_frame_px": [
+    339,
+    40,
+    979,
+    680
+  ]
+}

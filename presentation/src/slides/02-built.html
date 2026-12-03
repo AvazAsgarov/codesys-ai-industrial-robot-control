@@ -1,0 +1,69 @@
+<section class="slide" data-slide="02" data-state="Starting" data-steps="0" data-title="What we built">
+
+  <h2 class="h-display h-m s02-title">
+    <span class="ln"><span style="--d:.05s">A <span class="hl" style="--hl-d:.62s">PLC</span> sorts</span></span>
+    <span class="ln"><span style="--d:.13s">a moving line.</span></span>
+  </h2>
+
+  <!-- What the cell handles: 3 part types x 3 qualities (the real cutouts), and the six bins.
+       Hover a part (or a bin, or a run row): data-link lights its bin, every part that goes there and,
+       for A/B/C, that bin's row of the 20-minute run. The letters follow F_SelectBin (plc/src/Process):
+       ok -> its type bin (GVL_Params.aClassToBin: box A, jar B, can C), Rework -> R, Scrap -> S;
+       no vision / low confidence -> Q. -->
+  <div class="panel panel--lg s02-sort rv" style="--d:.2s">
+    <div class="s02-parts" role="img" aria-label="Box, jar and can, each ok, with a rework stain and with a scrap burn. Ok parts go to bin A, B or C by type, rework parts to R, scrap parts to S.">
+      <span class="label s02-q">Ok</span><span class="label s02-q">Rework</span><span class="label s02-q">Scrap</span>
+      <span class="s02-tile" data-link="A" style="--i:0"><img src="assets/renders/parts/cutouts/box_ok.png" alt=""><b class="s02-tag">A</b></span>
+      <span class="s02-tile" data-link="R" style="--i:1"><img src="assets/renders/parts/cutouts/box_rework.png" alt=""><b class="s02-tag">R</b></span>
+      <span class="s02-tile" data-link="S" style="--i:2"><img src="assets/renders/parts/cutouts/box_scrap.png" alt=""><b class="s02-tag">S</b></span>
+      <span class="s02-tile" data-link="B" style="--i:3"><img src="assets/renders/parts/cutouts/jar_ok.png" alt=""><b class="s02-tag">B</b></span>
+      <span class="s02-tile" data-link="R" style="--i:4"><img src="assets/renders/parts/cutouts/jar_rework.png" alt=""><b class="s02-tag">R</b></span>
+      <span class="s02-tile" data-link="S" style="--i:5"><img src="assets/renders/parts/cutouts/jar_scrap.png" alt=""><b class="s02-tag">S</b></span>
+      <span class="s02-tile" data-link="C" style="--i:6"><img src="assets/renders/parts/cutouts/can_ok.png" alt=""><b class="s02-tag">C</b></span>
+      <span class="s02-tile" data-link="R" style="--i:7"><img src="assets/renders/parts/cutouts/can_rework.png" alt=""><b class="s02-tag">R</b></span>
+      <span class="s02-tile" data-link="S" style="--i:8"><img src="assets/renders/parts/cutouts/can_scrap.png" alt=""><b class="s02-tag">S</b></span>
+    </div>
+    <!-- the sort, drawn like slide 08's tree: ok fans out to its type bin, rework and scrap drop to R and S
+         (card px: column centres 104 / 258 / 412, bin centres 68 / 144 / 220 / 296 / 372 / 448) -->
+    <svg class="s02-wires" viewBox="0 0 516 80" aria-hidden="true">
+      <path data-link="A" d="M104 2V27Q104 36 95 36H77Q68 36 68 45V76"/>
+      <path data-link="B" d="M104 2V27Q104 36 113 36H135Q144 36 144 45V76"/>
+      <path data-link="C" d="M104 2V27Q104 36 113 36H211Q220 36 220 45V76"/>
+      <path data-link="R" d="M258 2V27Q258 36 267 36H287Q296 36 296 45V76"/>
+      <path data-link="S" d="M412 2V27Q412 36 403 36H381Q372 36 372 45V76"/>
+      <circle cx="104" cy="2" r="4"/><circle cx="258" cy="2" r="4"/><circle cx="412" cy="2" r="4"/>
+    </svg>
+    <div class="s02-bins" role="img" aria-label="Six bins: A, B, C, Rework, Scrap and Quarantine">
+      <div class="bin-glyph" data-link="A" title="Box" style="--j:0"><b>A</b></div>
+      <div class="bin-glyph" data-link="B" title="Jar" style="--j:1"><b>B</b></div>
+      <div class="bin-glyph" data-link="C" title="Can" style="--j:2"><b>C</b></div>
+      <div class="bin-glyph" data-link="R" title="Rework" style="--j:3"><b>R</b></div>
+      <div class="bin-glyph" data-link="S" title="Scrap" style="--j:4"><b>S</b></div>
+      <div class="bin-glyph" data-link="Q" title="Quarantine" style="--j:5"><b>Q</b></div>
+    </div>
+  </div>
+
+  <figure class="video-frame rv s02-video" style="--d:.1s">
+    <video class="vid" data-src="assets/video/full-run.mp4" poster="assets/video/full-run.jpg"
+      muted playsinline loop data-autoplay
+      aria-label="A run of the cell on the soft-PLC: the robot picks parts from the moving belt and drops them into the bins"></video>
+  </figure>
+
+  <!-- The 20-minute live run (docs/verification.md, section 4: started from the HMI, YOLOE vision):
+       87 captured, 78 sorted (A 30 / B 23 / C 25), 0 wrong, 0 missed, 0 lost. One dot per part, by bin;
+       the dots fill as the number rolls (02-built.js follows the engine's count: same delay, length, ease). -->
+  <div class="panel panel--lg panel--lime s02-run rv" style="--d:.32s">
+    <span class="s02-num" data-count-to="78" data-count-style="roll" data-count-delay="750" data-count-dur="1900">78</span>
+    <div class="s02-run__text">
+      <p class="s02-cap">sorted in a 20-minute live run</p>
+      <p class="s02-zero">0 wrong · 0 missed · 0 lost</p>
+    </div>
+    <div class="s02-dots" role="img" aria-label="78 parts: 30 in bin A, 23 in bin B, 25 in bin C">
+      <div class="s02-row" data-link="A"><b>A</b><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="s02-row" data-link="B"><b>B</b><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="s02-row" data-link="C"><b>C</b><span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0)</p>
+</section>

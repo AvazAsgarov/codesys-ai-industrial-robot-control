@@ -1,0 +1,171 @@
+/* 10 HMI: Overview. The operator (left column, mirrored so he faces the screen) and the Overview page in a
+   device frame. Stage px: title 96,72 · operator 78..445 x 346..1000 (scale .545: feet on y 981, kiosk ends at 424) · device 440..1824 x
+   192..981, screen 1360 x 765 inside a 12 px ink bezel.
+   The page zooms per step (.s10-zoom, transform set by the JS); the veil (dim, holes, lime rings) lives in
+   the zoomed layer, so it stays on the page while the camera moves. The callouts (.s10-pins, slide 17's
+   label style) sit above it, unscaled, placed by the JS for their own step's view. */
+
+/* ---------- title row ---------- */
+[data-slide="10"] .s10-title {
+  position: absolute; left: 96px; top: 72px; margin: 0;
+  white-space: nowrap;
+}
+[data-slide="10"] .s10-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+[data-slide="10"] .s10-badge { position: absolute; left: 850px; top: 88px; }
+
+/* ---------- the operator ---------- */
+[data-slide="10"] .s10-op {
+  position: absolute; left: 78px; top: 346px; width: 367px; height: 654px;
+}
+[data-slide="10"] .s10-op .tilt { position: absolute; inset: 0; }
+[data-slide="10"] .s10-op__fig {
+  display: block; width: 100%; height: 100%; max-width: none; max-height: none;
+  transform: scaleX(-1);
+}
+[data-slide="10"] .s10-op__shadow {
+  position: absolute; left: 4px; right: 12px; bottom: 14px; height: 34px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .30), rgba(12, 12, 13, 0));
+}
+
+/* ---------- device frame ---------- */
+[data-slide="10"] .s10-device {
+  position: absolute; left: 440px; top: 192px; margin: 0;
+  width: 1384px; height: 789px; box-sizing: border-box; padding: 12px;
+  border-radius: var(--r-lg); background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(250, 249, 245, .10), 0 2px 4px rgba(12, 12, 13, .08), 0 30px 60px -30px rgba(12, 12, 13, .55);
+}
+[data-slide="10"] .s10-screen {
+  position: relative; width: 1360px; height: 765px;
+  border-radius: 18px; background: var(--paper);
+}
+/* the clip lives on its own layer, so the callouts above it may reach the bezel */
+[data-slide="10"] .s10-screen::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(12, 12, 13, .18);
+}
+[data-slide="10"] .s10-zoomclip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+[data-slide="10"] .s10-zoom { position: absolute; inset: 0; }
+[data-slide="10"] .s10-zoom {
+  --z: 1;
+  transform-origin: 0 0;
+  transition: transform 1s var(--ease-out);
+}
+[data-slide="10"] .s10-shot {
+  display: block; width: 100%; height: 100%; max-width: none; max-height: none;
+}
+
+/* ---------- veil: dim with holes, a lime ring per hole ---------- */
+[data-slide="10"] .s10-veil {
+  position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  overflow: visible; pointer-events: none;
+}
+[data-slide="10"] .s10-dim { fill: var(--veil); opacity: 0; transition: opacity .5s ease; }
+[data-slide="10"] .s10-ring {
+  fill: none; stroke: var(--lime); stroke-width: calc(3.5px / var(--z)); opacity: 0;
+  transition: opacity .3s ease;
+}
+[data-slide="10"] .s10-zoom.has-focus :is(.s10-dim, .s10-ring) { opacity: 1; }
+[data-slide="10"] :is(.s10-hole, .s10-ring) {
+  transition: x .62s var(--ease-snap), y .62s var(--ease-snap),
+              width .62s var(--ease-snap), height .62s var(--ease-snap), opacity .3s ease;
+}
+[data-slide="10"] .no-anim,
+[data-slide="10"] .s10-zoom.no-anim * { transition: none !important; }
+
+/* ---------- live HMI buttons (step 3) ---------- */
+[data-slide="10"] .s10-hits { position: absolute; inset: 0; pointer-events: none; }
+[data-slide="10"] .s10-hit {
+  position: absolute; margin: 0; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; cursor: pointer; pointer-events: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slide="10"][data-at="3"] .s10-hit { pointer-events: auto; }
+[data-slide="10"] .s10-hit:hover { box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .38); }
+[data-slide="10"] .s10-fx {
+  position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  background: var(--lime); box-shadow: inset 0 0 0 2px var(--ink); mix-blend-mode: multiply; opacity: 0;
+}
+
+/* ---------- callouts (slide 17's label style) ---------- */
+[data-slide="10"] .s10-pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+[data-slide="10"] .s10-pin {
+  --r: 16px;
+  position: absolute; left: var(--x); top: var(--y); width: 0; height: 0;
+  opacity: 0; transition: opacity .2s linear;
+}
+[data-slide="10"] .s10-pin.is-current { opacity: 1; transition-delay: .35s; }
+[data-slide="10"] .s10-pin__dot {
+  position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1);
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2); box-sizing: border-box; border-radius: 50%;
+  border: 5px solid var(--lime); z-index: 2;
+  box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink), 0 4px 12px rgba(12, 12, 13, .30);
+}
+[data-slide="10"] .s10-pin__dot::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  border: 2px solid var(--lime); opacity: 0;
+}
+[data-slide="10"] .s10-pin__line { position: absolute; background: var(--ink); }
+[data-slide="10"] .s10-pin__card {
+  position: absolute; white-space: nowrap;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 11px 16px 12px; border-radius: 14px; background: var(--paper);
+  box-shadow: 0 1px 2px rgba(12, 12, 13, .10), 0 12px 28px rgba(12, 12, 13, .20);
+}
+[data-slide="10"] .s10-pin__name { font: 400 24px/1.1 var(--f-text); letter-spacing: -.01em; color: var(--ink-2); }
+[data-slide="10"] .s10-pin__name b { font-weight: 650; color: var(--ink); margin-right: 3px; }
+[data-slide="10"] .s10-pin__card code {
+  display: flex; align-items: center; gap: 9px;
+  font: 500 18px/1 var(--f-mono); color: var(--ink-2);
+}
+[data-slide="10"] .s10-pin__card code > span { color: var(--muted); margin-right: -9px; }
+[data-slide="10"] .s10-pin__card em {
+  display: inline-block; font-style: normal; color: var(--lime); background: var(--ink);
+  border-radius: 999px; padding: 4px 10px;
+}
+[data-slide="10"] .s10-pin__card em:empty { display: none; }
+
+/* north / south: vertical leader, card left-aligned to the dot */
+[data-slide="10"] .s10-pin[data-dir="n"] .s10-pin__line { left: -1px; width: 2px; bottom: var(--r); height: var(--len); transform-origin: 50% 100%; }
+[data-slide="10"] .s10-pin[data-dir="n"] .s10-pin__card { bottom: calc(var(--len) + var(--r)); left: -22px; }
+[data-slide="10"] .s10-pin[data-dir="s"] .s10-pin__line { left: -1px; width: 2px; top: var(--r); height: var(--len); transform-origin: 50% 0; }
+[data-slide="10"] .s10-pin[data-dir="s"] .s10-pin__card { top: calc(var(--len) + var(--r)); left: -22px; }
+/* east / west: horizontal leader, card centred on the dot */
+[data-slide="10"] .s10-pin[data-dir="e"] .s10-pin__line { top: -1px; height: 2px; left: var(--r); width: var(--len); transform-origin: 0 50%; }
+[data-slide="10"] .s10-pin[data-dir="e"] .s10-pin__card { left: calc(var(--len) + var(--r)); top: 0; translate: 0 -50%; }
+[data-slide="10"] .s10-pin[data-dir="w"] .s10-pin__line { top: -1px; height: 2px; right: var(--r); width: var(--len); transform-origin: 100% 50%; }
+[data-slide="10"] .s10-pin[data-dir="w"] .s10-pin__card { right: calc(var(--len) + var(--r)); top: 0; translate: 0 -50%; }
+/* the command bar is the capture's last row: lift its card so it ends with the rings, inside the screen */
+[data-slide="10"] .s10-pin[data-at="cmdsL"] .s10-pin__card { translate: 0 calc(-50% - 14px); }
+
+/* the current step's callouts: dot pops, leader grows, card rises (after the camera has moved) */
+[data-slide="10"].is-active .s10-pin.is-current .s10-pin__dot {
+  animation: s10-dot .55s var(--ease-snap) backwards; animation-delay: calc(.4s + var(--i) * .16s);
+}
+[data-slide="10"].is-active .s10-pin.is-current .s10-pin__dot::after {
+  animation: s10-ring 2.4s var(--ease-out) infinite; animation-delay: calc(1.2s + var(--i) * .16s);
+}
+[data-slide="10"].is-active .s10-pin.is-current:is([data-dir="n"], [data-dir="s"]) .s10-pin__line {
+  animation: s10-grow-y .45s var(--ease-out) backwards; animation-delay: calc(.52s + var(--i) * .16s);
+}
+[data-slide="10"].is-active .s10-pin.is-current:is([data-dir="e"], [data-dir="w"]) .s10-pin__line {
+  animation: s10-grow-x .45s var(--ease-out) backwards; animation-delay: calc(.52s + var(--i) * .16s);
+}
+[data-slide="10"].is-active .s10-pin.is-current .s10-pin__card {
+  animation: s10-card .6s var(--ease-out) backwards; animation-delay: calc(.64s + var(--i) * .16s);
+}
+@keyframes s10-dot    { from { transform: scale(0); } }
+@keyframes s10-ring   { 0% { transform: scale(.85); opacity: .9; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes s10-grow-y { from { transform: scaleY(0); } }
+@keyframes s10-grow-x { from { transform: scaleX(0); } }
+@keyframes s10-card   { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- entrance ---------- */
+[data-slide="10"].is-active .s10-device { animation: s10-rise .9s var(--ease-out) .1s backwards; }
+[data-slide="10"].is-active .s10-op { animation: s10-rise .9s var(--ease-out) .26s backwards; }
+@keyframes s10-rise { from { opacity: 0; transform: translateY(28px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="10"] .s10-zoom { transition: none; }
+  [data-slide="10"].is-active :is(.s10-device, .s10-op) { animation: none; }
+  [data-slide="10"].is-active .s10-pin__dot::after { animation: none; }
+}

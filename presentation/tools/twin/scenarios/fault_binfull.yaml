@@ -1,0 +1,15 @@
+# live capture scenario (Part B, binfull): the p2_faults supply with seed 59; bins hold 3 parts; seed 59: B A A A A A B C ..., the first part passes unpicked, so the third placed part (Type A) fills the Type A bin
+name: fault_binfull
+seed: 59
+duration_s: 115.0
+bin_capacity: 3
+spawn:
+  pitch_mm: 1000
+  jitter_mm: 100
+  mix:
+  - 1
+  - 1
+  - 1
+  y_offset_mm: 50
+  theta_deg: 30
+faults: []

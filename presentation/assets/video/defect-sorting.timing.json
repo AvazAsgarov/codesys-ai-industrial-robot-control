@@ -1,0 +1,55 @@
+{
+  "video": "assets/video/defect-sorting.mp4",
+  "duration_s": 16.0,
+  "eTargetBin": [
+    [
+      0.0,
+      "Rework"
+    ],
+    [
+      8.0,
+      "Scrap"
+    ]
+  ],
+  "bin_counts_at": [
+    {
+      "t": 0.0,
+      "counts": {
+        "TypeA": 2,
+        "TypeB": 7,
+        "TypeC": 12,
+        "Rework": 6,
+        "Scrap": 0,
+        "Quarantine": 0
+      }
+    },
+    {
+      "t": 8.0,
+      "counts": {
+        "TypeA": 5,
+        "TypeB": 8,
+        "TypeC": 12,
+        "Rework": 7,
+        "Scrap": 1,
+        "Quarantine": 0
+      }
+    }
+  ],
+  "bin_changes": [
+    {
+      "t": 6.614,
+      "bin": "Rework",
+      "index": 3,
+      "from": 6,
+      "to": 7
+    },
+    {
+      "t": 14.489,
+      "bin": "Scrap",
+      "index": 4,
+      "from": 1,
+      "to": 2
+    }
+  ],
+  "source": "deck_quality_1: twin bin counters (PRG_Main.fbCell.aBins[i].uiCount follows them), video = recording - 355.0 (0-8 s), 409.97 (8-16 s)"
+}

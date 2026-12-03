@@ -1,0 +1,76 @@
+<section class="slide" data-slide="13" data-state="Execute" data-section="HMI" data-steps="3" data-title="HMI: Alarms + AI advice">
+
+  <header class="s13-top">
+    <h2 class="h-display h-m s13-title"><span class="ln"><span style="--d:.05s">When an alarm fires</span></span></h2>
+    <span class="logo-badge s13-badge rv-pop" style="--d:.45s"><img src="assets/logos/codesys.png" alt="CODESYS">WebVisu</span>
+  </header>
+
+  <!-- A storyboard of what the operator does, in crops of the Alarms page (assets/hmi/alarms.png, 1920 x 1080).
+       Each window shows one crop; the crop rectangles, the lamps, the row marks and the buttons are placed by
+       13-hmi-alarms.js from one table (MAP) in px of the capture, so a new capture only needs that table
+       re-measured. Step 1: the E-stop row lights, the cell aborts. Step 2: its advice lights, with its source
+       and confidence. Step 3: the operator acknowledges, maintenance clears, the cell goes to Stopped. -->
+  <ol class="s13-board">
+    <li class="s13-frame" data-f="1">
+      <div class="s13-cap"><b class="s13-num">1</b><h3>See the alarm</h3></div>
+      <div class="s13-win" data-crop="list">
+        <div class="s13-page">
+          <img src="assets/hmi/alarms.png" alt="HMI Alarms page, card P1 critical: Emergency stop pressed (lit), Safety door open, Twin bridge lost, Robot axis error, Following error fault, Joint feedback stale">
+        </div>
+      </div>
+      <div class="s13-foot">
+        <span class="chip chip--tick is-ok s13-state" data-val="EXECUTE">
+          <span class="chip__name">GVL_Bridge.eState</span><span class="chip__val">EXECUTE</span>
+        </span>
+      </div>
+    </li>
+
+    <li class="s13-frame" data-f="2">
+      <div class="s13-cap"><b class="s13-num">2</b><h3>Read the advice</h3></div>
+      <div class="s13-win s13-win--advice" data-crop="advice">
+        <div class="s13-page">
+          <img src="assets/hmi/alarms.png" alt="HMI Alarms page, card Advice for the alarm: Release the emergency stop (lit), Close the safety door, Check the twin bridge, Empty the full bin, Check the gripper, Check the camera, Check the robot, Call maintenance">
+        </div>
+      </div>
+      <!-- the advice's source and THX-02's confidence, as the HMI's cards "Advice from" and "THX-02 confidence" show them -->
+      <div class="s13-pair">
+        <div class="s13-win s13-win--card" data-crop="from">
+          <div class="s13-page">
+            <img src="assets/hmi/alarms.png" alt="Card Advice from: THX-02 (AI) lit, Rule (fallback)">
+          </div>
+        </div>
+        <div class="s13-win s13-win--card" data-crop="conf">
+          <div class="s13-page">
+            <img src="assets/hmi/alarms.png" alt="Card THX-02 confidence: 96 %">
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li class="s13-frame" data-f="3">
+      <div class="s13-cap"><b class="s13-num">3</b><h3>Recover the cell</h3></div>
+      <div class="s13-win s13-win--short" data-crop="handling">
+        <div class="s13-page">
+          <img src="assets/hmi/alarms.png" alt="HMI Alarms page, card Alarm handling: Acknowledge all, Clear, Abort, Empty full bins">
+        </div>
+      </div>
+      <div class="s13-well">
+        <div class="s13-who s13-who--op tilt" data-tilt="3" data-link="s13-ack">
+          <i class="s13-shadow" aria-hidden="true"></i>
+          <img class="s13-fig" src="assets/ai/operator.png" alt="Operator at the HMI panel">
+        </div>
+        <div class="s13-who s13-who--mt tilt" data-tilt="3" data-link="s13-clear">
+          <i class="s13-shadow" aria-hidden="true"></i>
+          <img class="s13-fig" src="assets/ai/maintenance.png" alt="Maintenance technician with a wrench at the robot arm">
+        </div>
+      </div>
+      <div class="s13-foot s13-names">
+        <span class="s13-name s13-name--op" data-link="s13-ack">Operator</span>
+        <span class="s13-name s13-name--mt" data-link="s13-clear">Maintenance</span>
+      </div>
+    </li>
+  </ol>
+
+  <i class="s13-arrow" data-a="1" aria-hidden="true"></i>
+  <i class="s13-arrow" data-a="2" aria-hidden="true"></i>
+</section>

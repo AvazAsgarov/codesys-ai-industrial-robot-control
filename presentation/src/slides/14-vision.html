@@ -1,0 +1,120 @@
+<section class="slide" data-slide="14" data-state="Execute" data-section="AI" data-steps="0" data-title="AI: Camera">
+  <div class="s14">
+
+    <h2 class="h-display h-m s14-title">
+      <span class="ln"><span>What the</span></span>
+      <span class="ln" style="--d:.08s"><span>camera sees</span></span>
+    </h2>
+
+    <!-- The benchmark: one test set of 951 rendered parts (seed 301) for every number on the slide -->
+    <div class="panel s14-score">
+      <span class="label s14-metric">mAP@0.5</span>
+      <div class="s14-hero-row">
+        <div class="stat s14-hero"><span class="stat__num" data-count-to="0.997" data-decimals="3" data-delay="250" data-dur="1400">0.997</span></div>
+        <div class="s14-why">
+          <span class="s14-notrain">No training</span>
+          <span class="label">6 reference renders<br>per class</span>
+        </div>
+      </div>
+      <ul class="s14-bars" aria-label="mAP at 0.5: visual prompts 0.997, text prompts 0.138, COCO YOLO 0.058">
+        <li class="s14-bar is-best" style="--v:.997;--i:0">
+          <span class="s14-bar__name">Visual prompts</span>
+          <span class="s14-bar__track"><i></i></span>
+        </li>
+        <li class="s14-bar" style="--v:.138;--i:1">
+          <span class="s14-bar__name">Text prompts</span>
+          <span class="s14-bar__track"><i></i><b data-count-to="0.138" data-delay="760" data-dur="900">0.138</b></span>
+        </li>
+        <li class="s14-bar" style="--v:.058;--i:2">
+          <span class="s14-bar__name">COCO YOLO</span>
+          <span class="s14-bar__track"><i></i><b data-count-to="0.058" data-delay="880" data-dur="900">0.058</b></span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="s14-tiles">
+      <div class="stat panel s14-tile">
+        <div class="s14-tile__num"><span class="stat__num" data-count-to="2.0" data-decimals="1" data-delay="450">2.0</span><span class="stat__unit">mm</span></div>
+        <p class="stat__cap">position error</p>
+        <span class="label">mean · 3.1 mm p95</span>
+      </div>
+      <div class="stat panel s14-tile">
+        <div class="s14-tile__num"><span class="stat__num" data-count-to="951" data-count-style="roll" data-delay="550">951</span></div>
+        <p class="stat__cap">rendered parts</p>
+        <span class="label">exact ground truth</span>
+      </div>
+    </div>
+
+    <!-- The inspection camera, recorded from the run (camera-eye-square.mp4, the slot's centre crop of
+         camera-eye.mp4, 20.8 s): three parts, each captured at PE1, then YOLOE's mask, box, class and pose, then
+         THX-02's verdict. The composition centres each part, so the crop keeps every label. -->
+    <figure class="video-frame s14-frame">
+      <video class="vid s14-vid" data-src="assets/video/camera-eye-square.mp4" poster="assets/video/camera-eye-square.jpg"
+        muted playsinline loop data-autoplay
+        aria-label="The inspection camera: a box, a jar and a can are captured at the photo-eye; YOLOE draws each mask, box and pick pose; THX-02 rates them Ok, Rework and Scrap"></video>
+
+      <!-- Video stage space (1920 x 1080), scaled and centred exactly like the video -->
+      <div class="s14-stage" aria-hidden="true">
+        <!-- ?static only: the video's hold on the ok box, rebuilt from the same AI data; the pose is the run's
+             recorded vision answer for part 11 (deck_quality_1: x 240.74, y -45.76, theta 15.25) as the video
+             prints it -->
+        <div class="s14-still">
+          <div class="s14-still__cam">
+            <img src="assets/renders/ai/cam_inspect_full_ok_box_2x.png" alt="">
+            <svg viewBox="0 0 2560 1440">
+              <path class="s14-still__dim" fill-rule="evenodd" d="M-400 -400H2960V1840H-400Z M678 80V1360H1958V80Z"/>
+              <g class="s14-still__marks">
+                <path class="s14-still__mask" d="M1277 660L1260 660L1251 664L1224 668L1223 670L1216 670L1215 672L1194 676L1193 678L1156 684L1155 686L1136 690L1135 692L1112 694L1105 698L1090 700L1079 706L1044 710L1037 714L1030 714L1025 718L1016 718L1006 722L1006 747L1008 748L1008 755L1012 760L1016 785L1022 796L1024 815L1030 828L1032 843L1034 844L1038 863L1040 864L1040 871L1046 884L1048 907L1054 916L1056 931L1062 942L1062 949L1064 950L1064 957L1070 970L1072 983L1078 990L1078 993L1090 1003L1099 1005L1112 1013L1133 1013L1142 1007L1155 1005L1158 1001L1163 1001L1170 997L1177 997L1190 989L1217 981L1226 975L1239 973L1248 967L1259 965L1264 961L1277 959L1292 951L1299 951L1310 945L1327 941L1347 929L1347 914L1341 899L1339 880L1335 873L1333 856L1331 855L1331 848L1325 833L1325 824L1323 823L1323 814L1317 799L1315 782L1309 769L1309 762L1303 747L1299 724L1293 711L1293 702L1291 701L1291 692L1285 677L1285 670Z"/>
+                <path class="s14-still__box" d="M998.9 675V651.9H1022M1332 651.9H1355.1V675M1355.1 999V1022.1H1332M1022 1022.1H998.9V999"/>
+                <path class="s14-still__yaw" d="M1203 837L1317.4 800"/>
+                <path class="s14-still__head" d="M1336 794L1320.9 811L1313.8 789Z"/>
+                <circle class="s14-still__pick" cx="1203" cy="837" r="15.1"/>
+                <circle class="s14-still__dot" cx="1203" cy="837" r="5.3"/>
+              </g>
+            </svg>
+          </div>
+          <span class="s14-still__at s14-still__at--cls"><span class="s14-still__cls">BOX <em>0.97</em></span></span>
+          <span class="s14-still__at s14-still__at--pose"><span class="s14-still__pose">x 240.7 y −45.8 mm θ 15.3°</span></span>
+          <span class="s14-still__at s14-still__at--verdict"><span class="s14-still__chip"><i></i><span><span class="s14-still__ns">GVL_Bridge.</span>stDecision.eQuality</span><span class="s14-still__ns">=</span><b>Ok</b></span></span>
+        </div>
+
+        <!-- The detector's scan over its 640 x 640 window, just before each mask (driven by the video clock) -->
+        <div class="s14-sweep"></div>
+      </div>
+
+      <div class="s14-cam"><span class="s14-cam__dot"></span>cam_inspect · PE1</div>
+      <div class="logo-badge s14-badge">
+        <img class="s14-badge__ul" src="assets/logos/ultralytics.png" alt="Ultralytics">
+        <b>YOLOE-26s</b>
+        <i class="s14-badge__sep" aria-hidden="true"></i>
+        <img class="s14-badge__ov" src="assets/logos/openvino.svg" alt="OpenVINO">
+        <span>CPU</span>
+      </div>
+
+      <!-- The video's three parts; the playing one fills with lime; a click jumps the video there -->
+      <div class="s14-cases" role="group" aria-label="Jump to a part in the video">
+        <button type="button" class="s14-case is-now" data-case="0">
+          <i class="s14-case__fill" aria-hidden="true"></i>
+          <img class="s14-case__img" src="assets/renders/parts/cutouts/box_ok.png" alt="">
+          <span class="s14-case__name">Box</span>
+          <span class="s14-case__q is-ok"><i aria-hidden="true"></i>Ok</span>
+        </button>
+        <button type="button" class="s14-case" data-case="1">
+          <i class="s14-case__fill" aria-hidden="true"></i>
+          <img class="s14-case__img" src="assets/renders/parts/cutouts/jar_rework.png" alt="">
+          <span class="s14-case__name">Jar</span>
+          <span class="s14-case__q is-warn"><i aria-hidden="true"></i>Rework</span>
+        </button>
+        <button type="button" class="s14-case" data-case="2">
+          <i class="s14-case__fill" aria-hidden="true"></i>
+          <img class="s14-case__img" src="assets/renders/parts/cutouts/can_scrap.png" alt="">
+          <span class="s14-case__name">Can</span>
+          <span class="s14-case__q is-alarm"><i aria-hidden="true"></i>Scrap</span>
+        </button>
+      </div>
+    </figure>
+
+  </div>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0) · Model: YOLOE (Ultralytics)</p>
+</section>

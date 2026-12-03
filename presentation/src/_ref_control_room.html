@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrial Robot Control System</title>
+
+<!-- Fonts: Saira (variable width + weight) for display/body, IBM Plex Mono for PLC tags and data -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+/* ===========================================
+   THEME TOKENS
+   Light ISA-101 control room. Colour is reserved for meaning:
+   orange = focus / the part in motion, green/amber/red = status,
+   navy = data (monitored values) and the school brand.
+   =========================================== */
+:root {
+    --canvas: #ECEEF1;
+    --panel: #FFFFFF;
+    --sunk: #F5F6F8;
+    --line: #D8DDE3;
+    --line-2: #C3CAD2;
+    --wire: #A6AFBA;
+
+    --ink: #14171C;
+    --ink-2: #444C56;
+    --ink-3: #5E6873;
+
+    --accent: #FF5A1F;          /* safety orange: primary accent */
+    --accent-ink: #C4410E;      /* orange for small text on white */
+    --accent-tint: #FFEDE4;
+
+    --navy: #29416F;            /* BHOS navy: used sparingly (brand, data values) */
+    --navy-tint: #EAEFF7;
+
+    --run: #1F9D57;             /* running / ok */
+    --run-tint: #E3F3EA;
+    --warn: #E3A008;            /* warning / rework */
+    --warn-tint: #FDF3D9;
+    --alarm: #D2263B;           /* alarm / scrap */
+
+    --f-display: 'Saira', 'Segoe UI', sans-serif;
+    --f-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    --ease: cubic-bezier(.2, .75, .15, 1);     /* exponential-style ease out: precise, no bounce */
+    --ease-io: cubic-bezier(.65, 0, .35, 1);
+
+    --stage-bg: #E2E5E9;        /* letterbox colour around the 16:9 stage */
+    --slide-bg: var(--canvas);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   (viewport-base.css, included in full)
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   BASE TYPE + BROWSER SURFACES
+   =========================================== */
+body {
+    font-family: var(--f-display);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+::selection { background: var(--accent-tint); color: var(--ink); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* Slide canvas: process-grey with a 48px engineering grid that fades out toward the bottom-right */
+.slide {
+    background:
+        linear-gradient(180deg, rgba(255,255,255,.5) 0, rgba(255,255,255,0) 360px),
+        var(--canvas);
+}
+.slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(20,23,28,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20,23,28,.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: 0 0;
+    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 30% 20%, #000 0%, rgba(0,0,0,.35) 60%, transparent 100%);
+            mask-image: radial-gradient(ellipse 80% 90% at 30% 20%, #000 0%, rgba(0,0,0,.35) 60%, transparent 100%);
+    pointer-events: none;
+}
+
+/* Type scale (authored at 1920×1080) */
+.h-hero {
+    font-weight: 640;
+    font-stretch: 74%;
+    font-size: 156px;
+    line-height: .88;
+    letter-spacing: -.012em;
+    color: var(--ink);
+}
+.h-slide {
+    font-weight: 620;
+    font-stretch: 78%;
+    font-size: 100px;
+    line-height: .92;
+    letter-spacing: -.01em;
+    color: var(--ink);
+}
+.lede {
+    font-weight: 400;
+    font-stretch: 96%;
+    font-size: 38px;
+    line-height: 1.22;
+    color: var(--ink-2);
+}
+
+/* ===========================================
+   ENTRANCE MOTION (runs each time a slide becomes .visible)
+   One authored move per element type: wipe for headings, rise for blocks,
+   edge-draw for panels, lamps that light in sequence.
+   =========================================== */
+.rv {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .55s var(--ease), transform .7s var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.slide.visible .rv { opacity: 1; transform: none; }
+.slide.visible .opc.rv { transform: translate(14px, -50%); }
+.opc.rv { transform: translate(14px, calc(-50% + 14px)); }
+
+.wipe {
+    display: block;
+    clip-path: inset(-12% 100% -22% 0);
+    transition: clip-path .8s var(--ease);
+    transition-delay: var(--d, 0s);
+}
+.slide.visible .wipe { clip-path: inset(-12% -2% -22% 0); }
+
+/* Static mode (?static) and slides that are not shown: no transitions, final state */
+.is-static *, .is-static *::before, .is-static *::after { transition: none !important; animation: none !important; }
+.slide:not(.visible) * { transition: none !important; }
+
+/* ===========================================
+   SIGNATURE: PLC TAG CHIP
+   Reads like a monitored variable in CODESYS online mode:
+   lamp · namespace.variable = [value box]
+   =========================================== */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 4px 0 13px;
+    background: var(--panel);
+    border: 1px solid var(--line-2);
+    border-radius: 7px;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 17px;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(20,23,28,.06);
+}
+.tag .ns { color: var(--ink-3); font-weight: 400; }
+.tag .eq { color: var(--ink-3); font-weight: 400; margin: 0 -2px; }
+.tag .val {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: var(--navy-tint);
+    color: var(--navy);
+    font-weight: 600;
+    min-width: 2ch;
+    text-align: left;
+}
+.tag.sm { height: 32px; font-size: 15px; gap: 8px; padding: 0 3px 0 10px; border-radius: 6px; }
+.tag.sm .val { padding: 4px 8px; }
+
+/* value changed: brief orange flash, like a changed value on an online HMI */
+.val.flash { animation: valFlash .9s var(--ease); }
+@keyframes valFlash {
+    0%   { background: var(--accent); color: #fff; }
+    100% { background: var(--navy-tint); color: var(--navy); }
+}
+
+/* ===========================================
+   STATUS LAMPS (shape-coded as on ISA-101 screens)
+   run = circle, warn = triangle, alarm = diamond, off = hollow ring
+   =========================================== */
+.lamp {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--line-2);
+    transition: background .25s linear, box-shadow .25s linear;
+}
+.lamp.run   { background: var(--run); box-shadow: 0 0 0 4px rgba(31,157,87,.16); }
+.lamp.warn  { border-radius: 0; background: var(--warn); box-shadow: none;
+              clip-path: polygon(50% 0, 100% 92%, 0 92%); width: 14px; height: 13px; }
+.lamp.alarm { border-radius: 1px; background: var(--alarm); box-shadow: none;
+              transform: rotate(45deg) scale(.86); }
+.lamp.focus { background: var(--accent); box-shadow: 0 0 0 4px rgba(255,90,31,.18); }
+
+/* sequenced lamps light when their slide enters */
+.lamp.seq { transition-delay: var(--d, 0s); }
+.slide.visible .lamp.seq.to-run { background: var(--run); box-shadow: 0 0 0 4px rgba(31,157,87,.16); }
+
+/* ===========================================
+   PANELS: white faceplates with a thin status-coloured top edge
+   =========================================== */
+.panel {
+    position: absolute;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(20,23,28,.05), 0 24px 48px -28px rgba(20,23,28,.30);
+    overflow: hidden;
+}
+.edge {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 4px;
+    background: var(--line-2);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    transition: transform .9s var(--ease) .15s, background .3s linear;
+}
+.slide.visible .edge { transform: scaleX(1); }
+.edge.run { background: var(--run); }
+.edge.warn { background: var(--warn); }
+
+/* ===========================================
+   MACHINE BAR (persistent, inside the stage):
+   school mark · PackML state rail (deck progress) · slide counter · clock
+   =========================================== */
+.machine-bar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 80px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    padding: 0 96px;
+    background: rgba(255,255,255,.92);
+    border-top: 1px solid var(--line);
+    font-family: var(--f-mono);
+}
+.mb-mark {
+    width: 30px;
+    height: 44px;
+    margin-right: 30px;
+    background: url("../../deck-assets/brand/bhos-navy.png") no-repeat 0 50% / auto 44px;
+    flex: none;
+}
+.rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 40px;
+}
+.rail-cursor {
+    position: absolute;
+    top: 0; left: 0;
+    height: 40px;
+    width: 100px;
+    border-radius: 6px;
+    background: var(--accent);
+    box-shadow: 0 6px 16px -6px rgba(255,90,31,.55);
+    transition: transform .55s var(--ease), width .55s var(--ease);
+}
+.rs {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 40px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    transition: color .3s linear;
+}
+.rs::before {               /* state marker square */
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 1px;
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    transition: background .3s linear, box-shadow .3s linear;
+}
+.rs .sec { font-weight: 500; opacity: .85; }
+.rs.past { color: var(--ink-2); }
+.rs.past::before { background: var(--ink-2); box-shadow: none; }
+.rs.now { color: #fff; font-weight: 600; }
+.rs.now::before { background: #fff; box-shadow: none; }
+.rc {                        /* transition arrow between states */
+    position: relative;
+    width: 22px;
+    height: 1.5px;
+    background: var(--line-2);
+    flex: none;
+}
+.rc::after {
+    content: "";
+    position: absolute;
+    right: -1px; top: -3.5px;
+    border-left: 6px solid var(--line-2);
+    border-top: 4.25px solid transparent;
+    border-bottom: 4.25px solid transparent;
+}
+.rc.past { background: var(--ink-2); }
+.rc.past::after { border-left-color: var(--ink-2); }
+
+.mb-right { margin-left: auto; display: flex; align-items: center; gap: 28px; }
+.clock { font-size: 17px; color: var(--ink-3); letter-spacing: .02em; }
+.counter { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
+.counter .of { color: var(--ink-3); font-weight: 400; }
+
+/* ===========================================
+   SLIDE 1: TITLE
+   =========================================== */
+.s1 .bhos {
+    position: absolute;
+    left: 96px; top: 84px;
+    height: 70px;
+    width: auto;
+}
+.s1-copy {
+    position: absolute;
+    left: 96px; top: 238px;
+    width: 860px;
+}
+.s1 .h-hero .sq {
+    display: inline-block;
+    width: .15em; height: .15em;
+    margin-left: .1em;
+    background: var(--accent);
+    border-radius: 2px;
+    vertical-align: baseline;
+    transform: scale(0);
+    transition: transform .4s var(--ease) .95s;
+}
+.s1.visible .h-hero .sq { transform: none; }
+.s1 .lede { margin-top: 42px; width: 880px; }
+
+.s1-team {
+    position: absolute;
+    left: 96px; top: 784px;       /* last line sits on the twin panel's bottom edge */
+    width: 820px;
+}
+.names {
+    list-style: none;
+    display: flex;
+    gap: 0;
+    font-size: 30px;
+    font-weight: 560;
+    font-stretch: 92%;
+    color: var(--ink);
+    padding-top: 26px;
+    border-top: 1px solid var(--line-2);
+}
+.names li + li::before {
+    content: "";
+    display: inline-block;
+    width: 1px; height: 22px;
+    margin: 0 26px;
+    background: var(--line-2);
+    vertical-align: -2px;
+}
+.prog {
+    margin-top: 12px;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--ink-2);
+}
+
+/* twin faceplate */
+.twin {
+    left: 1000px; top: 84px;
+    width: 824px;
+    height: 804px;
+}
+.twin.rvp { opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease) .1s, transform .8s var(--ease) .1s; }
+.s1.visible .twin.rvp { opacity: 1; transform: none; }
+.panel-head {
+    position: absolute;
+    left: 0; right: 0; top: 4px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px 0 24px;
+    border-bottom: 1px solid var(--line);
+}
+.ph-title { font-size: 24px; font-weight: 600; font-stretch: 92%; }
+.ph-sub { margin-left: 14px; font-family: var(--f-mono); font-size: 15px; color: var(--ink-3); }
+.viewport {
+    position: absolute;
+    left: 0; top: 72px;
+    width: 824px; height: 600px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #F8F9FB 0%, #EEF1F4 100%);
+}
+.viewport img.render {
+    position: absolute;
+    max-width: none; max-height: none;
+    width: 1551px;          /* 1280 × 1.2118: crops the render to x 250-930, y 100-596 */
+    left: -303px;
+    top: -121px;
+    -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 81%);
+            mask-image: linear-gradient(180deg, #000 60%, transparent 81%);
+}
+.viewport svg.ovl { position: absolute; inset: 0; width: 824px; height: 600px; overflow: visible; }
+.ovl .det { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: square; }
+.ovl .lead { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.ovl .lead-dot { fill: var(--ink); }
+.ovl .draw { stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1s var(--ease) .9s; }
+.s1.visible .ovl .draw { stroke-dashoffset: 0; }
+.ovl .det-g { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1.35);
+              transition: opacity .3s linear 1.2s, transform .5s var(--ease) 1.2s; }
+.s1.visible .ovl .det-g { opacity: 1; transform: none; }
+.det-label {
+    position: absolute;
+    font-family: var(--f-mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    padding: 3px 7px;
+    border-radius: 3px 3px 3px 0;
+    opacity: 0;
+    transition: opacity .3s linear 1.45s;
+}
+.s1.visible .det-label { opacity: 1; }
+.viewport .callout { position: absolute; left: 24px; top: 24px; }
+
+.panel-foot {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 132px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line);
+}
+.pf-cell {
+    padding: 26px 24px 0;
+    border-left: 1px solid var(--line);
+}
+.pf-cell:first-child { border-left: 0; }
+.pf-cell .row { display: flex; align-items: center; gap: 12px; }
+.pf-cell b { font-size: 34px; font-weight: 640; font-stretch: 85%; line-height: 1; }
+.pf-cell span.sub { display: block; margin-top: 12px; font-family: var(--f-mono); font-size: 15px; color: var(--ink-3); }
+
+/* ===========================================
+   SLIDE 2: HOW IT WORKS (swimlane flow, packet travels the line)
+   =========================================== */
+.s-head {
+    position: absolute;
+    left: 96px; top: 84px;
+}
+.s-head .lede { margin-top: 18px; }
+.lanes { position: absolute; inset: 0; pointer-events: none; }
+.lane {
+    position: absolute;
+    left: 96px; width: 1728px;
+    height: 190px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(255,255,255,.42);
+}
+.lane-label {
+    position: absolute;
+    left: 24px; top: 0; bottom: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+.lane-label b { font-size: 28px; font-weight: 620; font-stretch: 88%; line-height: 1; }
+.lane-label .sub { font-family: var(--f-mono); font-size: 14px; color: var(--ink-3); line-height: 1.35; }
+.lane-label img { height: 26px; width: auto; border-radius: 3px; align-self: flex-start; }
+
+svg.wires { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+.wires .wire { fill: none; stroke: var(--wire); stroke-width: 3; stroke-linejoin: round; }
+.wires .trail { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.wires .packet rect { filter: drop-shadow(0 3px 6px rgba(255,90,31,.5)); }
+.wires .pk-label { font-family: var(--f-mono); font-size: 15px; font-weight: 500; fill: var(--ink-2); paint-order: stroke; stroke: var(--canvas); stroke-width: 5px; stroke-linejoin: round; transition: opacity .18s linear; }
+.opc {
+    position: absolute;
+    transform: translate(14px, -50%);
+    font-family: var(--f-mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--navy);
+    background: var(--navy-tint);
+    border: 1px solid #C9D4E6;
+    border-radius: 4px;
+    padding: 4px 8px;
+    white-space: nowrap;
+}
+
+.stn {
+    position: absolute;
+    width: 176px;
+    height: 128px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(20,23,28,.05), 0 14px 28px -20px rgba(20,23,28,.35);
+    overflow: hidden;
+}
+.stn .edge { transform: scaleX(1); background: var(--line); transition: background .25s linear; }
+.stn.active .edge { background: var(--accent); }
+.stn.done .edge { background: var(--run); }
+.stn.done.q-warn .edge { background: var(--warn); }
+.stn.done.q-alarm .edge { background: var(--alarm); }
+.stn .ico { position: absolute; left: 14px; top: 16px; width: 48px; height: 48px; color: var(--ink); transition: color .25s linear; }
+.stn.active .ico { color: var(--accent); }
+.stn .ico svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.stn .logo { position: absolute; right: 12px; top: 16px; height: 28px; width: auto; }
+.stn .logo.tall { height: 40px; top: 12px; }
+.stn .nm { position: absolute; left: 16px; bottom: 34px; font-size: 26px; font-weight: 620; font-stretch: 90%; line-height: 1; }
+.stn .id { position: absolute; left: 16px; bottom: 13px; font-family: var(--f-mono); font-size: 14px; color: var(--ink-3); }
+
+.readout {
+    position: absolute;
+    width: 176px;
+    display: flex;
+    justify-content: center;
+    transition: opacity .3s linear;
+}
+.readout.stale { opacity: .42; }
+.readout .tag { max-width: 176px; }
+
+.legend {
+    position: absolute;
+    right: 96px; top: 930px;
+    display: flex; gap: 28px; align-items: center;
+    font-family: var(--f-mono); font-size: 15px; color: var(--ink-3);
+}
+.legend span { display: inline-flex; align-items: center; gap: 9px; }
+
+/* ===========================================
+   SLIDE 3: THE HMI, EXPLAINED (stepped hotspots)
+   =========================================== */
+.shot {
+    position: absolute;
+    left: 96px; top: 228px;
+    width: 1216px; height: 684px;   /* 960×540 at 1.2667 */
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--line-2), 0 2px 4px rgba(20,23,28,.06), 0 40px 70px -40px rgba(20,23,28,.45);
+}
+.shot img.hmi { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; }
+.shot svg.spot { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; overflow: visible; }
+.spot .wash { fill: rgba(225,229,234,.80); }
+.spot .ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+.mk {
+    position: absolute;
+    width: 40px; height: 40px;
+    margin: -20px 0 0 -20px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    cursor: pointer;
+    transition: background .25s linear, color .25s linear, border-color .25s linear, transform .35s var(--ease);
+    box-shadow: 0 4px 10px -4px rgba(20,23,28,.35);
+}
+.mk.on { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.12); }
+
+.hs-list {
+    position: absolute;
+    left: 1360px; top: 228px;
+    width: 464px;
+    list-style: none;
+}
+.hs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 18px;
+    padding: 16px 0 16px;
+    border-top: 1px solid var(--line-2);
+    cursor: pointer;
+}
+.hs:last-child { border-bottom: 1px solid var(--line-2); }
+.hs .n {
+    width: 40px; height: 40px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    font-family: var(--f-mono); font-weight: 600; font-size: 18px;
+    color: var(--ink-3);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    transition: background .25s linear, color .25s linear, box-shadow .25s linear;
+}
+.hs .t {
+    align-self: center;
+    font-size: 30px; font-weight: 600; font-stretch: 90%; line-height: 1.1;
+    color: var(--ink-3);
+    transition: color .25s linear;
+}
+.hs .more {
+    grid-column: 2;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .45s var(--ease);
+}
+.hs .more > div { overflow: hidden; }
+.hs .more p { padding-top: 10px; font-size: 24px; line-height: 1.3; color: var(--ink-2); }
+.hs .more .tag { margin: 16px 0 6px; }
+.hs.on .n { background: var(--accent); color: #fff; box-shadow: none; }
+.hs.on .t { color: var(--ink); }
+.hs.on .more { grid-template-rows: 1fr; }
+.hs-cap {
+    position: absolute;
+    left: 1360px; top: 890px;
+    font-family: var(--f-mono); font-size: 15px; color: var(--ink-3);
+}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+    <!-- =====================================================
+         SLIDE 1 — TITLE  (PackML state: IDLE, ready to start)
+         ===================================================== -->
+    <section class="slide s1 active" data-state="IDLE" aria-label="Title">
+        <img class="bhos rv" style="--d:.05s" src="../../deck-assets/brand/bhos-navy.png" alt="Baku Higher Oil School">
+
+        <div class="s1-copy">
+            <h1 class="h-hero">
+                <span class="wipe" style="--d:.10s">Industrial</span>
+                <span class="wipe" style="--d:.22s">Robot Control</span>
+                <span class="wipe" style="--d:.34s">System<i class="sq"></i></span>
+            </h1>
+            <p class="lede rv" style="--d:.55s">A robot cell that sees, judges and sorts every part.</p>
+        </div>
+
+        <div class="s1-team rv" style="--d:.7s">
+            <ul class="names">
+                <li>Avaz Asgarov</li><li>Kazim Mammadli</li><li>Punhan Gulubayli</li>
+            </ul>
+            <p class="prog">Process Automation Engineering</p>
+        </div>
+
+        <!-- Hero: the digital twin as an HMI faceplate -->
+        <article class="panel twin rvp" aria-label="Digital twin of the robot cell">
+            <div class="edge run"></div>
+            <header class="panel-head">
+                <div><span class="ph-title">Digital twin</span><span class="ph-sub">MuJoCo · OPC UA</span></div>
+                <span class="tag sm"><i class="lamp run"></i><span><span class="ns">GVL_Bridge.</span>eState</span><span class="eq">=</span><span class="val">EXECUTE</span></span>
+            </header>
+            <div class="viewport">
+                <img class="render" src="twin-cutout.png" alt="MuJoCo render: the six-axis robot picks a can from the moving belt">
+                <svg class="ovl" viewBox="0 0 824 600" aria-hidden="true">
+                    <!-- leader from the callout to the gripper -->
+                    <path class="lead draw" d="M60 64 V372 H318"/>
+                    <circle class="lead-dot" cx="322" cy="372" r="5"/>
+                    <!-- YOLOE detection box (corner brackets) around the can on the belt -->
+                    <g class="det-g">
+                        <path class="det" d="M303 418 v-12 h12 M342 406 h12 v12 M354 466 v12 h-12 M315 478 h-12 v-12"/>
+                    </g>
+                </svg>
+                <span class="det-label" style="left:303px; top:380px;">can</span>
+                <span class="tag sm callout"><i class="lamp run"></i><span><span class="ns">GVL_Bridge.</span>ePickStep</span><span class="eq">=</span><span class="val" id="pickStep">Descend</span></span>
+            </div>
+            <footer class="panel-foot">
+                <div class="pf-cell"><div class="row"><i class="lamp seq to-run" style="--d:1.1s"></i><b>PLC</b></div><span class="sub">CODESYS · PackML</span></div>
+                <div class="pf-cell"><div class="row"><i class="lamp seq to-run" style="--d:1.35s"></i><b>HMI</b></div><span class="sub">Web visu · 4 pages</span></div>
+                <div class="pf-cell"><div class="row"><i class="lamp seq to-run" style="--d:1.6s"></i><b>AI</b></div><span class="sub">YOLOE · THX-02</span></div>
+            </footer>
+        </article>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 2 — HOW IT WORKS  (PackML state: EXECUTE)
+         Lanes, wires, stations and the packet are built by JS from one layout table.
+         ===================================================== -->
+    <section class="slide s2" data-state="STARTING" aria-label="How it works">
+        <div class="s-head">
+            <h2 class="h-slide"><span class="wipe" style="--d:.05s">From belt to bin</span></h2>
+            <p class="lede rv" style="--d:.3s">AI advises. The PLC decides.</p>
+        </div>
+        <div class="lanes rv" style="--d:.15s" id="lanes"></div>
+        <svg class="wires rv" style="--d:.25s" id="wires" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+        <div class="lanes" id="stations" style="pointer-events:none"></div>
+        <div class="legend rv" style="--d:.6s">
+            <span><i class="lamp run"></i>ok</span>
+            <span><i class="lamp warn"></i>rework</span>
+            <span><i class="lamp alarm"></i>scrap</span>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         SLIDE 3 — THE HMI, EXPLAINED  (PackML state: EXECUTE)
+         Step through 5 hotspots with arrow keys or clicks; #3.2 opens step 2.
+         ===================================================== -->
+    <section class="slide s3" data-state="EXECUTE" data-section="HMI" data-steps="5" aria-label="The HMI, explained">
+        <div class="s-head">
+            <h2 class="h-slide"><span class="wipe" style="--d:.05s">What the operator sees</span></h2>
+        </div>
+        <div class="shot rv" style="--d:.15s">
+            <img class="hmi" src="../../deck-assets/shots/hmi_overview_live.png" alt="Overview page of the CODESYS operator HMI">
+            <svg class="spot" viewBox="0 0 960 540" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <mask id="spotMask" maskUnits="userSpaceOnUse" x="0" y="0" width="960" height="540">
+                        <rect x="0" y="0" width="960" height="540" fill="#fff"/>
+                        <rect id="hole0" rx="7" fill="#000"/>
+                        <rect id="hole1" rx="7" fill="#000"/>
+                    </mask>
+                </defs>
+                <rect class="wash" x="0" y="0" width="960" height="540" mask="url(#spotMask)"/>
+                <rect id="ring0" class="ring" rx="7" vector-effect="non-scaling-stroke"/>
+                <rect id="ring1" class="ring" rx="7" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <div id="markers"></div>
+        </div>
+        <ol class="hs-list" id="hsList"></ol>
+        <p class="hs-cap rv" style="--d:.5s">Overview · 1 of 4 pages · role login with PIN</p>
+    </section>
+
+    <!-- =====================================================
+         MACHINE BAR — persistent deck chrome inside the stage
+         ===================================================== -->
+    <footer class="machine-bar" aria-label="Presentation progress">
+        <span class="mb-mark" role="img" aria-label="BHOS"></span>
+        <nav class="rail" id="rail">
+            <span class="rail-cursor" id="railCursor"></span>
+        </nav>
+        <div class="mb-right">
+            <span class="clock" id="clock">--:--:--</span>
+            <span class="counter"><span id="cNow">01</span><span class="of"> / </span><span id="cAll">03</span></span>
+        </div>
+    </footer>
+
+</main>
+</div>
+
+<script>
+/* ===========================================
+   HELPERS
+   =========================================== */
+const STATIC = new URLSearchParams(location.search).has('static');
+if (STATIC) document.documentElement.classList.add('is-static');
+const $ = (s, r = document) => r.querySelector(s);
+const pad2 = n => String(n).padStart(2, '0');
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+
+/* Set a monitored value; flash the value box when it changes ("tick") */
+function setVal(el, v) {
+    if (!el || el.textContent === String(v)) return;
+    el.textContent = v;
+    if (STATIC) return;
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+}
+
+/* Build a tag chip:  lamp · ns.var = value  */
+function tagHTML(ns, name, val, lamp = 'run', sm = true) {
+    return `<span class="tag${sm ? ' sm' : ''}"><i class="lamp ${lamp}"></i><span>${ns ? `<span class="ns">${ns}</span>` : ''}${name}</span><span class="eq">=</span><span class="val">${val}</span></span>`;
+}
+
+/* ===========================================
+   ICONS: one family, 48px grid, 2px stroke, round joins
+   =========================================== */
+const ICONS = {
+    conveyor: '<rect x="17" y="11" width="14" height="11" rx="1.5"/><path d="M11 26h26a5 5 0 0 1 0 10H11a5 5 0 0 1 0-10z"/><circle cx="11" cy="31" r="1.6"/><circle cx="37" cy="31" r="1.6"/><path d="M19 31h10"/>',
+    camera:   '<rect x="7" y="9" width="24" height="15" rx="2.5"/><circle cx="17" cy="16.5" r="4"/><path d="M31 13.5l8-3.5v13l-8-3.5"/><path d="M17 27v11" stroke-dasharray="2.5 3"/><path d="M9 41h16"/>',
+    vision:   '<path d="M7 16V8h8M33 8h8v8M41 32v8h-8M15 40H7v-8"/><rect x="17" y="18" width="14" height="12" rx="1.5"/><path d="M17 14h7"/>',
+    judge:    '<path d="M24 10v28M15 39h18M10 14h28"/><circle cx="24" cy="9" r="1.8"/><path d="M10 14l-5 11M10 14l5 11M38 14l-5 11M38 14l5 11"/><path d="M4.5 25h11a5.5 5.5 0 0 1-11 0zM32.5 25h11a5.5 5.5 0 0 1-11 0z"/>',
+    plc:      '<rect x="6" y="9" width="36" height="30" rx="2"/><path d="M18 9v30M30 9v30"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/><circle cx="24" cy="15" r="1.4" fill="currentColor"/><circle cx="36" cy="15" r="1.4" fill="currentColor"/><path d="M10 31h4M22 31h4M34 31h4M10 34h4M22 34h4M34 34h4"/>',
+    robot:    '<path d="M9 41h20M13 41v-5h12v5"/><circle cx="19" cy="31" r="3"/><path d="M20.4 28.4l6.2-12"/><circle cx="28" cy="14" r="3"/><path d="M30.8 15.2l7.2 4.6"/><path d="M38 20v5M34.5 27h7"/>',
+    bin:      '<path d="M8 22h32l-3.5 18h-25z"/><path d="M14 30h20"/><path d="M24 5v11M19.5 11.5L24 16l4.5-4.5"/>'
+};
+const icon = k => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg>`;
+
+/* ===========================================
+   SLIDE 2 — LAYOUT TABLE + PACKET ENGINE
+   =========================================== */
+const L = { laneTop: [300, 504, 708], laneH: 190, x0: 360, x1: 1824, tileW: 176, tileH: 128 };
+L.pitch = (L.x1 - L.x0) / 7;
+const colX = c => L.x0 + L.pitch * (c + .5);
+const lineY = lane => L.laneTop[lane] + 16 + L.tileH / 2;
+
+const LANES = [
+    { name: 'Digital twin', sub: 'physics · camera · robot', logo: '../../deck-assets/logos/mujoco.png' },
+    { name: 'Vision + AI',  sub: 'Python · OpenVINO on CPU' },
+    { name: 'Soft-PLC',     sub: 'CODESYS V3.5 · IEC 61131-3' }
+];
+const STATIONS = [
+    { lane: 0, col: 0, nm: 'Conveyor', id: 'CV-101',  ico: 'conveyor' },
+    { lane: 0, col: 1, nm: 'Camera',   id: 'PE-1 trigger', ico: 'camera' },
+    { lane: 1, col: 2, nm: 'YOLOE',    id: 'what · where', ico: 'vision', logo: '../../deck-assets/logos/ultralytics.png' },
+    { lane: 1, col: 3, nm: 'THX-02',   id: 'quality', ico: 'judge',  logo: '../../deck-assets/logos/huggingface.png' },
+    { lane: 2, col: 4, nm: 'PLC',      id: 'PackML', ico: 'plc',    logo: '../../deck-assets/logos/codesys.png', tall: true },
+    { lane: 0, col: 5, nm: 'Robot',    id: 'R-1 · 6 axes', ico: 'robot' },
+    { lane: 0, col: 6, nm: 'Bin',      id: 'BN-1…6', ico: 'bin' }
+];
+/* three parts cycle through the line; bin counts start where the HMI screenshot stands */
+const PARTS = [
+    { id: 27, cls: 'can', q: 'Ok',     qL: 'run',  bin: 'TypeC' },
+    { id: 28, cls: 'jar', q: 'Rework', qL: 'warn', bin: 'Rework' },
+    { id: 29, cls: 'box', q: 'Ok',     qL: 'run',  bin: 'TypeA' }
+];
+const BIN0 = { TypeA: 3, TypeB: 2, TypeC: 0, Rework: 1, Scrap: 0, Quarantine: 0 };
+const ROBOT_STEPS = ['StartTracking', 'Approach', 'Descend', 'Grip', 'Lift', 'MoveToBin', 'Release'];
+
+/* readout chip per station for a given part: [namespace, variable, value, lamp] */
+function readoutFor(k, p, binCount) {
+    switch (k) {
+        case 0: return ['', 'udiPartId', p.id, 'run'];
+        case 1: return ['', 'xPE1', 'TRUE', 'run'];
+        case 2: return ['', 'class', p.cls, 'run'];
+        case 3: return ['', 'eQuality', p.q, p.qL];
+        case 4: return ['', 'eBin', p.bin, p.qL];
+        case 5: return ['', 'step', 'Release', 'run'];
+        case 6: return ['', p.bin, binCount, p.qL];
+    }
+}
+
+const flow = { built: false };
+
+function buildFlow() {
+    const lanes = $('#lanes'), wires = $('#wires'), st = $('#stations');
+    lanes.innerHTML = LANES.map((l, i) => `
+        <div class="lane" style="top:${L.laneTop[i]}px">
+            <div class="lane-label">
+                <b>${l.name}</b>
+                ${l.logo ? `<img src="${l.logo}" alt="">` : ''}
+                <span class="sub">${l.sub}</span>
+            </div>
+        </div>`).join('');
+
+    /* orthogonal route through station centres, with rounded corners */
+    const P = [[352, lineY(0)]];
+    STATIONS.forEach((s, k) => {
+        const x = colX(s.col), y = lineY(s.lane);
+        if (k > 0) {
+            const prev = STATIONS[k - 1];
+            if (prev.lane !== s.lane) {
+                const mx = (colX(prev.col) + x) / 2;
+                P.push([mx, lineY(prev.lane)], [mx, y]);
+            }
+        }
+        P.push([x, y]);
+    });
+    const r = 12;
+    let d = `M${P[0][0]} ${P[0][1]}`;
+    for (let i = 1; i < P.length; i++) {
+        const [x, y] = P[i], nxt = P[i + 1], [px, py] = P[i - 1];
+        const turns = nxt && ((x - px) * (nxt[1] - y) - (y - py) * (nxt[0] - x)) !== 0;
+        if (turns) {
+            const ax = x - Math.sign(x - px) * r, ay = y - Math.sign(y - py) * r;
+            const bx = x + Math.sign(nxt[0] - x) * r, by = y + Math.sign(nxt[1] - y) * r;
+            d += ` L${ax} ${ay} Q${x} ${y} ${bx} ${by}`;
+        } else d += ` L${x} ${y}`;
+    }
+    wires.innerHTML = `
+        <path class="wire" d="${d}"/>
+        <path class="trail" id="trail" d="${d}"/>
+        <g class="packet" id="packet"><rect x="-11" y="-11" width="22" height="22" rx="3.5" fill="var(--accent)" stroke="#fff" stroke-width="2.5"/><text class="pk-label" id="pkLabel" x="-22" y="5" text-anchor="end"></text></g>`;
+    const path = $('#trail');
+    flow.path = path;
+    flow.len = path.getTotalLength();
+    path.style.strokeDasharray = `${flow.len} ${flow.len}`;
+
+    /* path length at each station centre (nearest sample) */
+    flow.at = STATIONS.map(s => {
+        const cx = colX(s.col), cy = lineY(s.lane);
+        let best = 0, bd = 1e9;
+        for (let l = 0; l <= flow.len; l += 1) {
+            const p = path.getPointAtLength(l), dd = (p.x - cx) ** 2 + (p.y - cy) ** 2;
+            if (dd < bd) { bd = dd; best = l; }
+        }
+        return best;
+    });
+
+    /* OPC UA marker on the rise from the PLC back to the robot */
+    const riseX = (colX(4) + colX(5)) / 2;
+    st.innerHTML = STATIONS.map((s, k) => {
+        const x = colX(s.col) - L.tileW / 2, y = L.laneTop[s.lane] + 16;
+        return `
+        <div class="stn rv" id="stn${k}" style="left:${x}px; top:${y}px; --d:${(.2 + k * .07).toFixed(2)}s">
+            <div class="edge"></div>
+            <div class="ico">${icon(s.ico)}</div>
+            ${s.logo ? `<img class="logo${s.tall ? ' tall' : ''}" src="${s.logo}" alt="">` : ''}
+            <div class="nm">${s.nm}</div>
+            <div class="id">${s.id}</div>
+        </div>
+        <div class="readout stale" id="ro${k}" style="left:${x}px; top:${y + L.tileH + 10}px"></div>`;
+    }).join('') + `<span class="opc rv" style="left:${riseX}px; top:${lineY(1)}px; --d:.7s">OPC UA</span>`;
+
+    /* timeline for one part: move entry→s0, dwell, move s0→s1, dwell ... dwell s6, rest */
+    const speed = .62, DWELL = 760, REST = 650;
+    const ph = []; let t = 0, from = 0;
+    flow.at.forEach((to, k) => {
+        const dur = Math.max(380, (to - from) / speed);
+        ph.push({ type: 'move', k, from, to, t0: t, dur }); t += dur;
+        ph.push({ type: 'dwell', k, at: to, t0: t, dur: DWELL }); t += DWELL;
+        from = to;
+    });
+    ph.push({ type: 'rest', t0: t, dur: REST }); t += REST;
+    flow.phases = ph; flow.T = t;
+    flow.built = true;
+}
+
+/* Render the flow at time t (ms). Pure function of t, so static frames are exact. */
+const flowState = { part: -1, arrived: -1, stepIdx: -1 };
+function renderFlow(t) {
+    const pi = Math.floor(t / flow.T) % PARTS.length, p = PARTS[pi];
+    const lt = t % flow.T;
+    const ph = flow.phases.find(q => lt >= q.t0 && lt < q.t0 + q.dur) || flow.phases[flow.phases.length - 1];
+    const u = Math.min(1, (lt - ph.t0) / ph.dur);
+
+    /* bin counts: base + parts already delivered in this loop */
+    const counts = { ...BIN0 };
+    const loops = Math.floor(t / flow.T);
+    for (let i = 0; i < loops; i++) counts[PARTS[i % PARTS.length].bin]++;
+
+    /* packet position along the wire + orange trail behind it */
+    let Lp = 0, arrived = -1, active = -1;
+    if (ph.type === 'move') { Lp = ph.from + (ph.to - ph.from) * easeIO(u); arrived = ph.k - 1; }
+    else if (ph.type === 'dwell') { Lp = ph.at; arrived = ph.k; active = ph.k; }
+    else { Lp = flow.at[6]; arrived = 6; }
+    const pt = flow.path.getPointAtLength(Lp);
+    $('#packet').setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+    $('#packet').style.opacity = ph.type === 'rest' ? 0 : 1;
+    const lab = ['#' + p.id];
+    if (arrived >= 2) lab.push(p.cls);
+    if (arrived >= 4) lab.push('→ ' + p.bin);
+    $('#pkLabel').textContent = lab.join(' · ').replace(' · →', ' →');
+    /* the label rides only on the long cross-lane runs, never peeking out between tiles */
+    $('#pkLabel').style.opacity = ph.type === 'move' && ph.to - ph.from > 300 && u > .08 && u < .92 ? 1 : 0;
+    flow.path.style.strokeDashoffset = flow.len - Lp;
+    flow.path.style.opacity = ph.type === 'rest' ? 0 : 1;
+
+    /* new part: reset stations, mark old readouts stale */
+    if (pi !== flowState.part) {
+        flowState.part = pi; flowState.arrived = -1;
+        STATIONS.forEach((s, k) => {
+            $('#stn' + k).className = 'stn rv';
+            $('#ro' + k).classList.add('stale');
+        });
+    }
+    /* stations the packet has reached in this pass */
+    for (let k = 0; k <= arrived; k++) {
+        const el = $('#stn' + k);
+        const q = (k === 3 || k === 4 || k === 6) && p.qL !== 'run' ? ' q-' + p.qL : '';
+        el.className = 'stn rv ' + (k === active ? 'active' : 'done') + q;
+        if (k > flowState.arrived) {
+            const binCount = counts[p.bin] + (k === 6 ? 1 : 0);
+            const [ns, name, val, lamp] = readoutFor(k, p, binCount);
+            const ro = $('#ro' + k);
+            ro.innerHTML = tagHTML(ns, name, val, lamp);
+            ro.classList.remove('stale');
+            if (!STATIC) { const v = ro.querySelector('.val'); v.classList.add('flash'); }
+        }
+    }
+    flowState.arrived = Math.max(flowState.arrived, arrived);
+
+    /* robot: step value ticks through the pick sequence while the part is in the robot */
+    if (ph.type === 'dwell' && ph.k === 5) {
+        const si = Math.min(ROBOT_STEPS.length - 1, Math.floor(u * ROBOT_STEPS.length));
+        if (si !== flowState.stepIdx) { flowState.stepIdx = si; setVal($('#ro5 .val'), ROBOT_STEPS[si]); }
+    } else flowState.stepIdx = -1;
+}
+
+let flowRAF = 0, flowStart = 0;
+function startFlow() {
+    if (!flow.built) buildFlow();
+    cancelAnimationFrame(flowRAF);
+    flowState.part = -1;
+    if (STATIC) {
+        /* frozen frame: first part rising from the PLC to the robot */
+        const mv = flow.phases.find(q => q.type === 'move' && q.k === 5);
+        renderFlow(mv.t0 + mv.dur * .5);
+        return;
+    }
+    flowStart = performance.now() + 700;   /* let the entrance settle first */
+    const loop = now => {
+        renderFlow(Math.max(0, now - flowStart));
+        flowRAF = requestAnimationFrame(loop);
+    };
+    flowRAF = requestAnimationFrame(loop);
+}
+function stopFlow() { cancelAnimationFrame(flowRAF); }
+
+/* ===========================================
+   SLIDE 1 — live pick-step value on the twin callout
+   =========================================== */
+const PICK_SEQ = ['WaitPart', 'StartTracking', 'Approach', 'Descend', 'Grip', 'Lift', 'MoveToBin', 'Release', 'Retract'];
+let pickTimer = 0;
+function startTitle() {
+    clearInterval(pickTimer);
+    const el = $('#pickStep');
+    el.textContent = 'Descend';
+    if (STATIC) return;
+    let i = PICK_SEQ.indexOf('Descend');
+    pickTimer = setInterval(() => { i = (i + 1) % PICK_SEQ.length; setVal(el, PICK_SEQ[i]); }, 1400);
+}
+function stopTitle() { clearInterval(pickTimer); }
+
+/* ===========================================
+   SLIDE 3 — HOTSPOTS
+   Regions are in the screenshot's own 960×540 pixels.
+   =========================================== */
+const HOTSPOTS = [
+    { t: 'Line of stations', p: 'The cell drawn as a process line. Each station shows its state; a warning marks where to look.',
+      rects: [[75, 55, 868, 153]], mk: [921, 77], tag: ['GVL_HmiView.', 'xBeltRunning', 'TRUE', 'run'] },
+    { t: 'Six bin counters', p: 'Parts placed in each bin, counted by the PLC.',
+      rects: [[75, 218, 868, 101]], mk: [921, 240], tag: ['GVL_HmiView.', 'uiPlaced', '6', 'run'] },
+    { t: 'OEE and parts per minute', p: 'Efficiency and throughput since the last shift reset.',
+      rects: [[75, 326, 283, 155]], mk: [338, 348], tag: ['GVL_HmiView.', 'rOeePct', '31.0', 'run'] },
+    { t: 'Camera and AI quality', p: 'What YOLOE sees, and the quality verdict from THX-02.',
+      rects: [[367, 326, 356, 155]], mk: [701, 348], tag: ['GVL_Bridge.stDecision.', 'eQuality', 'Ok', 'run'] },
+    { t: 'Machine bar', p: 'PackML state at the top left. Reset, Start and Stop along the bottom.',
+      rects: [[0, 0, 158, 41], [62, 492, 898, 48]], mk: [136, 20], tag: ['GVL_HmiView.', 'sState', "'Execute'", 'run'] }
+];
+
+function buildHotspots() {
+    $('#hsList').innerHTML = HOTSPOTS.map((h, i) => `
+        <li class="hs" data-step="${i + 1}" tabindex="0">
+            <span class="n">${i + 1}</span>
+            <span class="t">${h.t}</span>
+            <div class="more"><div>
+                <p>${h.p}</p>
+                ${tagHTML(h.tag[0], h.tag[1], h.tag[2], h.tag[3], true)}
+            </div></div>
+        </li>`).join('');
+    $('#markers').innerHTML = HOTSPOTS.map((h, i) =>
+        `<button class="mk" data-step="${i + 1}" aria-label="Hotspot ${i + 1}" style="left:${h.mk[0] / 960 * 100}%; top:${h.mk[1] / 540 * 100}%">${i + 1}</button>`).join('');
+}
+
+const spot = { cur: null, raf: 0 };
+function rectsFor(step) {
+    const r = HOTSPOTS[step - 1].rects;
+    return [r[0], r[1] || r[0]];
+}
+function applyRects(rs) {
+    rs.forEach((r, i) => {
+        ['hole', 'ring'].forEach(k => {
+            const el = document.getElementById(k + i);
+            el.setAttribute('x', r[0]); el.setAttribute('y', r[1]);
+            el.setAttribute('width', r[2]); el.setAttribute('height', r[3]);
+        });
+    });
+}
+function setHotspot(step, instant) {
+    document.querySelectorAll('.hs').forEach((el, i) => el.classList.toggle('on', i + 1 === step));
+    document.querySelectorAll('.mk').forEach((el, i) => el.classList.toggle('on', i + 1 === step));
+    const target = rectsFor(step);
+    cancelAnimationFrame(spot.raf);
+    if (instant || STATIC || !spot.cur) { spot.cur = target; applyRects(target); return; }
+    const from = spot.cur.map(r => r.slice()), t0 = performance.now(), D = 480;
+    const tick = now => {
+        const u = easeOut(Math.min(1, (now - t0) / D));
+        spot.cur = from.map((r, i) => r.map((v, j) => v + (target[i][j] - v) * u));
+        applyRects(spot.cur);
+        if (u < 1) spot.raf = requestAnimationFrame(tick);
+    };
+    spot.raf = requestAnimationFrame(tick);
+}
+
+/* ===========================================
+   DECK CONTROLLER
+   Fixed 1920×1080 stage, keyboard / click / wheel / swipe,
+   hash routing (#2, #3.2), PackML rail as progress.
+   =========================================== */
+const PACKML = ['Stopped', 'Resetting', 'Idle', 'Starting', 'Execute', 'Completing', 'Complete'];
+
+class Deck {
+    constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.stage = $('#deckStage');
+        this.i = 0; this.step = 1;
+        buildHotspots();
+        this.buildRail();
+        this.scale(); addEventListener('resize', () => { this.scale(); });
+        this.bind();
+        $('#cAll').textContent = pad2(this.slides.length);
+        const [s, st] = this.parseHash();
+        this.go(s, st, true);
+        this.clock();
+        if (document.fonts) document.fonts.ready.then(() => this.moveCursor());
+    }
+
+    scale() {
+        const f = Math.min(innerWidth / 1920, innerHeight / 1080);
+        const x = (innerWidth - 1920 * f) / 2, y = (innerHeight - 1080 * f) / 2;
+        this.stage.style.transform = `translate(${x}px, ${y}px) scale(${f})`;
+    }
+
+    buildRail() {
+        const rail = $('#rail');
+        PACKML.forEach((s, k) => {
+            if (k) { const c = document.createElement('i'); c.className = 'rc'; rail.appendChild(c); }
+            const e = document.createElement('span');
+            e.className = 'rs'; e.textContent = s; e.dataset.s = s.toUpperCase();
+            rail.appendChild(e);
+        });
+    }
+    updateRail() {
+        const cur = PACKML.findIndex(s => s.toUpperCase() === this.slides[this.i].dataset.state);
+        const rs = [...document.querySelectorAll('.rs')], rc = [...document.querySelectorAll('.rc')];
+        /* the current state's pill also names the deck section (e.g. EXECUTE · HMI) */
+        const sec = this.slides[this.i].dataset.section;
+        rs.forEach((e, k) => {
+            e.classList.toggle('now', k === cur); e.classList.toggle('past', k < cur);
+            e.innerHTML = PACKML[k] + (k === cur && sec ? `<span class="sec">· ${sec}</span>` : '');
+        });
+        rc.forEach((e, k) => e.classList.toggle('past', k < cur));
+        this.cur = cur;
+        this.moveCursor();
+    }
+    moveCursor() {
+        const e = document.querySelectorAll('.rs')[this.cur];
+        if (!e) return;
+        const c = $('#railCursor');
+        c.style.width = e.offsetWidth + 'px';
+        c.style.transform = `translateX(${e.offsetLeft}px)`;
+    }
+
+    parseHash() {
+        const m = (location.hash || '').match(/^#(\d+)(?:\.(\d+))?/);
+        if (!m) return [0, 1];
+        return [Math.max(0, Math.min(this.slides.length - 1, +m[1] - 1)), m[2] ? +m[2] : 1];
+    }
+    steps(i = this.i) { return +(this.slides[i].dataset.steps || 1); }
+
+    go(i, step = 1, first = false) {
+        i = Math.max(0, Math.min(this.slides.length - 1, i));
+        const changed = i !== this.i || first;
+        const prev = this.slides[this.i];
+        this.i = i;
+        this.step = Math.max(1, Math.min(this.steps(i), step));
+        if (changed) {
+            this.leave(prev);
+            this.slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.remove('visible'); });
+            const cur = this.slides[i];
+            if (STATIC) cur.classList.add('visible');
+            else requestAnimationFrame(() => requestAnimationFrame(() => cur.classList.add('visible')));
+            this.enter(cur);
+            $('#cNow').textContent = pad2(i + 1);
+            this.updateRail();
+        }
+        if (this.slides[i].classList.contains('s3')) setHotspot(this.step, changed);
+        const h = `#${i + 1}${this.steps(i) > 1 ? '.' + this.step : ''}`;
+        if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
+    }
+    enter(s) {
+        if (s.classList.contains('s1')) startTitle();
+        if (s.classList.contains('s2')) startFlow();
+    }
+    leave(s) {
+        if (!s) return;
+        if (s.classList.contains('s1')) stopTitle();
+        if (s.classList.contains('s2')) stopFlow();
+    }
+    next() { this.step < this.steps() ? this.go(this.i, this.step + 1) : this.go(this.i + 1, 1); }
+    prev() { this.step > 1 ? this.go(this.i, this.step - 1) : this.go(this.i - 1, this.steps(this.i - 1)); }
+
+    bind() {
+        addEventListener('keydown', e => {
+            if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); this.next(); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); this.prev(); }
+            else if (e.key === 'Home') this.go(0, 1);
+            else if (e.key === 'End') this.go(this.slides.length - 1, 1);
+            else if (/^[1-5]$/.test(e.key) && this.slides[this.i].classList.contains('s3')) this.go(this.i, +e.key);
+        });
+        /* click: a hotspot marker / list row jumps to that step; anywhere else advances */
+        this.stage.addEventListener('click', e => {
+            const hs = e.target.closest('[data-step]');
+            if (hs) { this.go(this.i, +hs.dataset.step); return; }
+            if (e.target.closest('.machine-bar')) return;
+            this.next();
+        });
+        let wheelLock = 0;
+        addEventListener('wheel', e => {
+            const now = Date.now();
+            if (now < wheelLock || Math.abs(e.deltaY) < 20) return;
+            wheelLock = now + 650;
+            e.deltaY > 0 ? this.next() : this.prev();
+        }, { passive: true });
+        let sx = null;
+        addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+        addEventListener('touchend', e => {
+            if (sx === null) return;
+            const dx = e.changedTouches[0].clientX - sx;
+            if (Math.abs(dx) > 50) dx < 0 ? this.next() : this.prev();
+            sx = null;
+        });
+        addEventListener('hashchange', () => { const [s, st] = this.parseHash(); this.go(s, st); });
+    }
+
+    clock() {
+        const el = $('#clock');
+        const t = () => { el.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false }); };
+        t(); if (!STATIC) setInterval(t, 1000);
+    }
+}
+
+new Deck();
+</script>
+</body>
+</html>

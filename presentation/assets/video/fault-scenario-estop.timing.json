@@ -1,0 +1,171 @@
+{
+  "video": "assets/video/fault-scenario-estop.mp4",
+  "duration_s": 20.209,
+  "kind": "abort",
+  "events": [
+    {
+      "t": 2.5,
+      "event": "fault",
+      "t_real": 0.0
+    },
+    {
+      "t": 4.076,
+      "event": "alarms",
+      "t_real": 1.576
+    },
+    {
+      "t": 2.742,
+      "event": "advice",
+      "t_real": 0.242
+    },
+    {
+      "t": 8.501,
+      "event": "fixed",
+      "t_real": 6.001
+    },
+    {
+      "t": 10.701,
+      "event": "ack",
+      "t_real": 13.916
+    },
+    {
+      "t": 12.701,
+      "event": "clear",
+      "t_real": 21.21
+    },
+    {
+      "t": 14.481,
+      "event": "reset",
+      "t_real": 22.99
+    },
+    {
+      "t": 16.259,
+      "event": "start",
+      "t_real": 24.768
+    },
+    {
+      "t": 17.209,
+      "event": "execute",
+      "t_real": 31.487
+    }
+  ],
+  "eState": [
+    [
+      0.0,
+      "EXECUTE",
+      "ok"
+    ],
+    [
+      2.545,
+      "ABORTING",
+      "alarm"
+    ],
+    [
+      2.743,
+      "ABORTED",
+      "alarm"
+    ],
+    [
+      12.834,
+      "STOPPED",
+      "off"
+    ],
+    [
+      14.634,
+      "IDLE",
+      "off"
+    ],
+    [
+      16.435,
+      "STARTING",
+      "off"
+    ],
+    [
+      17.185,
+      "EXECUTE",
+      "ok"
+    ]
+  ],
+  "hmi_captures": [
+    {
+      "n": "0",
+      "from": 0.0,
+      "to": 2.85
+    },
+    {
+      "n": "0a",
+      "from": 2.85,
+      "to": 4.076
+    },
+    {
+      "n": "1",
+      "from": 4.076,
+      "to": 8.501
+    },
+    {
+      "n": "1b",
+      "from": 8.501,
+      "to": 10.901
+    },
+    {
+      "n": "2",
+      "from": 10.901,
+      "to": 12.901
+    },
+    {
+      "n": "3",
+      "from": 12.901,
+      "to": 14.681
+    },
+    {
+      "n": "4",
+      "from": 14.681,
+      "to": 16.459
+    },
+    {
+      "n": "4a",
+      "from": 16.459,
+      "to": 17.109
+    },
+    {
+      "n": "5",
+      "from": 17.109,
+      "to": 20.209
+    }
+  ],
+  "segments": [
+    {
+      "video_from": 0.0,
+      "video_to": 10.101,
+      "real_from": -2.5,
+      "real_to": 7.601
+    },
+    {
+      "video_from": 10.101,
+      "video_to": 12.101,
+      "real_from": 13.316,
+      "real_to": 15.316
+    },
+    {
+      "video_from": 12.101,
+      "video_to": 17.109,
+      "real_from": 20.61,
+      "real_to": 25.618
+    },
+    {
+      "video_from": 17.109,
+      "video_to": 20.209,
+      "real_from": 31.387,
+      "real_to": 34.487
+    }
+  ],
+  "recovery_s": 31.435,
+  "advice": {
+    "enum": "ReleaseEStop",
+    "text": "Release the emergency stop",
+    "source": "THX-02",
+    "confidence": 0.9707
+  },
+  "status": "live run on the new HMI build",
+  "note": "real time inside each segment, cuts between operator steps (real_from/real_to: seconds since the fault); the film's clock shows the real time. Source: presentation/tools/twin/recordings/fault_estop"
+}

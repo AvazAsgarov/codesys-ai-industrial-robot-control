@@ -1,0 +1,589 @@
+/* ==========================================================================
+   04 The journey of one part. Lanes: twin 96..1824 x 182..426 (ends in the six bins), vision + AI and
+   soft-PLC 96..1500 (438..682, 694..938); the three parts of the loop 1524..1824 x 438..938.
+   Stacking: lanes (1) < frame, record, bin mouths (2) < wires + belt (3) < nodes (4) < the part, the parts
+   in the bins, the case cards (5) < bin fronts (6). The part rides ON TOP and docks in each node's well.
+   ========================================================================== */
+
+/* ---------- title ---------- */
+[data-slide="04"] .j-title {
+    position: absolute;
+    left: 96px;
+    top: 72px;
+    margin: 0;
+    z-index: 5;
+    white-space: nowrap;
+}
+[data-slide="04"] .j-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+
+/* ---------- lanes ---------- */
+[data-slide="04"] .j-lane {
+    position: absolute;
+    left: 96px;
+    width: 1404px;
+    height: 244px;
+    z-index: 1;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -30px rgba(12, 12, 13, .45);
+}
+[data-slide="04"] .j-lane--twin { width: 1728px; }
+[data-slide="04"] .j-lane__label {
+    position: absolute;
+    left: 0;
+    top: 22px;
+    bottom: 22px;
+    width: 226px;
+    box-sizing: border-box;
+    padding: 0 16px 0 28px;
+    border-right: 1.5px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 9px;
+}
+[data-slide="04"] .j-prop {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0 0 6px -6px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 10px rgba(12, 12, 13, .16));
+}
+[data-slide="04"] .j-prop--twin { height: 104px; }
+[data-slide="04"] .j-prop--ai { height: 84px; margin-bottom: 12px; }
+[data-slide="04"] .j-prop--plc { height: 88px; margin-bottom: 10px; }
+[data-slide="04"] .j-lane__name {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 31px;
+    letter-spacing: -.025em;
+    line-height: 1;
+    white-space: nowrap;
+}
+[data-slide="04"] .j-lane__sub {
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: var(--ls-label);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* ---------- nodes ---------- */
+[data-slide="04"] .j-node {
+    position: absolute;
+    z-index: 4;
+    width: 200px;
+    height: 168px;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2), 0 16px 30px -24px rgba(12, 12, 13, .5);
+    transition: background-color .35s ease, box-shadow .35s ease, transform .5s var(--ease-pop);
+}
+[data-slide="04"] .j-node.is-done { box-shadow: inset 0 0 0 2px var(--ink), 0 16px 30px -24px rgba(12, 12, 13, .5); }
+[data-slide="04"] .j-node.is-here {
+    background: var(--lime);
+    box-shadow: inset 0 0 0 2.5px var(--ink), 0 24px 38px -22px rgba(12, 12, 13, .62);
+    transform: translateY(-5px);
+}
+[data-slide="04"] .j-tile {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--slide-bg);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    transition: background-color .35s ease;
+}
+[data-slide="04"] .j-tile .ic { width: 48px; height: 48px; }
+[data-slide="04"] .j-node.is-here .j-tile { background: rgba(250, 249, 245, .6); }
+[data-slide="04"] .j-node.is-here .j-tile .ic { --ic-accent: var(--ink); }
+[data-slide="04"] .j-name {
+    position: absolute;
+    left: 18px;
+    top: 96px;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 30px;
+    letter-spacing: -.025em;
+    line-height: 1;
+    white-space: nowrap;
+}
+[data-slide="04"] .j-id {
+    position: absolute;
+    left: 18px;
+    top: 131px;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .02em;
+    line-height: 1;
+    color: var(--muted);
+    white-space: nowrap;
+}
+[data-slide="04"] .j-node.is-here .j-id { color: var(--ink-2); }
+
+/* the PLC tag hangs on the node's bottom edge; only the current node's tag is open */
+[data-slide="04"] .j-port {
+    position: absolute;
+    left: -60px;
+    right: -60px;
+    bottom: -27px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+[data-slide="04"] .j-port .chip {
+    opacity: 0;
+    transform: translateY(-10px) scale(.9);
+    transition: opacity .3s ease, transform .45s var(--ease-pop);
+}
+[data-slide="04"] .j-port.is-open .chip { opacity: 1; transform: none; }
+[data-slide="04"] .j-pick .chip__val { min-width: 150px; justify-content: center; }
+/* the robot's tag opens to the left, clear of the bins */
+[data-slide="04"] .j-node[data-node="robot"] .j-port { justify-content: flex-end; right: -34px; }
+
+/* ---------- the camera frame (vision + AI lane) ---------- */
+[data-slide="04"] .j-frame {
+    position: absolute;
+    left: 348px;
+    top: 452px;
+    width: 431px;
+    height: 216px;
+    margin: 0;
+    z-index: 2;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: #48484d;
+}
+[data-slide="04"] .j-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    pointer-events: none;
+}
+/* the 1280 px frame and YOLOE's 1280 px overlay at scale 0.5131; left/top per part in the markup */
+[data-slide="04"] .j-raw,
+[data-slide="04"] .j-ovl {
+    position: absolute;
+    width: 656.8px;
+    height: 656.8px;
+    max-width: none;
+    max-height: none;
+    opacity: 0;
+}
+[data-slide="04"] .j-raw.is-shown,
+[data-slide="04"] .j-ovl.is-shown { opacity: 1; }
+[data-slide="04"] .j-wipe,
+[data-slide="04"] .j-wipe__in {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    will-change: transform;
+}
+[data-slide="04"] .j-scan {
+    position: absolute;
+    left: -2px;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--lime);
+    box-shadow: 0 0 0 1.5px rgba(12, 12, 13, .45);
+    opacity: 0;
+}
+[data-slide="04"] .j-flash {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    opacity: 0;
+    pointer-events: none;
+}
+[data-slide="04"] .j-frame.is-old .j-raw.is-shown,
+[data-slide="04"] .j-frame.is-old .j-wipe { opacity: .4; }
+[data-slide="04"] .j-frame__tag {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 7px 10px 6px;
+    border-radius: var(--r-sm);
+    background: rgba(250, 249, 245, .92);
+    color: var(--ink-2);
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .02em;
+    line-height: 1;
+}
+
+/* ---------- the part record (soft-PLC lane) ---------- */
+[data-slide="04"] .j-rec {
+    position: absolute;
+    left: 348px;
+    top: 722px;
+    width: 810px;
+    height: 190px;
+    z-index: 2;
+}
+[data-slide="04"] .j-rec__head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin: 0;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .14em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+[data-slide="04"] .j-rec__id {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 34px;
+    letter-spacing: -.02em;
+    text-transform: none;
+    color: var(--ink);
+    transition: opacity .3s ease;
+}
+[data-slide="04"] .j-rec.is-empty .j-rec__id { opacity: 0; }
+[data-slide="04"] .j-rec__track {
+    position: absolute;
+    left: 0;
+    top: 74px;
+    width: 810px;
+    height: 96px;
+}
+/* stations: centres at 62 + 137 k (track px); the dot line at y 18 */
+[data-slide="04"] .j-rec__line,
+[data-slide="04"] .j-rec__fill {
+    position: absolute;
+    left: 62px;
+    top: 17px;
+    width: 685px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--line-2);
+}
+[data-slide="04"] .j-rec__fill {
+    background: var(--ink);
+    transform-origin: left center;
+    transform: scaleX(.4);
+}
+[data-slide="04"] .j-rec__pill {          /* the current state: a lime disc that glides */
+    position: absolute;
+    left: 45px;
+    top: 1px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: inset 0 0 0 3px var(--ink), 0 8px 16px -8px rgba(12, 12, 13, .6);
+    z-index: 1;
+}
+[data-slide="04"] .j-rec.is-empty .j-rec__pill { opacity: 0; }
+[data-slide="04"] .j-st {
+    position: absolute;
+    top: 0;
+    width: 124px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: var(--ls-label);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: color .3s ease;
+}
+[data-slide="04"] .j-st i {
+    width: 14px;
+    height: 14px;
+    margin-top: 11px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--line-2);
+    transition: background-color .3s ease, box-shadow .3s ease;
+}
+[data-slide="04"] .j-st.is-done { color: var(--ink-2); }
+[data-slide="04"] .j-st.is-done i { background: var(--ink); box-shadow: none; }
+[data-slide="04"] .j-st.is-now { color: var(--ink); font-weight: 600; }
+
+/* ---------- wires, belt ---------- */
+[data-slide="04"] .j-wires {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    z-index: 3;
+    overflow: visible;
+    pointer-events: none;
+}
+[data-slide="04"] .j-belt__band { fill: rgba(12, 12, 13, .06); stroke: var(--line-2); stroke-width: 1.5px; }
+[data-slide="04"] .j-belt__ticks { fill: none; stroke: rgba(12, 12, 13, .22); stroke-width: 2px; stroke-linecap: round; }
+[data-slide="04"] .j-trail { stroke-width: 4px; }
+[data-slide="04"] .j-trail,
+[data-slide="04"] .j-part,
+[data-slide="04"] .j-peek { transition: none !important; }
+
+[data-slide="04"] .j-opc {
+    position: absolute;
+    left: 1418px;
+    top: 560px;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    padding: 8px 11px 7px;
+    border-radius: var(--r-sm);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .1em;
+    line-height: 1;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+
+/* ---------- the travelling part and the parts in the bins ---------- */
+[data-slide="04"] .j-part,
+[data-slide="04"] .j-peek {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 76px;
+    height: 76px;
+    z-index: 5;
+    transform-origin: 38px 38px;
+    pointer-events: none;
+}
+[data-slide="04"] .j-part__img,
+[data-slide="04"] .j-peek {
+    display: block;
+    object-fit: contain;
+    max-width: none;
+    max-height: none;
+}
+[data-slide="04"] .j-part__img { position: relative; width: 100%; height: 100%; }
+[data-slide="04"] .j-part__shadow {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: -7px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(12, 12, 13, .34), rgba(12, 12, 13, 0));
+}
+[data-slide="04"] .j-peek { opacity: 0; }
+[data-slide="04"] .j-peek.is-on { opacity: 1; }
+
+/* ---------- the six bins (engine .bin-glyph, two layers so a part can drop between them) ---------- */
+[data-slide="04"] .j-rack { position: absolute; inset: 0; pointer-events: none; }
+[data-slide="04"] .j-rack--mouth { z-index: 2; }
+[data-slide="04"] .j-rack--front { z-index: 6; }
+[data-slide="04"] .j-rack--low { z-index: 8; }
+[data-slide="04"] .j-bin { position: absolute; --bin-w: 86px; }
+[data-slide="04"] .j-bin > b { font-size: 30px; }
+[data-slide="04"] .j-cnt {
+    position: absolute;
+    right: -10px;
+    top: 15px;
+    min-width: 28px;
+    height: 28px;
+    box-sizing: border-box;
+    padding: 0 6px;
+    border-radius: 14px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-style: normal;
+    font-size: 16px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    opacity: 0;
+    transform: scale(.4);
+    transition: opacity .25s ease, transform .45s var(--ease-pop);
+}
+[data-slide="04"] .j-bin.has-n .j-cnt { opacity: 1; transform: none; }
+
+/* ---------- the three parts of the loop ---------- */
+[data-slide="04"] .j-cases {
+    position: absolute;
+    left: 1524px;
+    top: 438px;
+    width: 300px;
+    height: 500px;
+    z-index: 5;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 13px;
+}
+[data-slide="04"] .j-case {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0;
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -30px rgba(12, 12, 13, .45);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .4s ease, box-shadow .4s ease, transform .35s var(--ease-out);
+}
+[data-slide="04"] .j-case:hover { transform: translateY(-3px); }
+[data-slide="04"] .j-case:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[data-slide="04"] .j-case.is-now { box-shadow: inset 0 0 0 2.5px var(--ink), 0 22px 34px -26px rgba(12, 12, 13, .55); }
+/* the running part stands on a lime disc */
+[data-slide="04"] .j-case__pic::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 112px;
+    height: 112px;
+    margin: -56px 0 0 -56px;
+    border-radius: 50%;
+    background: var(--slide-bg);
+    transition: background-color .4s ease;
+}
+[data-slide="04"] .j-case.is-now .j-case__pic::before { background: var(--lime); }
+[data-slide="04"] .j-case__txt { transition: opacity .4s ease; }
+[data-slide="04"] .j-case:not(.is-now) .j-case__txt { opacity: .7; }
+[data-slide="04"] .j-case:hover .j-case__txt { opacity: 1; }
+[data-slide="04"] .j-case__pic {
+    position: relative;
+    flex: none;
+    width: 112px;
+    height: 128px;
+    display: grid;
+    place-items: center;
+}
+[data-slide="04"] .j-case__pic img {
+    position: relative;
+    display: block;
+    max-width: 112px;
+    max-height: 118px;
+    width: auto;
+    height: auto;
+    filter: drop-shadow(0 10px 8px rgba(12, 12, 13, .2));
+}
+[data-slide="04"] .j-case__txt { display: flex; flex-direction: column; gap: 12px; }
+[data-slide="04"] .j-case__txt b {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 36px;
+    letter-spacing: -.025em;
+    line-height: .9;
+}
+[data-slide="04"] .j-case__txt span {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 18px;
+    letter-spacing: .02em;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--ink-2);
+}
+
+/* quality marks: the chip shapes (ok circle, rework triangle, scrap diamond) */
+[data-slide="04"] .j-q { flex: none; display: block; width: 12px; height: 12px; border-radius: 50%; }
+[data-slide="04"] .j-q.is-ok { background: var(--run); }
+[data-slide="04"] .j-q.is-warn { width: 14px; height: 13px; border-radius: 0; background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+[data-slide="04"] .j-q.is-alarm { width: 11px; height: 11px; border-radius: 2px; background: var(--alarm); transform: rotate(45deg); }
+
+/* ==========================================================================
+   MOTION. Ambient loops run only while the slide is live (the JS sets .ic-live on the conveyor,
+   YOLOE and PLC icons). Event motion is tied to a node being .is-here.
+   ========================================================================== */
+[data-slide="04"].is-active .j-belt__ticks { animation: s04-belt .8s linear infinite; }
+@keyframes s04-belt { to { transform: translateX(24px); } }
+
+/* photo-eye: the part crosses the beam; the beam breaks and the lamp lights */
+[data-slide="04"] .ic-photo-eye .lamp { opacity: .14; }
+[data-slide="04"] .j-pe-part { opacity: 0; }
+[data-slide="04"] .j-node.is-here .j-pe-part { animation: s04-pe-part .7s linear backwards; }
+[data-slide="04"] .j-node.is-here .ic-photo-eye .beam { animation: s04-pe-beam .7s linear backwards; }
+[data-slide="04"] .j-node.is-here .ic-photo-eye .lamp { animation: s04-pe-lamp .7s linear backwards; }
+@keyframes s04-pe-part { 0% { transform: translateX(-13px); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateX(13px); opacity: 0; } }
+@keyframes s04-pe-beam { 0%, 24% { opacity: 1; } 30%, 76% { opacity: .1; } 82%, 100% { opacity: 1; } }
+@keyframes s04-pe-lamp { 0%, 24% { opacity: .14; } 30%, 76% { opacity: 1; } 82%, 100% { opacity: .14; } }
+
+/* camera: the iris closes and the lens flashes at the capture */
+[data-slide="04"] .j-node.is-here .ic-camera .lens-iris { animation: s04-iris .8s ease-in-out backwards; }
+[data-slide="04"] .j-node.is-here .ic-camera .lens-flash { animation: s04-lens .8s ease-out backwards; }
+@keyframes s04-iris { 0%, 20% { transform: scale(1); } 34% { transform: scale(.55); } 48% { transform: scale(1.1); } 60%, 100% { transform: scale(1); } }
+@keyframes s04-lens { 0%, 33% { opacity: 0; transform: scale(1); } 36% { opacity: .95; } 80%, 100% { opacity: 0; transform: scale(1.5); } }
+
+/* YOLOE: the sweep speeds up while it reads the frame */
+[data-slide="04"] .j-node.is-here .ic-lens-scan .lens-sweep { animation-duration: .9s; }
+
+/* THX-02: the reference and the crop are compared, the crop pops */
+[data-slide="04"] .j-node.is-here .ic-compare .arr-r { animation: s04-nudge-r .5s ease-in-out 2; }
+[data-slide="04"] .j-node.is-here .ic-compare .arr-l { animation: s04-nudge-l .5s ease-in-out 2; }
+[data-slide="04"] .j-node.is-here .ic-compare .part-crop { animation: s04-crop 1s var(--ease-pop) backwards; transform-origin: 37px 19px; }
+@keyframes s04-nudge-r { 50% { transform: translateX(2.5px); } }
+@keyframes s04-nudge-l { 50% { transform: translateX(-2.5px); } }
+@keyframes s04-crop { 0%, 55% { transform: scale(1); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+/* PLC: the I/O LEDs race while it decides */
+[data-slide="04"] .j-node.is-here .ic-plc .led { animation-duration: .32s; }
+
+/* robot: idle sway while it waits; the pick runs once per part, in step with ePickStep (3.6 s) */
+[data-slide="04"].is-active .j-node:not(.is-here) .ic-robot-arm .arm-upper { animation: s04-sway 3.6s ease-in-out infinite alternate; }
+[data-slide="04"] .j-node.is-here .ic-robot-arm .arm-upper { animation: s04-pick-up 2.9s ease-in-out backwards; }
+[data-slide="04"] .j-node.is-here .ic-robot-arm .arm-fore { animation: s04-pick-fore 2.9s ease-in-out backwards; }
+[data-slide="04"] .j-node.is-here .ic-robot-arm .arm-tool { animation: s04-pick-tool 2.9s ease-in-out backwards; }
+@keyframes s04-sway { from { transform: rotate(-3deg); } to { transform: rotate(2deg); } }
+@keyframes s04-pick-up { 0% { transform: rotate(0); } 20% { transform: rotate(7deg); } 38%, 48% { transform: rotate(13deg); } 58% { transform: rotate(3deg); } 80%, 92% { transform: rotate(-17deg); } 100% { transform: rotate(-6deg); } }
+@keyframes s04-pick-fore { 0% { transform: rotate(0); } 20% { transform: rotate(12deg); } 38%, 48% { transform: rotate(24deg); } 58% { transform: rotate(8deg); } 80%, 92% { transform: rotate(-14deg); } 100% { transform: rotate(-4deg); } }
+@keyframes s04-pick-tool { 0% { transform: rotate(0); } 38%, 48% { transform: rotate(-14deg); } 58% { transform: rotate(-4deg); } 80%, 100% { transform: rotate(10deg); } }
+
+/* a PLC tag changes: the value and the dot pop (transform only) */
+[data-slide="04"] .j-port .chip.is-tick .chip__val { animation: s04-tick .5s var(--ease-pop) backwards; }
+[data-slide="04"] .j-port .chip.is-tick .chip__dot { animation: s04-dot .6s var(--ease-out) backwards; }
+@keyframes s04-tick { from { transform: scale(1.14); } }
+@keyframes s04-dot { from { scale: 1.9; } }
+
+/* a part lands: the count pops */
+[data-slide="04"] .j-bin.is-hit .j-cnt { animation: s04-hit .5s var(--ease-pop) backwards; }
+@keyframes s04-hit { from { transform: scale(1.5); } }
+
+/* ?static and reduced motion: no loops, no event motion; the base styles are the final state */
+html.static [data-slide="04"] *,
+html.reduced [data-slide="04"] .ic *,
+html.reduced [data-slide="04"] .j-belt__ticks { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+    [data-slide="04"] .ic *,
+    [data-slide="04"] .j-belt__ticks { animation: none !important; }
+}

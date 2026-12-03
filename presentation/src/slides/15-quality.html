@@ -1,0 +1,91 @@
+<section class="slide s15" data-slide="15" data-state="Execute" data-section="AI" data-steps="2" data-title="AI: Quality">
+  <h2 class="h-display h-m s15-title">Is this part <span class="hl">good?</span></h2>
+
+  <!-- What THX-02 is asked: reference + crop + the defect criteria in, one of three verdicts out -->
+  <div class="panel s15-flow">
+    <svg class="s15-wires" viewBox="0 0 1136 748" aria-hidden="true">
+      <path class="s15-w s15-w--idle" d="M300 234 H322 Q336 234 336 248 V378 Q336 392 350 392 H372"/>
+      <path class="s15-w s15-w--ref" d="M300 234 H322 Q336 234 336 248 V378 Q336 392 350 392 H372"/>
+      <path class="s15-w" d="M300 550 H322 Q336 550 336 536 V406 Q336 392 350 392 H372"/>
+      <path class="s15-w" d="M572 392 H594 Q608 392 608 378 V194 Q608 180 622 180 H644"/>
+      <path class="s15-w" d="M572 392 H644"/>
+      <path class="s15-w" d="M572 392 H594 Q608 392 608 406 V590 Q608 604 622 604 H644"/>
+    </svg>
+    <i class="s15-dot s15-dot--in s15-dot--ref" aria-hidden="true"></i>
+    <i class="s15-dot s15-dot--in s15-dot--crop" aria-hidden="true"></i>
+    <i class="s15-dot s15-dot--out s15-dot--o1" aria-hidden="true"></i>
+    <i class="s15-dot s15-dot--out s15-dot--o2" aria-hidden="true"></i>
+    <i class="s15-dot s15-dot--out s15-dot--o3" aria-hidden="true"></i>
+
+    <figure class="s15-in s15-in--ref">
+      <span class="s15-in__img s15-ref" data-step="1"><img src="assets/renders/thx02/thx02_reference_probiotic_box.png"
+           width="169" height="179" alt="Reference image: a good box, top face clean"></span>
+      <figcaption class="s15-tag">Reference</figcaption>
+    </figure>
+    <span class="s15-plus" data-step="1" aria-hidden="true"></span>
+    <figure class="s15-in s15-in--crop">
+      <img class="s15-in__img" src="assets/renders/thx02/thx02_crop_scrap_box_2x.png"
+           alt="Camera crop of a box with a burn mark on its top face">
+      <figcaption class="s15-tag">Camera crop</figcaption>
+    </figure>
+
+    <span class="s15-crit" data-step="1">New defect criteria</span>
+
+    <div class="s15-node">
+      <span class="s15-node__badge"><img src="assets/logos/huggingface.png" alt="Hugging Face logo"></span>
+      <b class="s15-node__name">THX-02</b>
+      <span class="s15-node__meta">HAL-X · ~175 ms</span>
+    </div>
+
+    <span class="s15-outhead">Correct</span>
+    <ul class="s15-outs">
+      <li class="s15-out s15-out--ok">
+        <span class="s15-out__img"><img src="assets/renders/parts/tiles/box_ok.png" alt="Ok: box with a clean top">
+          <span class="s15-tag s15-q"><i class="s15-q__dot"></i>Ok</span></span>
+        <span class="s15-count"><b class="s15-num" data-count-to="40" data-count-style="roll" data-count-delay="820" data-a="40" data-b="40">40</b><small>/40</small></span>
+      </li>
+      <li class="s15-out s15-out--rework s15-out--up">
+        <span class="s15-out__img"><img src="assets/renders/parts/tiles/box_rework.png" alt="Rework: box with a small stain">
+          <i class="s15-dent" aria-hidden="true"></i>
+          <span class="s15-tag s15-q"><i class="s15-q__dot"></i>Rework</span></span>
+        <span class="s15-count"><b class="s15-num" data-count-to="5" data-count-style="roll" data-count-delay="900" data-a="5" data-b="40">5</b><small>/40</small></span>
+      </li>
+      <li class="s15-out s15-out--scrap s15-out--up">
+        <span class="s15-out__img"><img src="assets/renders/parts/tiles/box_scrap.png" alt="Scrap: box with a large burn">
+          <span class="s15-tag s15-q"><i class="s15-q__dot"></i>Scrap</span></span>
+        <span class="s15-count"><b class="s15-num" data-count-to="0" data-count-style="roll" data-count-delay="980" data-a="0" data-b="32">0</b><small>/40</small></span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Accuracy on two held-out sets: crop only (steps 0-1), + reference + new criteria (step 2) -->
+  <div class="panel panel--ink s15-acc">
+    <div class="s15-acc__head">
+      <span class="s15-acc__label">Accuracy · held-out sets</span>
+      <span class="s15-legend">
+        <span><i class="s15-sw s15-sw--before"></i>Crop only</span>
+        <span><i class="s15-sw s15-sw--after"></i>+ Reference + new defect criteria</span>
+      </span>
+    </div>
+    <div class="s15-row">
+      <span class="s15-acc__label">Set 1 · 60 parts</span>
+      <b class="s15-acc__num s15-num" data-count-to="0.42" data-count-delay="650" data-a="0.42" data-b="0.92">0.42</b>
+      <span class="s15-track">
+        <i class="s15-bar s15-bar--before" style="--v:.42"></i>
+        <i class="s15-bar s15-bar--after" data-step="2" style="--v:.92"></i>
+        <span class="s15-tick" data-step="2" style="--v:.42"><span>0.42</span></span>
+      </span>
+    </div>
+    <div class="s15-row">
+      <span class="s15-acc__label">Set 2 · 60 parts</span>
+      <b class="s15-acc__num s15-num" data-count-to="0.33" data-count-delay="760" data-a="0.33" data-b="0.95">0.33</b>
+      <span class="s15-track">
+        <i class="s15-bar s15-bar--before" style="--v:.33"></i>
+        <i class="s15-bar s15-bar--after" data-step="2" style="--v:.95"></i>
+        <span class="s15-tick" data-step="2" style="--v:.33"><span>0.33</span></span>
+      </span>
+    </div>
+  </div>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0) · Model: HAL-X THX-02 on Hugging Face</p>
+</section>

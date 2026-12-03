@@ -1,0 +1,241 @@
+/* 06 PackML: the ISA-TR88 state machine, scripted (4 click-steps) and drivable live.
+   Geometry (node/wire/label positions) is baked into 06-packml.html in panel pixels (1728 x 700 map). */
+
+/* ---------- header: title, the input that drove the move, the live state chip ---------- */
+[data-slide="06"] .pk-head {
+  position: absolute; left: 96px; right: 96px; top: 64px; height: 96px;
+  display: flex; align-items: center; gap: 32px;
+}
+[data-slide="06"] .pk-title { font-size: 88px; margin: 8px 0 0; align-self: flex-start; }   /* top 72: the deck baseline */
+[data-slide="06"] .pk-std { align-self: flex-end; padding-bottom: 16px; color: var(--muted); }
+
+[data-slide="06"] .pk-sig { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+[data-slide="06"] .pk-chip {
+  height: 62px; gap: 14px; padding: 0 8px 0 24px; font-size: 24px;
+}
+[data-slide="06"] .pk-chip .chip__dot { transform-origin: center; scale: 1.3; }
+[data-slide="06"] .pk-chip .chip__val { height: 46px; min-width: 13.4ch; padding: 0 18px; justify-items: center; letter-spacing: .04em; }
+
+/* event chips (the cause of a scripted move): one slot, right-aligned against the arrow */
+[data-slide="06"] .pk-evs { position: relative; width: 290px; height: 48px; }
+[data-slide="06"] .pk-ev {
+  position: absolute; right: 0; top: 2px;
+  opacity: 0; transform: translateX(14px);
+  transition: opacity .35s var(--ease-out), transform .5s var(--ease-out);
+}
+[data-slide="06"] .pk-ev .chip__val { min-width: 5.6ch; justify-items: center; }
+[data-slide="06"] .pk-ev.is-shown { opacity: 1; transform: none; }
+[data-slide="06"] .pk-arrow { flex: none; width: 40px; height: 16px; opacity: 0; transition: opacity .35s var(--ease-out); }
+[data-slide="06"] .pk-arrow path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[data-slide="06"] .pk-sig:has(.pk-ev.is-shown) .pk-arrow { opacity: 1; }
+
+/* ---------- the panel ---------- */
+[data-slide="06"] .pk {
+  position: absolute; left: 96px; top: 192px; width: 1728px; height: 804px;
+  padding: 0; overflow: hidden; background: var(--paper); border-radius: var(--r-xl);
+}
+[data-slide="06"] .pk-map { position: absolute; left: 0; top: 0; width: 1728px; height: 700px; }
+[data-slide="06"] .pk-wires { position: absolute; left: 0; top: 0; width: 1728px; height: 700px; max-width: none; max-height: none; overflow: visible; }
+
+/* zones: Abort is accepted everywhere but Aborting / Aborted (outer), Stop in the inner zone */
+[data-slide="06"] .pk-zone--abort { fill: rgba(12, 12, 13, .026); }
+[data-slide="06"] .pk-zone--stop { fill: rgba(12, 12, 13, .032); }
+[data-slide="06"] .pk-flash { opacity: 0; pointer-events: none; }
+[data-slide="06"] .pk-flash--abort { fill: var(--alarm); }
+[data-slide="06"] .pk-flash--stop { fill: var(--ink); }
+
+/* wires */
+[data-slide="06"] .pk-w { color: var(--ink-2); }
+[data-slide="06"] .pk-w[data-tier="2"] { color: rgba(12, 12, 13, .32); }
+[data-slide="06"] .pk-w__line { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-slide="06"] .pk-w[data-tier="2"] .pk-w__line { stroke-width: 2; stroke-dasharray: 6 7; }
+[data-slide="06"] .pk-w__head { fill: currentColor; }
+[data-slide="06"] .pk-w.is-preview { color: var(--ink); }
+[data-slide="06"] .pk-w.is-preview .pk-w__line { stroke-dasharray: none; stroke-width: 3.5; }
+[data-slide="06"] .pk-src { fill: var(--ink-2); }
+[data-slide="06"] .pk-src[data-tier="2"] { fill: rgba(12, 12, 13, .32); }
+
+/* lime highlighter under the path the machine just walked */
+[data-slide="06"] .pk-t {
+  fill: none; stroke: var(--lime); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; transition: opacity .45s var(--ease-out);
+}
+[data-slide="06"] .pk-t.is-lit { opacity: 1; }
+
+/* ---------- command labels (mono = commands, sans = states) ---------- */
+[data-slide="06"] .pk-lab {
+  position: absolute; translate: -50% -50%; z-index: 2;
+  padding: 5px 10px; border-radius: 999px; white-space: nowrap;
+  font: 500 16px/1 var(--f-mono); letter-spacing: var(--ls-label); text-transform: uppercase;
+  color: var(--ink-2);
+}
+[data-slide="06"] .pk-lab--on { background: var(--paper); }
+[data-slide="06"] .pk-lab[data-tier="2"] { color: var(--muted); }
+[data-slide="06"] .pk-lab::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--lime); opacity: 0; transform: scale(.7);
+  transition: opacity .3s var(--ease-out), transform .45s var(--ease-snap);
+}
+[data-slide="06"] .pk-lab.is-lit { color: var(--ink); }
+[data-slide="06"] .pk-lab.is-lit::before { opacity: 1; transform: none; }
+/* "auto" only exists while the suspend story is told */
+[data-slide="06"] .pk-lab[data-l="auto"] {
+  font-size: 16px; letter-spacing: .1em; text-transform: lowercase;
+  opacity: 0; transition: opacity .3s var(--ease-out);
+}
+[data-slide="06"] .pk-lab[data-l="auto"].is-lit { opacity: 1; }
+
+/* ---------- state nodes ---------- */
+[data-slide="06"] .pk-node {
+  position: absolute; z-index: 3; width: 172px; height: 60px; box-sizing: border-box;
+  display: grid; place-items: center; border-radius: 30px;
+  font: 600 21px/1 var(--f-text); letter-spacing: -.005em; color: var(--ink);
+  background: var(--paper); border: 2px solid var(--ink-2);
+  outline: 2px dashed transparent; outline-offset: 6px;
+  transition: transform .45s var(--ease-snap);
+}
+[data-slide="06"] .pk-node > span { position: relative; z-index: 1; }
+[data-slide="06"] .pk-node[data-tier="2"] { color: var(--muted); border: 1.5px solid rgba(12, 12, 13, .22); background: transparent; }
+
+/* the current state: a lime layer under the name */
+[data-slide="06"] .pk-node::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit;
+  background: var(--lime); box-shadow: inset 0 0 0 2px var(--ink), 0 16px 30px -12px rgba(12, 12, 13, .45);
+  opacity: 0; transition: opacity .3s var(--ease-out);
+}
+[data-slide="06"] .pk-node.is-cur { transform: scale(1.08); color: var(--ink); }
+[data-slide="06"] .pk-node.is-cur::before { opacity: 1; }
+/* Execute, the producing state, turns ink only while it is the current state */
+[data-slide="06"] .pk-node[data-kind="produce"].is-cur { color: var(--lime); }
+[data-slide="06"] .pk-node[data-kind="produce"]::before { background: var(--ink); box-shadow: 0 16px 30px -12px rgba(12, 12, 13, .5); }
+
+/* acting states show their progress to "state complete" */
+[data-slide="06"] .pk-node__bar {
+  position: absolute; left: 26px; right: 26px; bottom: 9px; height: 4px; border-radius: 2px; z-index: 1;
+  background: var(--ink); transform-origin: left center; transform: scaleX(0); opacity: 0;
+}
+
+/* Execute breathes while it is the current state */
+[data-slide="06"] .pk-node::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit;
+  border: 2px solid var(--lime-2); opacity: 0; pointer-events: none;
+}
+[data-slide="06"].is-active .pk-node[data-kind="produce"].is-cur::after {
+  animation: pk-breathe 2.2s var(--ease-out) infinite;
+}
+@keyframes pk-breathe {
+  0% { opacity: .95; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.32, 1.7); }
+}
+
+/* live: where can the machine go from here? (shown while the pointer is over the map) */
+[data-slide="06"] .pk-node.is-reach { cursor: pointer; }
+[data-slide="06"] .pk-map:hover .pk-node.is-reach { outline-color: rgba(12, 12, 13, .55); }
+[data-slide="06"] .pk-map:hover .pk-node.is-reach:hover,
+[data-slide="06"] .pk-node.is-reach.is-preview { outline-color: var(--ink); outline-style: solid; color: var(--ink); }
+[data-slide="06"] .pk-node.is-reach:hover::before,
+[data-slide="06"] .pk-node.is-reach.is-preview::before { opacity: .55; box-shadow: none; }
+[data-slide="06"] .pk-lab.is-reach { cursor: pointer; }
+[data-slide="06"] .pk-lab.is-preview { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); background: var(--paper); }
+
+/* mode-change states, linked to the footer rule (hover, or a refused mode click) */
+[data-slide="06"] .pk:has(.pk-rule:hover) .pk-node[data-mode="ok"],
+[data-slide="06"] .pk.is-deny .pk-node[data-mode="ok"] { box-shadow: 0 0 0 5px var(--paper), 0 0 0 8px var(--ink); }
+
+/* ---------- the travelling dot ---------- */
+[data-slide="06"] .pk-token {
+  position: absolute; left: 0; top: 0; z-index: 5; width: 26px; height: 26px; box-sizing: border-box;
+  border-radius: 50%; background: var(--lime); border: 3px solid var(--ink);
+  box-shadow: 0 6px 14px -4px rgba(12, 12, 13, .5); opacity: 0; pointer-events: none;
+}
+
+/* ---------- footer: modes and speed ---------- */
+[data-slide="06"] .pk-foot {
+  position: absolute; left: 36px; right: 36px; top: 700px; bottom: 0;
+  display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line);
+}
+[data-slide="06"] .pk-foot__label { margin-right: 10px; }
+[data-slide="06"] .pk-foot .label { color: var(--muted); }
+[data-slide="06"] .pk-modes { position: relative; display: flex; gap: 10px; }
+[data-slide="06"] .pk-mode {
+  position: relative; isolation: isolate;
+  display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px; box-sizing: border-box;
+  border-radius: 999px; border: 1.5px solid rgba(12, 12, 13, .22); cursor: pointer;
+}
+[data-slide="06"] .pk-mode:hover { border-color: var(--ink-2); }
+/* the lime fill of the active mode fades over (opacity only) */
+[data-slide="06"] .pk-mode::before {
+  content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit;
+  background: var(--lime); box-shadow: inset 0 0 0 1.5px var(--lime-2);
+  opacity: 0; transition: opacity .35s var(--ease-out);
+}
+[data-slide="06"] .pk-mode.is-active::before { opacity: 1; }
+[data-slide="06"] .pk-mode > b { font: 600 22px/1 var(--f-text); color: var(--ink); }
+[data-slide="06"] .pk-mode > span { font: 500 16px/1 var(--f-mono); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink-2); }
+[data-slide="06"] .pk-mode.is-active > span { color: var(--ink); }
+
+/* a refused mode click: "Stopped · Idle · Aborted only" over the pill */
+[data-slide="06"] .pk-deny {
+  position: absolute; left: var(--x, 50%); bottom: calc(100% + 14px); z-index: 6;
+  display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; box-sizing: border-box;
+  border-radius: 999px; background: var(--paper); white-space: nowrap; pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px var(--alarm), 0 14px 28px -14px rgba(12, 12, 13, .55);
+  font: 500 16px/1 var(--f-mono); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--ink);
+  translate: -50% 0; opacity: 0; transform: translateY(8px);
+  transition: opacity .25s var(--ease-out), transform .4s var(--ease-out);
+}
+[data-slide="06"] .pk-deny > i { width: 9px; height: 9px; border-radius: 2px; background: var(--alarm); transform: rotate(45deg); }
+[data-slide="06"] .pk-deny.is-on { opacity: 1; transform: none; }
+
+[data-slide="06"] .pk-speed { display: flex; align-items: center; gap: 14px; margin-left: 30px; }
+[data-slide="06"] .pk-speed__bar {
+  position: relative; display: block; width: 168px; height: 8px; border-radius: 4px; overflow: hidden;
+  background: rgba(12, 12, 13, .12);
+}
+[data-slide="06"] .pk-speed__bar > i {
+  position: absolute; inset: 0; border-radius: inherit; background: var(--ink);
+  transform-origin: left center; transform: scaleX(1);
+  transition: transform .9s var(--ease-out);
+}
+[data-slide="06"] .pk-speed__num {
+  min-width: 2.2em; text-align: right; font: 600 30px/1 var(--f-text); letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; color: var(--ink);
+}
+[data-slide="06"] .pk-speed__unit { margin-left: -8px; font: 500 18px/1 var(--f-mono); color: var(--ink-2); }
+
+[data-slide="06"] .pk-rule { margin-left: auto; display: flex; align-items: center; gap: 10px; cursor: default; }
+[data-slide="06"] .pk-rule .label { margin-right: 6px; }
+[data-slide="06"] .pk-tag {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 18px; box-sizing: border-box;
+  border-radius: 999px; border: 2px solid var(--ink-2); background: var(--paper);
+  font: 600 19px/1 var(--f-text); color: var(--ink);
+}
+
+/* ---------- entrance (only while the slide is on screen; static mode shows the final state) ---------- */
+[data-slide="06"].is-active .pk-title,
+[data-slide="06"].is-active .pk-std,
+[data-slide="06"].is-active .pk-chip { animation: pk-up .8s var(--ease-out) backwards; }
+[data-slide="06"].is-active .pk-std { animation-delay: .08s; }
+[data-slide="06"].is-active .pk-chip { animation-delay: .16s; }
+[data-slide="06"].is-active .pk { animation: pk-up .9s var(--ease-out) .05s backwards; }
+[data-slide="06"].is-active .pk-node { animation: pk-pop .6s var(--ease-out) backwards; animation-delay: calc(.3s + var(--i) * 45ms); }
+[data-slide="06"].is-active .pk-lines,
+[data-slide="06"].is-active .pk-src,
+[data-slide="06"].is-active .pk-zone { animation: pk-fade .8s var(--ease-out) .55s backwards; }
+[data-slide="06"].is-active .pk-lab:not([data-l="auto"]),
+[data-slide="06"].is-active .pk-zcap { animation: pk-fade .6s var(--ease-out) .9s backwards; }
+[data-slide="06"].is-active .pk-foot { animation: pk-fade .8s var(--ease-out) 1.1s backwards; }
+
+@keyframes pk-up { from { opacity: 0; transform: translateY(24px); } }
+@keyframes pk-pop { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+@keyframes pk-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="06"].is-active .pk-node[data-kind="produce"].is-cur::after { animation: none; }
+}
+
+/* zone captions */
+[data-slide="06"] .pk-zcap {
+  position: absolute; z-index: 1; white-space: nowrap;
+  font: 500 16px/1 var(--f-mono); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--muted);
+}

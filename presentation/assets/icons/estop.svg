@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-estop" data-group="safety" data-parts="estop-button estop-ring" role="img" aria-label="E-stop">
+  <title>E-stop</title>
+  <path class="estop-ring" opacity="0" style="transform-origin:24px 25px" d="M9 25a15 10 0 0 1 30 0z"/>
+  <g class="estop-button">
+    <path d="M18 25v6M30 25v6"/>
+    <path class="acc" style="fill:var(--ic-accent,#D9FF5C)" d="M9 25a15 10 0 0 1 30 0z"/>
+    <path d="M15.5 20.2a10 6 0 0 1 4-3"/>
+  </g>
+  <rect x="5.5" y="31" width="37" height="11" rx="3"/>
+  <path d="M13 36.5h22"/>
+</svg>

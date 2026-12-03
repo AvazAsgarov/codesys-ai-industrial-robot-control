@@ -1,0 +1,92 @@
+<section class="slide" data-slide="11" data-state="Execute" data-section="HMI" data-steps="3" data-title="HMI: Roles">
+
+  <h2 class="h-display h-m s11-title"><span class="ln"><span style="--d:.05s">Roles and rights</span></span></h2>
+  <span class="logo-badge s11-badge rv-pop" style="--d:.45s"><img src="assets/logos/codesys.png" alt="CODESYS">WebVisu</span>
+
+  <!-- Login: a crop of the System page. The crop rectangle, the role selector, the keys, the digit count and
+       Log in / Log out are placed by 11-hmi-roles.js from one table (MAP) in px of the 1920x1080 capture,
+       so a new capture only needs that table re-measured. The keypad also works live. -->
+  <figure class="panel s11-pad">
+    <figcaption class="label s11-pad__head">Log in · System page</figcaption>
+
+    <div class="s11-bezel">
+      <div class="s11-crop">
+        <img src="assets/hmi/system.png"
+             alt="System page of the HMI: the role selector Operator, Maintenance, Engineer; the PIN keypad 1 to 9, 0 and C in one row; the digit count; Log in and Log out; the recipe selector and Apply">
+        <img class="s11-alt" src="assets/hmi/system_engineer.png" alt="" aria-hidden="true">
+      </div>
+    </div>
+
+    <ol class="s11-how">
+      <li><b>1</b>Role</li>
+      <li><b>2</b>PIN</li>
+      <li><b>3</b>Log in</li>
+    </ol>
+
+    <div class="s11-pad__foot">
+      <span class="chip is-off chip--tick s11-user" data-val="Not logged in">
+        <span class="chip__name">GVL_HmiView.sUser</span><span class="chip__val">Not logged in</span>
+      </span>
+      <span class="label s11-auto">
+        <svg class="ic ic--sm" aria-hidden="true"><use href="assets/icons/icons.svg#timer"/></svg>Auto log-out · 10 min idle
+      </span>
+    </div>
+  </figure>
+
+  <!-- The ladder. The floor is the base rung (everyone); each role adds one slab that runs on under every
+       higher role, so a column read top to bottom lists all of that role's rights.
+       Step k logs role k in on the keypad, then lights it (figure, name, slab, keys): .is-lit, set by the JS.
+       Hover a lit role to see all of its rights. -->
+  <div class="s11-floor">
+    <span class="s11-floor__who">Everyone</span>
+    <span class="s11-key">Stop</span><span class="s11-key">Abort</span>
+    <p class="s11-st"><code>FB_HmiAccess</code> / <code>FB_HmiPanel</code> in Structured Text, not CODESYS user management</p>
+  </div>
+
+  <div class="s11-stairs">
+    <div class="s11-role s11-role--op" data-role="1">
+      <div class="s11-slab">
+        <i class="s11-plus" aria-hidden="true"></i>
+        <span class="s11-key" style="--i:0">Reset</span>
+        <span class="s11-key" style="--i:1">Start</span>
+        <span class="s11-key" style="--i:2">Suspend</span>
+        <span class="s11-key" style="--i:3">Unsuspend</span>
+        <span class="s11-key" style="--i:4">Acknowledge</span>
+      </div>
+      <div class="s11-who">
+        <i class="s11-shadow" aria-hidden="true"></i>
+        <div class="tilt s11-tilt" data-tilt="3"><img class="s11-fig" src="assets/ai/operator.png" alt="Operator at the HMI panel"></div>
+        <h3 class="s11-name">Operator</h3>
+      </div>
+    </div>
+
+    <div class="s11-role s11-role--mt" data-role="2">
+      <div class="s11-slab">
+        <i class="s11-plus" aria-hidden="true"></i>
+        <span class="s11-key" style="--i:0">Clear</span>
+        <span class="s11-key" style="--i:1">Mode change</span>
+        <span class="s11-key" style="--i:2">Jog</span>
+        <span class="s11-key" style="--i:3">Speed override</span>
+        <span class="s11-key" style="--i:4">Empty bins</span>
+      </div>
+      <div class="s11-who">
+        <i class="s11-shadow" aria-hidden="true"></i>
+        <div class="tilt s11-tilt" data-tilt="3"><img class="s11-fig" src="assets/ai/maintenance.png" alt="Maintenance technician with a wrench at the robot arm"></div>
+        <h3 class="s11-name">Maintenance</h3>
+      </div>
+    </div>
+
+    <div class="s11-role s11-role--en" data-role="3">
+      <div class="s11-slab">
+        <i class="s11-plus" aria-hidden="true"></i>
+        <span class="s11-key" style="--i:0" title="process parameters">Recipes</span>
+        <span class="s11-key" style="--i:1">Shift reset</span>
+      </div>
+      <div class="s11-who">
+        <i class="s11-shadow" aria-hidden="true"></i>
+        <div class="tilt s11-tilt" data-tilt="3"><img class="s11-fig" src="assets/ai/engineer.png" alt="Engineer with a laptop at the PLC rack"></div>
+        <h3 class="s11-name">Engineer</h3>
+      </div>
+    </div>
+  </div>
+</section>

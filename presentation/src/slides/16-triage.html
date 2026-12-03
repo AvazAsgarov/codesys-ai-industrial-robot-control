@@ -1,0 +1,78 @@
+<section class="slide" data-slide="16" data-state="Execute" data-section="AI" data-steps="2" data-title="AI advice on alarms">
+  <!-- Advice against a 3 s deadline. Step 1: an E-stop; THX-02 answers in about 5 % of its time.
+       Step 2: THX-02 gives no answer; at 3 s the rule table answers. The dots below are the 13 alarm
+       types of the THX-02 test (experiments/results/triage_thx02.json); hover one to see its case.
+       The cards, the dial and the dots are set by 16-triage.js from one table (ROWS). -->
+
+  <h2 class="h-display h-m t16-title"><span class="ln"><span style="--d:.05s">AI <span class="hl" style="--hl-d:.7s">advice</span> on alarms</span></span></h2>
+  <span class="logo-badge t16-badge rv-pop" style="--d:.45s"><img src="assets/logos/huggingface.png" alt="Hugging Face logo">HAL-X THX-02</span>
+
+  <!-- wires: alarm -> THX-02 -> advice, and the rule table's way to the advice -->
+  <svg class="t16-wires" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g class="t16-w t16-w--in"><path d="M608 452 H725"/><path class="t16-w__lit" d="M608 452 H725"/></g>
+    <g class="t16-w t16-w--out"><path d="M1195 452 H1312"/><path class="t16-w__lit" d="M1195 452 H1312"/></g>
+    <g class="t16-w t16-w--drop"><path d="M960 688 V708"/><path class="t16-w__lit" d="M960 688 V708"/></g>
+    <g class="t16-w t16-w--rule"><path d="M1068 734 H1544 Q1568 734 1568 710 V668"/><path class="t16-w__lit" d="M1068 734 H1544 Q1568 734 1568 710 V668"/></g>
+  </svg>
+  <i class="t16-pulse t16-pulse--in" aria-hidden="true"></i>
+  <i class="t16-pulse t16-pulse--out" aria-hidden="true"></i>
+  <i class="t16-pulse t16-pulse--rule" aria-hidden="true"></i>
+
+  <!-- the alarm, as the HMI shows it -->
+  <article class="t16-card t16-alarm">
+    <div class="t16-card__head">
+      <span class="t16-lamp"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#bell"/></svg></span>
+      <span class="t16-prio">No alarm</span>
+    </div>
+    <p class="t16-alarm__text">Emergency stop pressed</p>
+    <span class="chip chip--sm chip--tick is-ok t16-state" data-val="EXECUTE">
+      <span class="chip__name">GVL_Bridge.eState</span><span class="chip__val">EXECUTE</span>
+    </span>
+  </article>
+
+  <!-- THX-02 inside its 3 s countdown: 120 ticks of 25 ms, built by the JS -->
+  <div class="t16-dial">
+    <svg class="t16-ticks" viewBox="-240 -240 480 480" aria-hidden="true"></svg>
+    <p class="t16-limit"><b>3 s</b><span>limit</span></p>
+    <div class="t16-hand" aria-hidden="true"><i class="t16-head"></i></div>
+    <div class="t16-chipbox">
+      <div class="tilt t16-tilt" data-tilt="3">
+        <img class="t16-chip" src="assets/ai/ai.png" alt="THX-02, drawn as an AI chip">
+        <img class="t16-chip t16-chip--off" src="assets/ai/ai.png" alt="">
+        <i class="t16-led" aria-hidden="true"></i>
+      </div>
+    </div>
+    <p class="t16-read"><b class="t16-read__num">142 ms</b><span class="t16-read__cap">median</span></p>
+  </div>
+
+  <!-- the bridge's rule table: answers when THX-02 has not answered within 3 s -->
+  <div class="t16-rule">
+    <svg class="ic ic--sm" aria-hidden="true"><use href="assets/icons/icons.svg#recipe"/></svg>
+    <span>Rule table</span>
+  </div>
+
+  <!-- the advice, as the HMI shows it -->
+  <article class="t16-card t16-advice">
+    <div class="t16-card__head">
+      <span class="t16-advice__label">Advisory only</span>
+      <span class="t16-src">THX-02</span>
+    </div>
+    <p class="t16-advice__text">Release the emergency stop</p>
+    <p class="t16-miss">Rule: <b>Call maintenance</b></p>
+    <span class="chip chip--sm chip--tick is-ok t16-conf" data-val="0.9744">
+      <span class="chip__name">GVL_Bridge.stTriage.rConfidence</span><span class="chip__val">0.9744</span>
+    </span>
+  </article>
+
+  <!-- the test: 13 alarm types, THX-02 against the rule table -->
+  <div class="t16-proof">
+    <p class="t16-score" aria-label="12 of 13"><span class="t16-score__num" data-count="12" data-count-style="roll">12</span><span class="t16-score__of">/13</span></p>
+    <div class="t16-proof__txt">
+      <p class="t16-proof__cap">alarm types match the rule table</p>
+      <p class="t16-proof__conf">Confidence <b>0.93–1.00</b></p>
+    </div>
+    <div class="t16-dots" role="list" aria-label="The 13 alarm types tested; hover one to see its advice"></div>
+  </div>
+
+  <p class="sources">Model: HAL-X THX-02 · Test: 13 synthetic alarm contexts, text only (2026-11-29) · Latency: median round trip</p>
+</section>

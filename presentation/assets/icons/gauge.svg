@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-gauge" data-group="plc" data-parts="needle" role="img" aria-label="Gauge / OEE">
+  <title>Gauge / OEE</title>
+  <path class="acc" stroke="none" style="fill:var(--ic-accent,#D9FF5C)" d="M39.41 18.82A17 17 0 0 1 36.02 38.02L32.7 34.7A12.3 12.3 0 0 0 35.15 20.8z"/>
+  <path d="M11.98 38.02A17 17 0 1 1 36.02 38.02"/>
+  <path d="M15.3 34.7L13.89 36.11M11.7 26L9.7 26M15.3 17.3L13.89 15.89M24 13.7L24 11.7M32.7 17.3L34.11 15.89M36.3 26L38.3 26M32.7 34.7L34.11 36.11"/>
+  <rect x="19" y="35" width="10" height="6" rx="1.5"/>
+  <path class="needle" style="transform-origin:24px 26px" d="M24 26L35.82 23.92"/>
+  <circle cx="24" cy="26" r="2.4" fill="currentColor" stroke="none"/>
+</svg>

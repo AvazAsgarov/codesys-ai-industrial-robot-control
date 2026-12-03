@@ -1,0 +1,153 @@
+{
+  "image": "ai_rework_jar_overlay.png",
+  "size_px": [
+    1280,
+    1280
+  ],
+  "note": "the detector ran on the 640x640 window; pixels here are x2",
+  "label": "vitamin_jar",
+  "plc_class": 1,
+  "confidence": 0.937,
+  "box_xyxy_px": [
+    520,
+    525,
+    688,
+    636
+  ],
+  "mask_centroid_px": [
+    601,
+    581
+  ],
+  "pick_point_px": [
+    645,
+    578
+  ],
+  "yaw_arrow_tip_px": [
+    780,
+    580
+  ],
+  "pick_belt_mm": {
+    "x": 280.8,
+    "y": 23.4,
+    "theta_deg": 0.0
+  },
+  "truth_belt_mm": {
+    "x": 280.7,
+    "y": 23.7,
+    "theta_deg": -18.0,
+    "quality": "rework"
+  },
+  "window_in_full_frame_px": [
+    339,
+    40,
+    979,
+    680
+  ],
+  "mask_polygon_px": [
+    [
+      683,
+      556
+    ],
+    [
+      677,
+      551
+    ],
+    [
+      675,
+      546
+    ],
+    [
+      672,
+      546
+    ],
+    [
+      663,
+      538
+    ],
+    [
+      654,
+      536
+    ],
+    [
+      635,
+      526
+    ],
+    [
+      594,
+      526
+    ],
+    [
+      593,
+      528
+    ],
+    [
+      564,
+      528
+    ],
+    [
+      563,
+      530
+    ],
+    [
+      556,
+      530
+    ],
+    [
+      540,
+      538
+    ],
+    [
+      524,
+      554
+    ],
+    [
+      520,
+      562
+    ],
+    [
+      520,
+      607
+    ],
+    [
+      542,
+      631
+    ],
+    [
+      545,
+      631
+    ],
+    [
+      552,
+      637
+    ],
+    [
+      633,
+      637
+    ],
+    [
+      640,
+      631
+    ],
+    [
+      663,
+      621
+    ],
+    [
+      681,
+      605
+    ],
+    [
+      687,
+      593
+    ],
+    [
+      687,
+      564
+    ]
+  ],
+  "mask_polygon_note": "outer contour of the YOLOE mask, px of the 1280 x 1280 window image",
+  "thx02_quality": "Rework",
+  "thx02_source": 1,
+  "plc_part_id": 12,
+  "source_recording": "C:\\dev\\airc-deck\\presentation\\tools\\twin\\recordings\\deck_quality_1"
+}

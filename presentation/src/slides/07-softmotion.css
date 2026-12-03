@@ -1,0 +1,719 @@
+/* Slide 07: SoftMotion. Title and the pick steps on the left, the video and its scrubber on the right, and a
+   full-width plan view of the cell under both: the belt runs across the slide, the robot sits between the belt
+   and the six bins. One clock (the video) moves everything.
+   Grid: left column 96..832, video 864..1824 x 72..612, scrubber 616..640, plan 672..984 (bins end at 984). */
+
+/* ---------- Title ---------- */
+[data-slide="07"] .s07-title {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  width: 736px;
+  margin: 0;
+  font-size: 88px;               /* the deck's title size and baseline (UPGRADE_PLAN.md, Final rules) */
+}
+
+[data-slide="07"] .s07-badge {
+  position: absolute;
+  right: 1088px;                 /* right edge at x 832, the column's edge */
+  top: 82px;
+}
+
+[data-slide="07"] .s07-lib {
+  position: absolute;
+  right: 1088px;
+  top: 152px;
+  margin: 0;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* ---------- Pick steps (no panel: rows on the putty, the tracked group on a paper inset) ---------- */
+[data-slide="07"] .s07-list {
+  position: absolute;
+  left: 96px;
+  top: 254px;
+  width: 736px;
+}
+
+[data-slide="07"] .s07-steps {
+  position: relative;
+  z-index: 3;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-slide="07"] .s07-step {
+  height: 46px;
+}
+
+[data-slide="07"] .s07-step:nth-child(1),
+[data-slide="07"] .s07-step:nth-child(6) {
+  margin-bottom: 16px;
+}
+
+[data-slide="07"] .s07-step > button {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 22px 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  font: 600 27px/1 var(--f-text);
+  letter-spacing: -.01em;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+  transition: color .3s var(--ease-out), background-color .25s ease;
+}
+
+[data-slide="07"] .s07-step > button:focus { outline: none; }
+[data-slide="07"] .s07-step > button:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+
+[data-slide="07"] .s07-step > button:hover,
+[data-slide="07"] .s07-step > button.is-linked {
+  background: rgba(12, 12, 13, .05);
+}
+
+[data-slide="07"] .s07-step.is-done > button,
+[data-slide="07"] .s07-step.is-current > button,
+[data-slide="07"] .s07-step.is-active > button {
+  color: var(--ink);
+}
+
+/* the tracked moves sit one level in, under Track belt */
+[data-slide="07"] .s07-step--sub > button { padding-left: 52px; }
+
+[data-slide="07"] .s07-step.is-current > button {
+  background: transparent;          /* the lime pill is behind it */
+}
+
+[data-slide="07"] .s07-mark {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid rgba(12, 12, 13, .28);
+}
+
+[data-slide="07"] .s07-step--span .s07-mark { background: var(--paper); }   /* covers the spine's top */
+
+[data-slide="07"] .s07-mark::after {
+  content: "";
+  position: absolute;
+  opacity: 0;
+}
+
+[data-slide="07"] .s07-step.is-done .s07-mark,
+[data-slide="07"] .s07-step.is-current .s07-mark,
+[data-slide="07"] .s07-step.is-active .s07-mark {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+[data-slide="07"] .s07-step.is-done .s07-mark::after {          /* a paper check */
+  left: 6px;
+  top: 3px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--paper);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+  opacity: 1;
+}
+
+[data-slide="07"] .s07-step.is-current .s07-mark::after,
+[data-slide="07"] .s07-step.is-active .s07-mark::after {        /* a lime core */
+  left: 5px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  opacity: 1;
+}
+
+/* paused on a step: the core becomes two bars */
+[data-slide="07"] .s07-step.is-pinned .s07-mark::after {
+  left: 5px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--lime) 0 3px, transparent 3px 5px, var(--lime) 5px 8px);
+}
+
+[data-slide="07"] .s07-detail {
+  margin-left: auto;
+  font: 500 17px/1 var(--f-mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity .35s var(--ease-out), transform .35s var(--ease-out);
+}
+
+[data-slide="07"] .s07-step.is-current .s07-detail {
+  opacity: 1;
+  transform: none;
+}
+
+[data-slide="07"] .s07-detail--keep {
+  opacity: 1;
+  transform: none;
+  color: var(--muted);
+}
+
+[data-slide="07"] .s07-step.is-current .s07-detail--keep,
+[data-slide="07"] .s07-step.is-active .s07-detail--keep { color: var(--ink); }
+
+/* the lime pill glides between rows; the JS sets its translateY */
+[data-slide="07"] .s07-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 1;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--lime);
+  opacity: 0;
+  transition: transform .4s var(--ease-snap), opacity .3s var(--ease-out);
+  will-change: transform;
+}
+
+[data-slide="07"] .s07-pill.is-jump { transition: opacity .3s var(--ease-out); }
+
+/* Track belt .. Lift: a paper inset; the spine beside the tracked moves is lit while MC_TrackConveyorBelt runs
+   (StartTracking until the lift is done), ink once it is done */
+[data-slide="07"] .s07-tracked {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54px;
+  height: 246px;
+  z-index: 0;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+[data-slide="07"] .s07-spine {
+  position: absolute;
+  left: 26px;
+  top: 85px;                       /* from the Track belt mark ... */
+  z-index: 2;
+  width: 10px;
+  height: 184px;                   /* ... to the Lift row's centre */
+  box-sizing: border-box;
+  border-radius: 5px;
+  background: rgba(12, 12, 13, .1);
+  transition: background-color .3s ease, box-shadow .3s ease;
+}
+
+[data-slide="07"] .s07-spine.is-active {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+[data-slide="07"] .s07-spine.is-done { background: var(--ink-2); }
+
+/* ---------- Video ---------- */
+[data-slide="07"] .s07-video {
+  position: absolute;
+  left: 864px;
+  top: 72px;
+  width: 960px;
+  height: 540px;
+  margin: 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--ink-2);
+}
+
+[data-slide="07"] .s07-video .vid {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* shown while the presenter holds the video on a step; a click plays it on */
+[data-slide="07"] .s07-resume {
+  appearance: none;
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 14px 30px -16px rgba(12, 12, 13, .6);
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(.7);
+  pointer-events: none;
+  transition: opacity .25s var(--ease-out), transform .35s var(--ease-snap);
+}
+
+[data-slide="07"] .s07-resume svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  fill: currentColor;
+}
+
+[data-slide="07"].s07-is-paused .s07-resume {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* ---------- Scrubber ---------- */
+[data-slide="07"] .s07-scrub {
+  position: absolute;
+  left: 864px;
+  top: 616px;
+  width: 960px;
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+[data-slide="07"] .s07-scrub__rail,
+[data-slide="07"] .s07-scrub__fill {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 960px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+[data-slide="07"] .s07-scrub__rail { background: rgba(12, 12, 13, .12); }
+
+[data-slide="07"] .s07-scrub__fill {
+  background: var(--ink-2);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* belt tracking on the timeline: StartTracking .. MoveToBin (the JS sets left and width) */
+[data-slide="07"] .s07-scrub__span {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 0;
+  height: 8px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  transition: transform .25s var(--ease-out);
+}
+
+[data-slide="07"] .s07-scrub__span.is-linked { transform: scaleY(1.4); }
+
+[data-slide="07"] .s07-tick {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 2px;
+  height: 16px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgba(12, 12, 13, .34);
+  transition: transform .25s var(--ease-out), background-color .25s ease;
+}
+
+[data-slide="07"] .s07-tick.is-done { background: var(--ink-2); }
+
+[data-slide="07"] .s07-tick.is-linked {
+  background: var(--ink);
+  transform: scaleY(1.5);
+}
+
+[data-slide="07"] .s07-scrub__head {
+  position: absolute;
+  left: -9px;
+  top: 3px;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--lime);
+  will-change: transform;
+}
+
+/* ---------- Plan view (container 1728 x 312 at 96, 672). px = 40 + 0.8 x; y eases from the belt to the bins:
+   45 + 0.23118 y - 7.3223e-5 y^2 (belt 0 -> 45, base 550 -> 150, bin mouths 1100 -> 210.7) ---------- */
+[data-slide="07"] .s07-plan {
+  position: absolute;
+  left: 96px;
+  top: 672px;
+  width: 1728px;
+  height: 312px;
+}
+
+[data-slide="07"] .s07-belt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  width: 1728px;
+  height: 90px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--ink-2);
+  box-shadow: inset 0 4px 0 rgba(250, 249, 245, .07), inset 0 -4px 0 rgba(250, 249, 245, .07);
+}
+
+/* the moving surface: slats every 24 px, lime chevrons every 120 px (960 px per 12 s cycle = seamless) */
+[data-slide="07"] .s07-belt__surface {
+  position: absolute;
+  left: -120px;
+  top: 0;
+  width: 1968px;
+  height: 90px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90'%3E%3Cpath d='M56 35l9 10-9 10' fill='none' stroke='%23D9FF5C' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.62'/%3E%3C/svg%3E") 0 0 / 120px 90px repeat-x,
+    repeating-linear-gradient(90deg, rgba(250, 249, 245, .13) 0 2px, transparent 2px 24px);
+  will-change: transform;
+}
+
+/* the pick window on the belt: PE2 (1050 mm) .. window end (1750 mm) */
+[data-slide="07"] .s07-belt__window {
+  position: absolute;
+  left: 880px;
+  top: 0;
+  width: 560px;
+  height: 90px;
+  background: rgba(217, 255, 92, .12);
+}
+
+[data-slide="07"] .s07-end {
+  position: absolute;
+  left: 1439px;
+  top: 0;
+  height: 90px;
+  border-left: 2px dashed rgba(250, 249, 245, .55);
+}
+
+/* photo-eyes: an emitter post on each side of the belt and the beam across it */
+[data-slide="07"] .s07-beam {
+  position: absolute;
+  top: -8px;
+  z-index: 2;
+  width: 2px;
+  height: 106px;
+  margin-left: -1px;
+  background: linear-gradient(transparent 0 8px, rgba(250, 249, 245, .45) 8px 98px, transparent 98px);
+}
+
+[data-slide="07"] .s07-beam::before,
+[data-slide="07"] .s07-beam::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+[data-slide="07"] .s07-beam::before { top: 0; }
+[data-slide="07"] .s07-beam::after { bottom: 0; }
+
+[data-slide="07"] .s07-beam__hit {
+  position: absolute;
+  left: -1px;
+  top: 8px;
+  width: 4px;
+  height: 90px;
+  background: var(--lime);
+  opacity: 0;
+}
+
+[data-slide="07"] .s07-beam--pe1 { left: 280px; }
+[data-slide="07"] .s07-beam--pe2 { left: 880px; }
+
+[data-slide="07"] .s07-pe1 {
+  position: absolute;
+  left: 280px;
+  top: 100px;
+  z-index: 2;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+[data-slide="07"] .s07-win {
+  position: absolute;
+  left: 880px;
+  top: 98px;
+  z-index: 2;
+  width: 560px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 16px/1 var(--f-mono);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* bins: the deck's bin glyph, drawn twice (mouth behind the parts, front before them) so a part drops in */
+[data-slide="07"] .s07-bins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+[data-slide="07"] .s07-bins--mouth { z-index: 3; }
+[data-slide="07"] .s07-bins--front { z-index: 5; }
+
+[data-slide="07"] .s07-bin {
+  --bin-w: 128px;
+  position: absolute;
+  top: 191.5px;
+}
+
+/* bin centres: BIN_DROP X -500 .. 500 (machine) = 1000 .. 2000 mm on the belt frame */
+[data-slide="07"] .s07-bin[data-bin="0"] { left: 776px; }
+[data-slide="07"] .s07-bin[data-bin="1"] { left: 936px; }
+[data-slide="07"] .s07-bin[data-bin="2"] { left: 1096px; }
+[data-slide="07"] .s07-bin[data-bin="3"] { left: 1256px; }
+[data-slide="07"] .s07-bin[data-bin="4"] { left: 1416px; }
+[data-slide="07"] .s07-bin[data-bin="5"] { left: 1576px; }
+
+/* moving things: the JS sets transform and opacity; each is centred on its own origin */
+[data-slide="07"] .s07-movers {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+[data-slide="07"] .s07-part,
+[data-slide="07"] .s07-shadow,
+[data-slide="07"] .s07-pcs,
+[data-slide="07"] .s07-vac,
+[data-slide="07"] .s07-tcp {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* before the JS runs (overview): the cup waits at Ready */
+[data-slide="07"] .s07-tcp {
+  opacity: 1;
+  transform: translate3d(1160px, 45px, 0) scale(1.26);
+}
+
+[data-slide="07"] .s07-part {
+  display: block;
+  width: auto;
+  height: 66px;
+  max-width: none;
+}
+
+[data-slide="07"] .s07-shadow {
+  width: 54px;
+  height: 18px;
+  margin: -9px 0 0 -27px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .42), rgba(12, 12, 13, 0));
+}
+
+/* PCS_1: the frame MC_TrackConveyorBelt fixes to the part (lime corners, as in the video) */
+[data-slide="07"] .s07-pcs {
+  width: 68px;
+  height: 82px;
+  margin: -41px 0 0 -34px;
+}
+
+[data-slide="07"] .s07-pcs i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--lime);
+}
+
+[data-slide="07"] .s07-pcs i:nth-child(1) { left: 0; top: 0; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+[data-slide="07"] .s07-pcs i:nth-child(2) { right: 0; top: 0; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+[data-slide="07"] .s07-pcs i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+[data-slide="07"] .s07-pcs i:nth-child(4) { right: 0; bottom: 0; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+/* the robot in plan view: base at machine 0,0 (1500, 550 mm), the arm a bar to the cup (JS: rotate + scaleX) */
+[data-slide="07"] .s07-robot {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+[data-slide="07"] .s07-arm {
+  position: absolute;
+  left: 1240px;
+  top: 145px;
+  width: 100px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: rotate(-127.3deg) scaleX(1.32);    /* to Ready until the JS runs */
+  will-change: transform;
+}
+
+[data-slide="07"] .s07-base {
+  position: absolute;
+  left: 1228px;
+  top: 138px;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--lime);
+  border: 7px solid var(--ink);
+}
+
+[data-slide="07"] .s07-base__label {
+  position: absolute;
+  left: 1262px;                  /* right of the base: the arm only passes there during the two swings */
+  top: 140px;
+  z-index: 5;
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+[data-slide="07"] .s07-vac {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+
+/* the suction cup: a paper ring with an ink edge, readable on the belt and on the putty */
+[data-slide="07"] .s07-tcp {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink);
+}
+
+[data-slide="07"] .s07-tcp::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* live tags, under the infeed end of the belt */
+[data-slide="07"] .s07-tags {
+  position: absolute;
+  left: 0;
+  top: 174px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+[data-slide="07"] .s07-conv {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+[data-slide="07"] .s07-conv__label {
+  font-size: 16px;
+}
+
+/* ---------- Entrance (transforms and opacity only; from-only keyframes, backwards fill) ---------- */
+@keyframes s07-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes s07-fade { from { opacity: 0; } }
+@keyframes s07-slide { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes s07-pop { from { opacity: 0; transform: scale(.7); } }
+
+[data-slide="07"].is-active .s07-video { animation: s07-rise .9s var(--ease-out) .05s backwards; }
+[data-slide="07"].is-active .s07-scrub { animation: s07-fade .8s var(--ease-out) .5s backwards; }
+[data-slide="07"].is-active .s07-step { animation: s07-rise .7s var(--ease-out) calc(.22s + var(--i, 0) * .045s) backwards; }
+[data-slide="07"].is-active .s07-tracked,
+[data-slide="07"].is-active .s07-pill,
+[data-slide="07"].is-active .s07-spine { animation: s07-fade .8s var(--ease-out) .3s backwards; }
+[data-slide="07"].is-active .s07-belt { animation: s07-slide 1s var(--ease-out) .12s backwards; }
+[data-slide="07"].is-active .s07-beam,
+[data-slide="07"].is-active .s07-pe1,
+[data-slide="07"].is-active .s07-win,
+[data-slide="07"].is-active .s07-tags,
+[data-slide="07"].is-active .s07-lib,
+[data-slide="07"].is-active .s07-base__label { animation: s07-fade .7s var(--ease-out) .55s backwards; }
+[data-slide="07"].is-active .s07-movers,
+[data-slide="07"].is-active .s07-robot { animation: s07-fade .6s var(--ease-out) .45s backwards; }
+[data-slide="07"].is-active .s07-bin { animation: s07-pop .6s var(--ease-snap) calc(.5s + var(--i, 0) * .06s) backwards; }
+
+[data-slide="07"] .s07-step:nth-child(2) { --i: 1; }
+[data-slide="07"] .s07-step:nth-child(3) { --i: 2; }
+[data-slide="07"] .s07-step:nth-child(4) { --i: 3; }
+[data-slide="07"] .s07-step:nth-child(5) { --i: 4; }
+[data-slide="07"] .s07-step:nth-child(6) { --i: 5; }
+[data-slide="07"] .s07-step:nth-child(7) { --i: 6; }
+[data-slide="07"] .s07-step:nth-child(8) { --i: 7; }
+[data-slide="07"] .s07-bin[data-bin="1"] { --i: 1; }
+[data-slide="07"] .s07-bin[data-bin="2"] { --i: 2; }
+[data-slide="07"] .s07-bin[data-bin="3"] { --i: 3; }
+[data-slide="07"] .s07-bin[data-bin="4"] { --i: 4; }
+[data-slide="07"] .s07-bin[data-bin="5"] { --i: 5; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="07"].is-active .s07-video,
+  [data-slide="07"].is-active .s07-scrub,
+  [data-slide="07"].is-active .s07-step,
+  [data-slide="07"].is-active .s07-tracked,
+  [data-slide="07"].is-active .s07-pill,
+  [data-slide="07"].is-active .s07-spine,
+  [data-slide="07"].is-active .s07-belt,
+  [data-slide="07"].is-active .s07-beam,
+  [data-slide="07"].is-active .s07-pe1,
+  [data-slide="07"].is-active .s07-win,
+  [data-slide="07"].is-active .s07-tags,
+  [data-slide="07"].is-active .s07-lib,
+  [data-slide="07"].is-active .s07-base__label,
+  [data-slide="07"].is-active .s07-movers,
+  [data-slide="07"].is-active .s07-robot,
+  [data-slide="07"].is-active .s07-bin { animation: none; }
+}
