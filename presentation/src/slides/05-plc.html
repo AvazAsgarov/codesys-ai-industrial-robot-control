@@ -1,0 +1,103 @@
+<section class="slide" data-slide="05" data-state="Execute" data-section="PLC" data-steps="2" data-title="The PLC">
+
+  <h2 class="h-display h-m s05-title"><span class="ln"><span style="--d:.05s">Inside the PLC</span></span></h2>
+
+  <!-- The code: plc/src by layer. Steps: 1 = the two interfaces (lime trays round the FBs that implement
+       them), 2 = the tasks run (the playhead in the strip below). -->
+  <div class="panel s05-map" role="img"
+       aria-label="plc/src by layer: process, equipment, framework, communication and HMI function blocks; FB_Robot, FB_Conveyor and FB_VacuumGripper implement I_Equipment, FB_AlarmHandler implements I_AlarmSink">
+    <header class="s05-map__head">
+      <span>IEC 61131-3 Structured Text · <em class="s05-oo">object-oriented</em></span>
+      <span class="s05-counts"><b class="s05-count s05-count--fb">20 function blocks</b> · <b class="s05-count s05-count--ua">51 OPC UA tags</b></span>
+    </header>
+
+    <div class="s05-layer" style="--r:0">
+      <span class="s05-layer__name">Process</span>
+      <span class="s05-fb"><i>FB_</i>SortingCell</span>
+      <span class="s05-fb"><i>FB_</i>PickSequence</span>
+      <span class="s05-fb"><i>FB_</i>PartTracker</span>
+      <span class="s05-fb"><i>FB_</i>ProductionStats</span>
+    </div>
+
+    <div class="s05-layer s05-layer--equip" style="--r:1">
+      <span class="s05-layer__name">Equipment</span>
+      <span class="s05-tray s05-tray--eq" data-step="1" data-reveal="fade"><b>I_Equipment</b></span>
+      <span class="s05-fb is-impl"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#gripper"/></svg><i>FB_</i>VacuumGripper</span>
+      <span class="s05-fb is-impl"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#robot-arm"/></svg><i>FB_</i>Robot</span>
+      <span class="s05-fb is-impl"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#conveyor"/></svg><i>FB_</i>Conveyor</span>
+      <span class="s05-fb"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#bin"/></svg><i>FB_</i>Bin</span>
+      <span class="s05-fb"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#camera"/></svg><i>FB_</i>CameraTrigger</span>
+      <span class="s05-fb"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#photo-eye"/></svg><i>FB_</i>PhotoEye</span>
+      <span class="s05-fb"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#shield"/></svg><i>FB_</i>SafetyMonitor</span>
+      <span class="s05-fb"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#gauge"/></svg><i>FB_</i>JointMonitor</span>
+    </div>
+
+    <div class="s05-layer s05-layer--fw" style="--r:2">
+      <span class="s05-layer__name">Framework</span>
+      <span class="s05-fb"><i>FB_</i>PackMLStateMachine</span>
+      <span class="s05-tray s05-tray--as" data-step="1" data-reveal="fade"><b>I_AlarmSink</b></span>
+      <span class="s05-fb is-impl"><i>FB_</i>AlarmHandler</span>
+      <span class="s05-fb"><i>FB_</i>PartQueue</span>
+    </div>
+
+    <div class="s05-layer" style="--r:3">
+      <span class="s05-layer__name">Comm</span>
+      <span class="s05-fb"><i>FB_</i>BridgeWatchdog</span>
+      <span class="s05-fb"><i>FB_</i>MessageIntake</span>
+      <span class="s05-fb s05-gvl is-ua"><span><i>GVL_</i>Bridge</span><small>OPC UA</small></span>
+      <span class="s05-fb s05-gvl is-ua"><span><i>GVL_</i>Hmi</span><small>OPC UA</small></span>
+    </div>
+
+    <div class="s05-layer" style="--r:4">
+      <span class="s05-layer__name">HMI</span>
+      <span class="s05-fb"><i>FB_</i>HmiPanel</span>
+      <span class="s05-fb"><i>FB_</i>HmiAccess</span>
+      <span class="s05-fb"><i>FB_</i>HmiView</span>
+      <span class="s05-fb s05-gvl s05-gvl--stack"><span><i>GVL_</i>HmiView</span><span><i>GVL_</i>HmiPanel</span></span>
+    </div>
+  </div>
+
+  <!-- The PLC: its platform, the 3D render, and its heartbeat. GVL_Bridge.udiSetpointSeq is +1 per MainTask
+       cycle (FB_SortingCell); off until step 2, then it counts with the playhead. -->
+  <figure class="s05-plc">
+    <span class="logo-badge s05-badge rv-pop" style="--d:.45s"><img src="assets/logos/codesys.png" alt="CODESYS">V3.5 SP22 · soft-PLC</span>
+    <div class="s05-plc__body">
+      <div class="tilt s05-plc__tilt">
+        <img class="s05-plc__img" src="assets/ai/plc.png" alt="A DIN-rail PLC: a CPU module with a small screen and three I/O modules">
+      </div>
+    </div>
+    <span class="chip is-off s05-seq" data-val="0">
+      <span class="chip__name">GVL_Bridge.udiSetpointSeq</span><span class="chip__val">0</span>
+    </span>
+  </figure>
+
+  <!-- The tasks: the programs layer, drawn as time (plc/src/project.txt). Ordered by priority. -->
+  <div class="s05-tasks" role="img"
+       aria-label="Tasks over 100 ms, by priority: MainTask every 4 ms at priority 1 runs PRG_Main, PRG_Tests and PRG_Recipe_Cell; SoftMotion_PlanningTask is freewheeling at priority 15 with no user code; VISU_TASK every 100 ms at priority 31 runs VisuElems.Visu_Prg and the four PRG_HMI programs">
+    <div class="s05-lane is-main" data-task="4">
+      <div class="s05-lane__id"><b>MainTask</b><span>4 ms · prio 1</span><small>PRG_Main · PRG_Tests · PRG_Recipe_Cell</small></div>
+      <div class="s05-lane__trace"></div>
+    </div>
+    <div class="s05-lane s05-lane--free">
+      <div class="s05-lane__id"><b>SoftMotion_PlanningTask</b><small>freewheeling · prio 15 · no user code</small></div>
+      <div class="s05-lane__trace"></div>
+    </div>
+    <div class="s05-lane" data-task="100">
+      <div class="s05-lane__id"><b>VISU_TASK</b><span>100 ms · prio 31</span><small>VisuElems.Visu_Prg · PRG_HMI_* ×4</small></div>
+      <div class="s05-lane__trace"></div>
+    </div>
+    <div class="s05-axis"><span style="--t:0">0</span><span style="--t:25">25</span><span style="--t:50">50</span><span style="--t:75">75</span><span style="--t:100">100 ms</span></div>
+    <span class="s05-slow" data-step="2" data-reveal="fade">slowed 20×</span>
+    <div class="s05-playhead" data-step="2" data-reveal="fade" aria-hidden="true"><i></i></div>
+  </div>
+
+  <!-- The proof. THE TEST COUNT LIVES IN ONE PLACE: data-count below. It drives the rolled number (engine)
+       and the dot grid (05-plc.js builds one dot per test). -->
+  <div class="panel s05-tests">
+    <div class="s05-tests__head">
+      <span class="s05-tests__num" data-count="103" data-count-style="roll" data-count-delay="700" data-count-dur="1800"></span>
+      <p class="s05-tests__cap"><b>PLC tests</b><span>CODESYS simulation</span></p>
+    </div>
+    <div class="s05-dots" aria-hidden="true"></div>
+  </div>
+</section>

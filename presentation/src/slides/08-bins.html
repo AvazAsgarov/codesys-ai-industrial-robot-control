@@ -1,0 +1,127 @@
+<section class="slide" data-slide="08" data-state="Execute" data-section="PLC" data-steps="6" data-title="Which bin?" aria-label="Which bin? The PLC's bin decision, F_SelectBin">
+
+  <h2 class="h-display h-m s08-title"><span class="ln"><span style="--d:.05s">Which bin?</span></span></h2>
+
+  <!-- what F_SelectBin returns: the answer to the title -->
+  <span class="chip chip--tick is-off s08-target" data-val="&hellip;"><span class="chip__name">eTargetBin</span><span class="chip__val">&hellip;</span></span>
+
+  <!-- The picker: the nine parts (type x quality) and what can go wrong upstream. A click drops that part
+       through F_SelectBin (08-bins.js); the five click-steps drop five scripted parts the same way. -->
+  <div class="panel s08-pick">
+    <div class="s08-cols" aria-hidden="true"><span>Ok</span><span>Rework</span><span>Scrap</span></div>
+    <div class="s08-grid" role="group" aria-label="Pick a part">
+      <button type="button" class="s08-cell" data-t="0" data-q="0"><img src="assets/renders/parts/cutouts/box_ok.png" alt="Good box"></button>
+      <button type="button" class="s08-cell" data-t="0" data-q="1"><img src="assets/renders/parts/cutouts/box_rework.png" alt="Box with a stain"></button>
+      <button type="button" class="s08-cell" data-t="0" data-q="2"><img src="assets/renders/parts/cutouts/box_scrap.png" alt="Box with a burn hole"></button>
+      <button type="button" class="s08-cell" data-t="1" data-q="0"><img src="assets/renders/parts/cutouts/jar_ok.png" alt="Good jar"></button>
+      <button type="button" class="s08-cell" data-t="1" data-q="1"><img src="assets/renders/parts/cutouts/jar_rework.png" alt="Jar with a stain on its lid"></button>
+      <button type="button" class="s08-cell" data-t="1" data-q="2"><img src="assets/renders/parts/cutouts/jar_scrap.png" alt="Jar with a burn hole in its lid"></button>
+      <button type="button" class="s08-cell" data-t="2" data-q="0"><img src="assets/renders/parts/cutouts/can_ok.png" alt="Good can"></button>
+      <button type="button" class="s08-cell" data-t="2" data-q="1"><img src="assets/renders/parts/cutouts/can_rework.png" alt="Can with a stain on its lid"></button>
+      <button type="button" class="s08-cell" data-t="2" data-q="2"><img src="assets/renders/parts/cutouts/can_scrap.png" alt="Can with a burn hole in its lid"></button>
+    </div>
+
+    <div class="s08-mods">
+      <div class="s08-mods__set" role="group" aria-label="Vision">
+        <button type="button" class="s08-mod" data-mod="novision" aria-pressed="false"><i></i>Missing</button>
+        <button type="button" class="s08-mod" data-mod="lowconf" aria-pressed="false"><i></i>Confidence &lt; 0.6</button>
+      </div>
+      <div class="s08-mods__set" role="group" aria-label="AI">
+        <button type="button" class="s08-mod" data-mod="unsure" aria-pressed="false"><i></i>Unsure</button>
+        <button type="button" class="s08-mod" data-mod="late" aria-pressed="false"><i></i>Late</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- wires: idle routes, then one lit overlay per leg (the rider travels along the .k path) -->
+  <svg class="s08-wires" viewBox="0 0 1920 1080" aria-hidden="true">
+    <g class="s08-idle">
+      <path d="M800 240H880V560"/>
+      <path d="M880 240H1680Q1704 240 1704 264V712"/>
+      <path d="M880 400H1152Q1176 400 1176 424V712"/>
+      <path d="M880 400H1416Q1440 400 1440 424V712"/>
+      <path d="M880 560V644Q880 668 856 668H768Q744 668 744 692V712"/>
+      <path d="M768 668H504Q480 668 480 692V712"/>
+      <path d="M504 668H240Q216 668 216 692V712"/>
+    </g>
+    <g class="s08-lit" data-seg="in"><path class="u" d="M800 240H880"/><path class="k" d="M800 240H880"/></g>
+    <g class="s08-lit" data-seg="s12"><path class="u" d="M880 240V400"/><path class="k" d="M880 240V400"/></g>
+    <g class="s08-lit" data-seg="s23"><path class="u" d="M880 400V560"/><path class="k" d="M880 400V560"/></g>
+    <g class="s08-lit" data-seg="Q"><path class="u" d="M880 240H1680Q1704 240 1704 264V712"/><path class="k" d="M880 240H1680Q1704 240 1704 264V712"/></g>
+    <g class="s08-lit" data-seg="R"><path class="u" d="M880 400H1152Q1176 400 1176 424V712"/><path class="k" d="M880 400H1152Q1176 400 1176 424V712"/></g>
+    <g class="s08-lit" data-seg="S"><path class="u" d="M880 400H1416Q1440 400 1440 424V712"/><path class="k" d="M880 400H1416Q1440 400 1440 424V712"/></g>
+    <g class="s08-lit" data-seg="A"><path class="u" d="M880 560V644Q880 668 856 668H240Q216 668 216 692V712"/><path class="k" d="M880 560V644Q880 668 856 668H240Q216 668 216 692V712"/></g>
+    <g class="s08-lit" data-seg="B"><path class="u" d="M880 560V644Q880 668 856 668H504Q480 668 480 692V712"/><path class="k" d="M880 560V644Q880 668 856 668H504Q480 668 480 692V712"/></g>
+    <g class="s08-lit" data-seg="C"><path class="u" d="M880 560V644Q880 668 856 668H768Q744 668 744 692V712"/><path class="k" d="M880 560V644Q880 668 856 668H768Q744 668 744 692V712"/></g>
+  </svg>
+
+  <!-- the three questions of F_SelectBin, in its order: quarantine first, quality before type -->
+  <div class="s08-node" data-node="1" style="top:196px">
+    <span class="s08-node__sock"><svg class="ic"><use href="assets/icons/icons.svg#eye"/></svg></span>
+    <span class="s08-node__q">Identified?</span>
+    <span class="s08-badges">
+      <span class="s08-badge" title="YOLOE: detection and confidence"><img src="assets/logos/ultralytics.png" alt="YOLOE (Ultralytics)"></span>
+      <span class="s08-badge s08-thx" title="THX-02: is the identification reliable?"><img src="assets/logos/huggingface.png" alt="THX-02 (Hugging Face)"></span>
+    </span>
+  </div>
+  <div class="s08-node" data-node="2" style="top:356px">
+    <svg class="s08-ring" viewBox="0 0 120 120" aria-hidden="true"><g><line x1="60" y1="1" x2="60" y2="10" transform="rotate(165 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(173.75 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(182.5 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(191.25 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(200 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(208.75 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(217.5 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(226.25 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(235 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(243.75 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(252.5 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(261.25 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(270 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(278.75 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(287.5 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(296.25 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(305 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(313.75 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(322.5 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(331.25 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(340 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(348.75 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(357.5 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(6.25 60 60)"/><line x1="60" y1="1" x2="60" y2="10" transform="rotate(15 60 60)"/></g></svg>
+    <span class="s08-node__sock"><svg class="ic"><use href="assets/icons/icons.svg#quality"/></svg></span>
+    <span class="s08-node__q">Quality?</span>
+    <span class="s08-badges">
+      <span class="s08-badge s08-badge--time s08-thx" title="THX-02 quality, answer within the deadline"><img src="assets/logos/huggingface.png" alt="THX-02 (Hugging Face)"><b class="s08-clock">2.5&nbsp;s</b></span>
+    </span>
+  </div>
+  <div class="s08-node" data-node="3" style="top:516px">
+    <span class="s08-node__sock"><svg class="ic"><use href="assets/icons/icons.svg#lens-scan"/></svg></span>
+    <span class="s08-node__q">Type?</span>
+    <span class="s08-badges">
+      <span class="s08-badge" title="YOLOE class"><img src="assets/logos/ultralytics.png" alt="YOLOE (Ultralytics)"></span>
+    </span>
+  </div>
+
+  <!-- what each question answers (real ST_PartRecord fields); one shows per question, on the part's way -->
+  <div class="s08-ans" data-node="1" style="top:291px">
+    <span class="chip chip--sm is-ok s08-cmp" data-a="pass"><span class="chip__name">rConfidence</span><span class="chip__val">&ge; 0.6</span></span>
+    <span class="chip chip--sm is-warn" data-a="vision"><span class="chip__name">xVisionValid</span><span class="chip__val">FALSE</span></span>
+    <span class="chip chip--sm is-warn s08-cmp" data-a="conf"><span class="chip__name">rConfidence</span><span class="chip__val">&lt; 0.6</span></span>
+    <span class="chip chip--sm is-warn" data-a="ident"><span class="chip__name">xIdentReliable</span><span class="chip__val">FALSE</span></span>
+  </div>
+  <div class="s08-ans" data-node="2" style="top:451px">
+    <span class="chip chip--sm is-ok" data-a="q"><span class="chip__name">eQuality</span><span class="chip__val">Ok</span></span>
+  </div>
+  <div class="s08-ans" data-node="3" style="top:618px">
+    <span class="chip chip--sm is-ok" data-a="t"><span class="chip__name">usiClass</span><span class="chip__val">0 · box</span></span>
+  </div>
+
+  <!-- the six bins (engine .bin-glyph): mouths behind the parts, fronts in front of them -->
+  <div class="s08-mouths" aria-hidden="true">
+    <div class="bin-glyph bin-glyph--mouth" data-bin="A" style="left:96px"></div>
+    <div class="bin-glyph bin-glyph--mouth" data-bin="B" style="left:360px"></div>
+    <div class="bin-glyph bin-glyph--mouth" data-bin="C" style="left:624px"></div>
+    <div class="bin-glyph bin-glyph--mouth" data-bin="R" style="left:1056px"></div>
+    <div class="bin-glyph bin-glyph--mouth" data-bin="S" style="left:1320px"></div>
+    <div class="bin-glyph bin-glyph--mouth" data-bin="Q" style="left:1584px"></div>
+  </div>
+  <div class="s08-parts" aria-hidden="true">
+    <span class="s08-rider"><span class="s08-rider__in"><img src="assets/renders/parts/cutouts/box_ok.png" alt=""><i>?</i></span></span>
+  </div>
+  <div class="s08-fronts">
+    <div class="bin-glyph bin-glyph--front" data-bin="A" style="left:96px"><b>A</b><span>Box</span><em class="s08-n" data-count-to="0" data-count-style="roll">0</em></div>
+    <div class="bin-glyph bin-glyph--front" data-bin="B" style="left:360px"><b>B</b><span>Jar</span><em class="s08-n" data-count-to="0" data-count-style="roll">0</em></div>
+    <div class="bin-glyph bin-glyph--front" data-bin="C" style="left:624px"><b>C</b><span>Can</span><em class="s08-n" data-count-to="0" data-count-style="roll">0</em></div>
+    <div class="bin-glyph bin-glyph--front" data-bin="R" style="left:1056px"><b>R</b><span>Rework</span><em class="s08-n" data-count-to="0" data-count-style="roll">0</em></div>
+    <div class="bin-glyph bin-glyph--front" data-bin="S" style="left:1320px"><b>S</b><span>Scrap</span><em class="s08-n" data-count-to="0" data-count-style="roll">0</em></div>
+    <div class="bin-glyph bin-glyph--front" data-bin="Q" style="left:1584px"><b>Q</b><span>Quarantine</span><em class="s08-n" data-count-to="0" data-count-style="roll">0</em></div>
+  </div>
+
+  <!-- step 6: what the sorting looks like on the line -->
+  <figure class="video-frame s08-film" data-step="6">
+    <video class="vid" data-src="assets/video/defect-sorting.mp4" poster="assets/video/defect-sorting.jpg"
+           muted playsinline loop data-autoplay="6"
+           aria-label="Rework and scrap parts marked on the belt and sorted"></video>
+  </figure>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0)</p>
+</section>

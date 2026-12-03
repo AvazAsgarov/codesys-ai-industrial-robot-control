@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-sensor" data-group="other" data-parts="sense-waves lamp" role="img" aria-label="Sensor">
+  <title>Sensor</title>
+  <path d="M3 24h3.5"/>
+  <rect class="acc lamp" style="fill:var(--ic-accent,#D9FF5C)" x="6.5" y="18.5" width="7.5" height="11" rx="2.5"/>
+  <rect x="14" y="16.5" width="18" height="15" rx="2"/>
+  <path d="M26 16.5v15M29.5 16.5v15"/>
+  <rect x="17.5" y="13" width="5" height="22" rx="1.2" fill="currentColor"/>
+  <rect x="32" y="19" width="2.5" height="10" rx="1"/>
+  <g class="sense-waves"><path d="M38.84 20.99A4.5 4.5 0 0 1 38.84 27.01" style="--i:0"/><path d="M41.67 18.45A8.3 8.3 0 0 1 41.67 29.55" style="--i:1"/></g>
+</svg>

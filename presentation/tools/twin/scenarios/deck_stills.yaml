@@ -1,0 +1,22 @@
+# live capture scenario (Part A stills): p6_quality with 5 % rework + 5 % scrap,
+# an E-stop held at the end for the Alarms capture
+name: deck_stills
+seed: 46
+duration_s: 420.0
+bin_capacity: 30
+spawn:
+  pitch_mm: 1000
+  jitter_mm: 100
+  mix:
+  - 1
+  - 1
+  - 1
+  y_offset_mm: 50
+  theta_deg: 30
+  defects:
+    rework: 0.05
+    scrap: 0.05
+faults:
+- at_s: 360.0
+  kind: estop
+  duration_s: 120

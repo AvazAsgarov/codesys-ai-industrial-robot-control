@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-quality" data-group="line" data-parts="seal tick" role="img" aria-label="Quality check">
+  <title>Quality check</title>
+  <path class="acc seal" style="fill:var(--ic-accent,#D9FF5C);transform-origin:24px 24px" d="M24 7.4A4.7 4.7 0 0 1 32.3 9.62A4.7 4.7 0 0 1 38.38 15.7A4.7 4.7 0 0 1 40.6 24A4.7 4.7 0 0 1 38.38 32.3A4.7 4.7 0 0 1 32.3 38.38A4.7 4.7 0 0 1 24 40.6A4.7 4.7 0 0 1 15.7 38.38A4.7 4.7 0 0 1 9.62 32.3A4.7 4.7 0 0 1 7.4 24A4.7 4.7 0 0 1 9.62 15.7A4.7 4.7 0 0 1 15.7 9.62A4.7 4.7 0 0 1 24 7.4z"/>
+  <path class="tick" pathLength="1" d="M17 24.5l4.8 4.8 9.7-9.7"/>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-warning" data-group="safety" data-parts="warn-body warn-fill warn-mark" role="img" aria-label="Warning">
+  <title>Warning</title>
+  <g class="warn-body" style="transform-origin:24px 27px">
+    <path class="acc warn-fill" stroke="none" style="fill:var(--ic-accent,#D9FF5C)" d="M26.78 10.91L40.29 34.72A3.2 3.2 0 0 1 37.51 39.5L10.49 39.5A3.2 3.2 0 0 1 7.71 34.72L21.22 10.91A3.2 3.2 0 0 1 26.78 10.91z"/>
+    <path d="M26.78 10.91L40.29 34.72A3.2 3.2 0 0 1 37.51 39.5L10.49 39.5A3.2 3.2 0 0 1 7.71 34.72L21.22 10.91A3.2 3.2 0 0 1 26.78 10.91z"/>
+    <g class="warn-mark">
+      <path d="M24 17.5v9.5"/>
+      <circle cx="24" cy="32.6" r="1.6" fill="currentColor" stroke="none"/>
+    </g>
+  </g>
+</svg>

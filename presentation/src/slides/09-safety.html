@@ -1,0 +1,104 @@
+<section class="slide" data-slide="09" data-state="Execute" data-section="PLC" data-steps="3" data-title="Safety and alarms">
+
+  <h2 class="h-display h-m s09-title"><span class="ln"><span style="--d:.05s">Safety and alarms</span></span></h2>
+
+  <!-- The cell's PackML state: the JS rolls it to each priority's reaction. -->
+  <span class="chip is-ok chip--tick s09-state rv-fade" style="--d:.45s" data-val="EXECUTE">
+    <i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>eState</span><span class="chip__val">EXECUTE</span>
+  </span>
+
+  <!-- The cell. Render 1920x1080 shown at 0.9 from render (200, 70): scene px = (render px - (200, 70)) * 0.9.
+       Pins sit on the equipment that raises the alarm; data-p lists the priorities it raises.
+       Callouts show at their step only (data-at), so step k shows only P_k's alarms. -->
+  <figure class="s09-frame rv-fade" style="--d:.15s">
+    <div class="s09-clip">
+      <div class="s09-scene ken">
+        <img class="s09-img" src="assets/renders/hero/hero_front_wide.png"
+             alt="The sorting cell from the front: the camera on its mast, the conveyor with parts, the orange six-axis robot with its suction gripper, and six bins behind it">
+        <img class="s09-img s09-img--grey" src="assets/renders/hero/hero_front_wide.png" alt="" aria-hidden="true">
+
+        <!-- pins on the equipment -->
+        <span class="s09-pin" data-p="3" style="left:95px;top:92px"><i class="s09-pin__dot"></i><i class="s09-g"></i></span>
+        <span class="s09-pin" data-p="1 3" style="left:788px;top:128px"><i class="s09-pin__dot"></i><i class="s09-g"></i></span>
+        <span class="s09-pin" data-p="2" style="left:760px;top:403px"><i class="s09-pin__dot"></i><i class="s09-g"></i></span>
+        <span class="s09-pin" data-p="2" style="left:441px;top:446px"><i class="s09-pin__dot"></i><i class="s09-g"></i></span>
+        <span class="s09-pin" data-p="3" style="left:1017px;top:464px"><i class="s09-pin__dot"></i><i class="s09-g"></i></span>
+        <span class="s09-pin" data-p="3" style="left:1028px;top:292px"><i class="s09-pin__dot"></i><i class="s09-g"></i></span>
+
+        <!-- P1 critical: the robot -->
+        <div class="s09-call s09-call--r" data-p="1" style="right:525px;top:56px;--i:0">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>Robot axis error</span></p>
+          <p class="s09-row"><i class="s09-g"></i><span>Following error</span><em>&gt; 5°</em></p>
+          <p class="s09-row"><i class="s09-g"></i><span>Joint feedback stale</span><em>500 ms</em></p>
+        </div>
+
+        <!-- P2 error: the belt and the gripper -->
+        <div class="s09-call s09-call--up" data-p="2" style="left:241px;top:543px;--lx:200px;--len:80px;--i:0">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>Conveyor axis error</span></p>
+          <p class="s09-row"><i class="s09-g"></i><span>Part queue full</span><em>32 parts</em></p>
+        </div>
+        <div class="s09-call s09-call--up" data-p="2" style="left:720px;top:543px;--lx:40px;--len:123px;--i:1">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>No vacuum at grip</span><em>500 ms</em></p>
+          <p class="s09-row"><i class="s09-g"></i><span>Vacuum lost in transfer</span></p>
+        </div>
+
+        <!-- P3 warning: camera, robot, bins, belt end -->
+        <div class="s09-call s09-call--up" data-p="3" style="left:40px;top:143px;--lx:55px;--len:34px;--i:0">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>No vision result</span></p>
+          <p class="s09-row"><i class="s09-g"></i><span>Low vision confidence</span><em>&lt; 0.6</em></p>
+        </div>
+        <div class="s09-call s09-call--r" data-p="3" style="right:525px;top:96px;--i:1">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>Following error</span><em>&gt; 2°</em></p>
+        </div>
+        <div class="s09-call s09-call--dn s09-call--bin" data-p="3" style="left:918px;top:175px;--lx:110px;--len:36px;--i:2">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>A bin is full</span></p>
+        </div>
+        <div class="s09-call s09-call--up" data-p="3" style="left:900px;top:543px;--lx:117px;--len:62px;--i:3">
+          <i class="s09-lead"></i>
+          <p class="s09-row"><i class="s09-g"></i><span>Part passed unpicked</span></p>
+        </div>
+      </div>
+      <i class="s09-ring" aria-hidden="true"></i>
+    </div>
+
+    <!-- Alarms with no equipment in view: badges on the frame edge -->
+    <div class="s09-edge" data-p="1">
+      <span class="s09-badge" style="--i:0"><i class="s09-g"></i><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#estop"/></svg>E-stop pressed</span>
+      <span class="s09-badge" style="--i:1"><i class="s09-g"></i><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#door"/></svg>Safety door open</span>
+      <span class="s09-badge" style="--i:2"><i class="s09-g"></i><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#bridge"/></svg>Twin bridge lost<em>no heartbeat for 500 ms</em></span>
+    </div>
+    <div class="s09-edge" data-p="3">
+      <span class="s09-badge" style="--i:4"><i class="s09-g"></i><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#ai-chip"/></svg>AI decision late</span>
+    </div>
+  </figure>
+
+  <!-- The three priorities: click a key to jump to its step. The lit key is the slide's one ink element. -->
+  <div class="s09-keys">
+    <button type="button" class="s09-key rv" style="--d:.3s" data-p="1" data-goto-step="1">
+      <span class="s09-key__head"><b class="s09-key__p">P1</b><span class="s09-key__cls">Critical</span>
+        <span class="s09-tally" aria-hidden="true"><i style="--t:0"></i><i style="--t:1"></i><i style="--t:2"></i><i style="--t:3"></i><i style="--t:4"></i><i style="--t:5"></i></span></span>
+      <span class="s09-key__verb">Abort</span>
+      <span class="s09-key__sub">At once</span>
+    </button>
+    <button type="button" class="s09-key rv" style="--d:.38s" data-p="2" data-goto-step="2">
+      <span class="s09-key__head"><b class="s09-key__p">P2</b><span class="s09-key__cls">Error</span>
+        <span class="s09-tally" aria-hidden="true"><i style="--t:0"></i><i style="--t:1"></i><i style="--t:2"></i><i style="--t:3"></i></span></span>
+      <span class="s09-key__verb">Stop</span>
+      <span class="s09-key__sub">After the current part</span>
+    </button>
+    <button type="button" class="s09-key rv" style="--d:.46s" data-p="3" data-goto-step="3">
+      <span class="s09-key__head"><b class="s09-key__p">P3</b><span class="s09-key__cls">Warning</span>
+        <span class="s09-tally" aria-hidden="true"><i style="--t:0"></i><i style="--t:1"></i><i style="--t:2"></i><i style="--t:3"></i><i style="--t:4"></i><i style="--t:5"></i></span></span>
+      <span class="s09-key__verb">Keeps running</span>
+      <span class="s09-key__sub">Bin full → Suspend</span>
+    </button>
+  </div>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0) · Alarm priorities: ISA-18.2 style, modelled, not certified</p>
+</section>

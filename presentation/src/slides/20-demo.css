@@ -1,0 +1,138 @@
+/* 20 Live demo: the robot loop edge to edge, the robot in the middle, the camera slowly pushing in.
+   The dot of the i is the on-air light. One click: the footage sinks into the putty and the rail reaches
+   COMPLETE (20-demo.js), the hand-over to the live system. */
+
+[data-slide="20"] {
+  --d20-fs: 402px;                  /* the line runs from the safe edge to the safe edge: 96 .. 1822 */
+  background: #c7c3bb;              /* the render's sky, until the poster paints */
+}
+
+/* ---------- the footage: 1.45x, shifted so the robot's base column (x 1310 in the 1920 frame) sits at
+   x 1036 and the camera pole leaves the frame. The camera's orbit moves the horizon between y 440 and 542,
+   always under the title (bottom 414). .ken pushes in on the robot's head at the horizon, so the horizon
+   holds still while the robot grows. ---------- */
+[data-slide="20"] .d20-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+[data-slide="20"] .d20-vid {
+  position: absolute;
+  left: -864px;
+  top: -10px;
+  width: 2784px;
+  height: 1566px;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  --ken-origin: 1900px 450px;
+}
+
+/* ---------- the hand-over: the putty (and its grain) rises over the footage ---------- */
+[data-slide="20"] .d20-veil {
+  position: absolute;
+  inset: 0;
+  background-color: var(--slide-bg);
+  background-image: var(--grain, none);
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1);
+  pointer-events: none;
+}
+
+[data-slide="20"][data-at="1"] .d20-veil { opacity: .86; }
+
+/* ---------- the title ---------- */
+[data-slide="20"] .d20-title {
+  position: absolute;
+  left: 96px;
+  top: 76px;                         /* the swatch starts at y 72 (.01em above the line box) */
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: var(--d20-fs);
+  line-height: .84;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* the line is a mask the words rise through */
+[data-slide="20"] .d20-line {
+  display: block;
+  clip-path: inset(-.3em -.3em 0 -.2em);
+}
+
+[data-slide="20"] .d20-word {
+  display: inline-block;
+  position: relative;
+}
+
+/* the dotless i carries the on-air light where its dot would be (tittle centre .1165em, .6425em above
+   the baseline; the content box starts .93em above the baseline) */
+[data-slide="20"] .d20-i { position: relative; }
+
+[data-slide="20"] .d20-tally {
+  --s: .19em;
+  position: absolute;
+  left: calc(.1165em - var(--s) / 2);
+  top: calc(.93em - .6425em - var(--s) / 2);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--alarm);
+}
+
+/* the halo: one ring leaves the light every beat */
+[data-slide="20"] .d20-tally::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 .022em var(--alarm);
+  opacity: 0;
+}
+
+[data-slide="20"] .d20-hl { padding: 0 .08em; }
+
+/* the swatch: .06em over the ascenders, .09em under the baseline (the box is .84em, baseline at .75em) */
+[data-slide="20"] .d20-swatch {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -.01em;
+  bottom: 0;
+  border-radius: var(--r-xl);
+  background: var(--lime);
+  transform-origin: 0 50%;
+}
+
+[data-slide="20"] .d20-txt { position: relative; }
+
+/* ---------- motion: the words rise, the lime wipes in, the light switches on, then beats ---------- */
+[data-slide="20"].is-active .d20-scene { animation: d20-fade .9s var(--ease-out) backwards; }
+[data-slide="20"].is-active .d20-word { animation: d20-rise 1s var(--ease-out) .2s backwards; }
+[data-slide="20"].is-active .d20-hl { animation-delay: .32s; }
+[data-slide="20"].is-active .d20-swatch { animation: d20-wipe .8s var(--ease-out) .8s backwards; }
+[data-slide="20"].is-active .d20-tally {
+  animation: d20-on .5s var(--ease-snap) 1.15s backwards, d20-beat 1.6s ease-in-out 1.65s infinite;
+}
+[data-slide="20"].is-active .d20-tally::after { animation: d20-ring 1.6s cubic-bezier(.2, .6, .3, 1) 1.65s infinite; }
+
+@keyframes d20-fade { from { opacity: 0; } }
+@keyframes d20-rise { from { transform: translateY(115%); } }
+@keyframes d20-wipe { from { transform: scaleX(0); } }
+@keyframes d20-on { from { transform: scale(0); } }
+@keyframes d20-beat { 50% { transform: scale(.82); } }
+@keyframes d20-ring {
+  0% { opacity: .55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="20"].is-active .d20-scene,
+  [data-slide="20"].is-active .d20-word,
+  [data-slide="20"].is-active .d20-swatch,
+  [data-slide="20"].is-active .d20-tally,
+  [data-slide="20"].is-active .d20-tally::after { animation: none; }
+}

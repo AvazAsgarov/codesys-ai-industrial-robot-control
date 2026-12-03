@@ -1,0 +1,7 @@
+{
+  "name": "defect_sorting",
+  "description": "Defect sorting: from behind the bins (as the hold stills), a slow arc over Rework and Scrap while a scrap part goes to Scrap and a rework part to Rework.",
+  "time": {"t0": null, "t1": null},
+  "fps": 30, "width": 1920, "height": 1080, "ss": 2,
+  "camera": {"type": "orbit", "lookat": [0.12, 0.38, 0.12], "distance": 1.75, "elevation": -30.0, "azimuth": [296.0, 276.0], "ease": "cosine"}
+}

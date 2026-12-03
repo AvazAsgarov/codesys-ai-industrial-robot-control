@@ -1,0 +1,18 @@
+# live capture scenario (Part B, door): the p2_faults supply with seed 59; door_open at 58.5 s for 6.0 s
+name: fault_door
+seed: 59
+duration_s: 153.5
+bin_capacity: 30
+spawn:
+  pitch_mm: 1000
+  jitter_mm: 100
+  mix:
+  - 1
+  - 1
+  - 1
+  y_offset_mm: 50
+  theta_deg: 30
+faults:
+- at_s: 58.5
+  kind: door_open
+  duration_s: 6.0

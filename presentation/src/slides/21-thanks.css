@@ -1,0 +1,204 @@
+/* 21 Thank you: the closing word on the left, the repository card (QR in a viewfinder) on the right. */
+
+/* The header: logo | rule | the eState chip, the same group as slide 01's top tab (the deck opens on IDLE ->
+   EXECUTE and closes on COMPLETING -> COMPLETE). */
+[data-slide="21"] .t21-head {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+[data-slide="21"] .t21-logo {
+  display: block;
+  height: 76px;
+  width: auto;
+  max-width: none;
+}
+
+[data-slide="21"] .t21-rule { width: 1.5px; height: 44px; background: var(--line); }
+
+/* one width for both values, so the box does not jump when COMPLETING rolls to COMPLETE */
+[data-slide="21"] .t21-chip .chip__val {
+  box-sizing: border-box;
+  min-width: calc(10ch + 30px);
+  justify-content: center;
+  text-align: center;
+}
+
+[data-slide="21"] .t21-title {
+  position: absolute;
+  left: 96px;
+  bottom: 147px;
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 340px;
+  line-height: .84;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+
+/* Each line is a mask the word rises through. The second one ends level with the card's bottom edge, so the
+   descender of "y" shows in full and nothing passes into the rail zone. */
+[data-slide="21"] .t21-line {
+  display: block;
+  clip-path: inset(-.3em -.2em var(--clip-b) -.2em);
+}
+
+[data-slide="21"] .t21-line:nth-child(1) { --clip-b: 0px; }
+[data-slide="21"] .t21-line:nth-child(2) { --clip-b: -.115em; }
+
+[data-slide="21"] .t21-word { display: inline-block; }
+
+/* The repository card */
+[data-slide="21"] .t21-card {
+  position: absolute;
+  right: 96px;
+  top: 72px;
+  width: 688px;
+  height: 900px;
+  box-sizing: border-box;
+  padding: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: var(--r-xl);
+  background: var(--lime);
+  color: var(--ink);
+}
+
+[data-slide="21"] .t21-gh {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+[data-slide="21"] .t21-qr {
+  position: relative;
+  align-self: center;
+  width: 512px;
+  height: 512px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+
+/* Click the QR: it glides to the middle of the stage at 800 px (512 x 1.5625) over a putty veil; click it again,
+   click the veil or press Esc to close. The JS writes --qx / --qy (the move to the stage centre). */
+[data-slide="21"] .t21-qr {
+  cursor: zoom-in;
+  outline: none;
+  transition: transform .6s var(--ease-out), z-index 0s linear .6s;
+}
+[data-slide="21"] .t21-qr:focus-visible { box-shadow: 0 0 0 4px var(--ink); }
+[data-slide="21"].is-qr .t21-qr {
+  z-index: 6;
+  cursor: zoom-out;
+  transform: translate(var(--qx, 0px), var(--qy, 0px)) scale(1.5625);
+  transition: transform .6s var(--ease-out), z-index 0s;
+}
+
+[data-slide="21"] .t21-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background-color: var(--slide-bg);
+  background-image: var(--grain);
+  opacity: 0;
+  pointer-events: none;
+  cursor: zoom-out;
+  transition: opacity .45s var(--ease-out);
+}
+[data-slide="21"].is-qr .t21-veil { opacity: .97; pointer-events: auto; }
+
+[data-slide="21"] .t21-code {
+  display: block;
+  width: 444px;
+  height: 444px;
+  color: var(--ink);
+}
+
+/* A lime band sweeps the code once, like the camera reading a part; multiply keeps the modules black. */
+[data-slide="21"] .t21-win {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-slide="21"] .t21-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 150px;
+  background: linear-gradient(to bottom, rgba(200, 240, 58, 0), rgba(200, 240, 58, .9) 96%, var(--lime-2) 96%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+
+/* Viewfinder brackets on the corners, 22px outside the paper */
+[data-slide="21"] .t21-bk {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border: 0 solid var(--ink);
+}
+
+[data-slide="21"] .t21-bk--tl { left: -24px; top: -24px; border-width: 8px 0 0 8px; border-top-left-radius: 30px; --dx: -40px; --dy: -40px; }
+[data-slide="21"] .t21-bk--tr { right: -24px; top: -24px; border-width: 8px 8px 0 0; border-top-right-radius: 30px; --dx: 40px; --dy: -40px; }
+[data-slide="21"] .t21-bk--bl { left: -24px; bottom: -24px; border-width: 0 0 8px 8px; border-bottom-left-radius: 30px; --dx: -40px; --dy: 40px; }
+[data-slide="21"] .t21-bk--br { right: -24px; bottom: -24px; border-width: 0 8px 8px 0; border-bottom-right-radius: 30px; --dx: 40px; --dy: 40px; }
+
+[data-slide="21"] .t21-url {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+[data-slide="21"] .t21-owner { color: rgba(12, 12, 13, .68); }
+[data-slide="21"] .t21-repo { font-weight: 500; }
+
+/* Entrance: the word rises, the card slides in, the brackets snap onto the code, one scan pass. */
+[data-slide="21"].is-active .t21-head > * { animation: t21-fade .8s var(--ease-out) backwards; }
+[data-slide="21"].is-active .t21-head > .t21-chip { animation: t21-drop .7s var(--ease-out) .35s backwards; }
+[data-slide="21"].is-active .t21-word { animation: t21-rise 1s var(--ease-out) backwards; }
+[data-slide="21"].is-active .t21-line:nth-child(1) .t21-word { animation-delay: .15s; }
+[data-slide="21"].is-active .t21-line:nth-child(2) .t21-word { animation-delay: .27s; }
+[data-slide="21"].is-active .t21-card { animation: t21-slide 1s var(--ease-out) .1s backwards; }
+[data-slide="21"].is-active .t21-bk { animation: t21-snap .55s var(--ease-snap) .75s backwards; }
+[data-slide="21"].is-active .t21-bk--tr { animation-delay: .8s; }
+[data-slide="21"].is-active .t21-bk--br { animation-delay: .85s; }
+[data-slide="21"].is-active .t21-bk--bl { animation-delay: .9s; }
+[data-slide="21"].is-active .t21-scan { animation: t21-scan 1.3s cubic-bezier(.45, 0, .2, 1) 1.15s backwards; }
+
+@keyframes t21-fade { from { opacity: 0; } }
+@keyframes t21-drop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes t21-rise { from { transform: translateY(110%); } }
+@keyframes t21-slide { from { opacity: 0; transform: translateX(80px); } }
+@keyframes t21-snap { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } }
+@keyframes t21-scan {
+  0% { opacity: 1; transform: translateY(-150px); }
+  85% { opacity: 1; transform: translateY(512px); }
+  100% { opacity: 0; transform: translateY(512px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="21"].is-active .t21-head > *,
+  [data-slide="21"].is-active .t21-head > .t21-chip,
+  [data-slide="21"].is-active .t21-word,
+  [data-slide="21"].is-active .t21-card,
+  [data-slide="21"].is-active .t21-bk,
+  [data-slide="21"].is-active .t21-scan { animation: none; }
+}

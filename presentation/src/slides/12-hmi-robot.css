@@ -1,0 +1,327 @@
+/* 12 HMI: Robot. Jog works only when it is allowed: the robot above, its controls below.
+   Geometry (stage px): title 96,72 · the rule 96 x 200..316 · the joint readout 96 x 404..~560 (above the
+   jog cards) · the xJogPermitted chip 970 x 577 (above the Robot card, whose lamp shows it) · the arm svg
+   1164..1824 x 40..640, floor at y 602 · the Robot page strip in a thin ink bezel 96..1824 x 637..969
+   (strip 1712 x 316: 1763 x 325 px of the 1920 x 1080 capture at 0.971). The strip's marks are placed by
+   the JS from MAP. */
+
+[data-slide="12"] .s12-title {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  margin: 0;
+  white-space: nowrap;
+}
+[data-slide="12"] .s12-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+[data-slide="12"] .s12-badge { position: absolute; left: 836px; top: 88px; }
+
+/* ---------- the rule: a met condition carries the lime swatch ---------- */
+[data-slide="12"] .s12-rule {
+  position: absolute;
+  left: 96px;
+  top: 202px;
+  margin: 0;
+  font-family: var(--f-text);
+  font-weight: 500;
+  font-size: 52px;
+  line-height: 1.24;
+  letter-spacing: -.012em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+[data-slide="12"] .s12-nw { white-space: nowrap; }
+[data-slide="12"] .s12-need {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 0 .08em;
+  margin: 0 -.02em;
+  font-weight: 650;
+  color: var(--ink);
+}
+[data-slide="12"] .s12-need[data-goto-step] { cursor: pointer; }
+[data-slide="12"] .s12-need::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: .16em;
+  bottom: .02em;
+  border-radius: .16em;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .6s var(--ease-out);
+}
+[data-slide="12"] .s12-need.is-met::before { transform: none; }
+[data-slide="12"].is-active .s12-need.is-met::before { animation: s12-hl .75s var(--ease-out) var(--hl-d, .8s) backwards; }
+@keyframes s12-hl { from { transform: scaleX(0); } }
+/* not met: a dashed underline; the missing one (from step 1) in alarm red */
+[data-slide="12"] .s12-need::after {
+  content: "";
+  position: absolute;
+  left: .08em;
+  right: .08em;
+  bottom: -.02em;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, rgba(12, 12, 13, .4) 0 10px, transparent 10px 16px);
+  transition: opacity .3s ease;
+}
+[data-slide="12"] .s12-need.is-blocked::after {
+  background: repeating-linear-gradient(90deg, var(--alarm) 0 10px, transparent 10px 16px);
+}
+[data-slide="12"] .s12-need.is-met::after { opacity: 0; }
+
+/* ---------- the joint readout and the jog speed (above the jog cards) ---------- */
+[data-slide="12"] .s12-read {
+  position: absolute;
+  left: 96px;
+  top: 446px;
+  display: flex;
+  align-items: flex-end;
+  gap: 52px;
+}
+[data-slide="12"] .s12-read__col { display: flex; flex-direction: column; align-items: flex-start; }
+[data-slide="12"] .s12-read__col .label { margin-bottom: 16px; }
+[data-slide="12"] .s12-read__deg {
+  min-width: 270px;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 128px;
+  line-height: .8;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+[data-slide="12"] .s12-read__col--v { padding-bottom: 2px; }
+[data-slide="12"] .s12-meter {
+  position: relative;
+  display: block;
+  width: 440px;
+  height: 18px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: rgba(12, 12, 13, .1);
+  box-shadow: inset 0 0 0 1.5px rgba(12, 12, 13, .16);
+}
+[data-slide="12"] .s12-meter i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  transform-origin: 0 50%;
+  transition: transform .3s var(--ease-out);
+}
+[data-slide="12"] .s12-read__v {
+  margin-top: 14px;
+  font-family: var(--f-mono);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+[data-slide="12"] .s12-read__v b { font-weight: 600; color: var(--ink); }
+
+/* the chip: the rule's result (the Robot card's first lamp shows the same variable) */
+[data-slide="12"] .s12-permit { position: absolute; left: 96px; top: 356px; }
+
+/* ---------- the arm ---------- */
+[data-slide="12"] .s12-arm {
+  position: absolute;
+  left: 1100px;
+  top: 40px;
+  width: 724px;
+  height: 600px;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+[data-slide="12"] .s12-plinth { fill: var(--ink); }
+[data-slide="12"] .s12-column,
+[data-slide="12"] .s12-yoke { fill: var(--ink-2); }
+[data-slide="12"] .s12-j1 { fill: var(--lime); stroke: var(--ink); stroke-width: 3; }
+[data-slide="12"] .s12-link { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+[data-slide="12"] .s12-hi { stroke: rgba(250, 249, 245, .14); stroke-width: 5; stroke-linecap: round; }
+[data-slide="12"] .s12-cup { fill: var(--ink); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+[data-slide="12"] .s12-collar { stroke: var(--lime); stroke-width: 6; stroke-linecap: round; }
+[data-slide="12"] .s12-mark { fill: var(--ink); }
+[data-slide="12"] .s12-joint__house { fill: var(--ink); }
+[data-slide="12"] .s12-joint__cap { fill: var(--lime); }
+[data-slide="12"] .s12-joint__hub { fill: var(--ink); }
+
+/* where the last jog started (a ghost) and the angle swept since (a lime wedge) */
+[data-slide="12"] .s12-ghost { opacity: 0; transition: opacity .3s ease; }
+[data-slide="12"] .s12-ghost.is-on { opacity: 1; }
+[data-slide="12"] .s12-ghost .s12-link { stroke: rgba(12, 12, 13, .1); }
+[data-slide="12"] .s12-ghost .s12-cup { fill: rgba(12, 12, 13, .1); stroke: none; }
+[data-slide="12"] .s12-sweep { fill: rgba(217, 255, 92, .75); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+
+/* ---------- the Robot page strip ---------- */
+[data-slide="12"] .s12-pad {
+  position: absolute;
+  left: 96px;
+  top: 637px;
+  width: 1728px;
+  margin: 0;
+}
+[data-slide="12"] .s12-bezel {
+  padding: 8px;
+  border-radius: 26px;           /* the screen's 18 + the 8 px bezel */
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(250, 249, 245, .10), 0 2px 4px rgba(12, 12, 13, .08), 0 34px 60px -34px rgba(12, 12, 13, .55);
+}
+/* --cx/--cy/--cw/--ch: the strip in percent of the full screenshot (16:9), from MAP.crop;
+   --iw: the full screenshot's displayed width, the unit of the overlay text sizes */
+[data-slide="12"] .s12-crop {
+  --crop-w: 1712px;
+  --iw: calc(var(--crop-w) * 100 / var(--cw));
+  position: relative;
+  width: var(--crop-w);
+  height: calc(var(--crop-w) * var(--ch) * 9 / (var(--cw) * 16));
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: #EFF0F1;
+}
+[data-slide="12"] .s12-crop > img {
+  position: absolute;
+  left: calc(-100% * var(--cx) / var(--cw));
+  top: calc(-100% * var(--cy) / var(--ch));
+  width: calc(100% * 100 / var(--cw));
+  height: calc(100% * 100 / var(--ch));
+  max-width: none;
+  max-height: none;
+  display: block;
+}
+[data-slide="12"] :is(.s12-lamp, .s12-ov, .s12-fe, .s12-ring, .s12-hit) { position: absolute; box-sizing: border-box; }
+
+/* lamp 1 in the HMI's own look (sampled on the capture): off = 3 px ring #66727E, label #5C636A
+   "Jog locked"; on = accent #2F5D8A (tone "accent" in build_screens.py, as lit on the System page),
+   label #1A232D "Jog allowed". Sizes in image px / 1920: ring 21.5, gap 12.5, text 21.5. */
+[data-slide="12"] .s12-lamp {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--iw) * .0065);
+  padding-left: calc(var(--iw) * .0026);
+  background: #fff;
+  font-family: 'Segoe UI', 'Instrument Sans', system-ui, sans-serif;
+  font-size: calc(var(--iw) * var(--lamp-t) / 100);
+  line-height: 1;
+  color: #5C636A;
+  white-space: nowrap;
+  pointer-events: none;
+}
+[data-slide="12"] .s12-lamp span { translate: 0 calc(var(--iw) * -.0018); }   /* the capture's baseline */
+[data-slide="12"] .s12-lamp i {
+  flex: none;
+  width: calc(var(--iw) * .0112);
+  height: calc(var(--iw) * .0112);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 calc(var(--iw) * .00156) #66727E;
+  transition: background-color .25s ease, box-shadow .25s ease;
+}
+[data-slide="12"] .s12-lamp.is-on { color: #1A232D; }
+[data-slide="12"] .s12-lamp.is-on i { background: #2F5D8A; box-shadow: none; }
+
+/* the override set-point, always drawn over the field (whatever the capture shows): the field's 1 px
+   border and 9 px radius; the value sits right of centre, as on the capture */
+[data-slide="12"] .s12-ov {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 0 0 calc(var(--iw) * .0055) calc(var(--iw) * .026);
+  border-radius: calc(var(--iw) * .0047);
+  background: #F5F6F6;
+  box-shadow: inset 0 0 0 1px #D5D8DB;
+  font-family: 'Segoe UI', 'Instrument Sans', system-ui, sans-serif;
+  font-weight: 350;
+  font-size: calc(var(--iw) * var(--ov-t) / 100);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #1A232D;
+  pointer-events: none;
+}
+
+/* rings: what was pressed and what answered */
+[data-slide="12"] .s12-ring {
+  z-index: 2;
+  margin: -4px;
+  padding: 4px;
+  box-sizing: content-box;
+  border-radius: 9px;
+  box-shadow: 0 0 0 3px var(--lime), 0 0 0 4.5px var(--ink);
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+  transition: opacity .3s var(--ease-out), transform .45s var(--ease-pop);
+}
+[data-slide="12"] .s12-ring.is-on { opacity: 1; transform: none; }
+
+/* the following-error limits, right of the "Following error" lamp (step 3): warning from 2°, fault from 5°
+   (below 2° the lamp stays off); a schematic, the segments sized so each label fits over its own colour */
+[data-slide="12"] .s12-fe {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  column-gap: 3px;
+  align-items: center;
+  padding: 0 2px;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity .45s var(--ease-out), transform .6s var(--ease-out);
+}
+[data-slide="12"][data-at="3"] .s12-fe { opacity: 1; transform: none; transition-delay: .2s; }
+[data-slide="12"] .s12-fe i { position: relative; height: 10px; border-radius: 5px; }
+[data-slide="12"] .s12-fe__warn { background: var(--warn); }
+[data-slide="12"] .s12-fe__fault { background: var(--alarm); }
+[data-slide="12"] .s12-fe em,
+[data-slide="12"] .s12-fe small {
+  position: absolute;
+  left: 0;
+  font-family: var(--f-mono);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+[data-slide="12"] .s12-fe em { bottom: calc(100% + 7px); font-size: 16px; letter-spacing: var(--ls-label); text-transform: uppercase; }
+[data-slide="12"] .s12-fe small { top: calc(100% + 7px); translate: -50% 0; font-size: 16px; }
+
+/* live hit areas over the real buttons: a press flashes lime; a held jog button stays lime */
+/* no z-index: the hits paint last (DOM order) and their lime multiplies with the screenshot below */
+[data-slide="12"] .s12-hit {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slide="12"] .s12-hit:hover { box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .38); }
+[data-slide="12"] .s12-fx {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-slide="12"] .s12-hit.is-held .s12-fx { opacity: 1; transition: opacity .08s ease; }
+
+/* ---------- entrance ---------- */
+[data-slide="12"].is-active .s12-pad { animation: s12-rise .9s var(--ease-out) .14s backwards; }
+[data-slide="12"].is-active .s12-arm { animation: s12-up 1s var(--ease-out) .28s backwards; }
+@keyframes s12-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes s12-up { from { opacity: 0; transform: translateY(22px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="12"].is-active :is(.s12-pad, .s12-arm) { animation: none; }
+}

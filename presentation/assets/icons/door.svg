@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-door" data-group="safety" data-parts="door-leaf lamp" role="img" aria-label="Door interlock">
+  <title>Door interlock</title>
+  <path d="M4 43h40"/>
+  <path d="M7 43V8a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v35"/>
+  <g class="door-leaf" style="transform-origin:10px 25px">
+    <path d="M10.5 43V10a2 2 0 0 1 2-2h15a2 2 0 0 1 2 2v33"/>
+    <rect x="14" y="12" width="12" height="9" rx="1.5"/>
+    <path d="M26 26v4.5M29.5 28h8"/>
+  </g>
+  <rect x="35" y="16" width="8" height="19" rx="2.5"/>
+  <circle class="acc lamp" style="fill:var(--ic-accent,#D9FF5C)" cx="39" cy="21" r="2"/>
+</svg>

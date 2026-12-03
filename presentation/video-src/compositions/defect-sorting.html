@@ -1,0 +1,350 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/geist-mono-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #ecebe4;
+    }
+    .ds-cam {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+    .ds-cam > video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+    }
+    .ds-ov {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* THX-02's decision pinned to the part: corner brackets + tag (image px, rides with the camera) */
+    .ds-pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+    }
+    .ds-mark {
+      position: absolute;
+      left: -200px;
+      top: -200px;
+      width: 400px;
+      height: 400px;
+      overflow: visible;
+      filter: drop-shadow(0 0 3px rgba(12, 12, 13, 0.45));
+    }
+    .ds-mark path {
+      fill: none;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ds-anchor {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+    .ds-tag {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      transform: translateX(-50%);
+    }
+    .ds-tag > span {
+      display: grid;
+      place-items: center;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-family: "Geist Mono", monospace;
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .is-scrap .ds-mark path {
+      stroke: #d2263b;
+    }
+    .is-scrap .ds-tag > span {
+      background: #d2263b;
+      color: #faf9f5;
+    }
+    .is-rework .ds-mark path {
+      stroke: #e3a008;
+    }
+    .is-rework .ds-tag > span {
+      background: #e3a008;
+      color: #0c0c0d;
+    }
+    .chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+      padding: 0 9px 0 26px;
+      border-radius: 999px;
+      background: #faf9f5;
+      box-shadow: inset 0 0 0 2.4px rgba(12, 12, 13, 0.26), 0 18px 40px -26px rgba(12, 12, 13, 0.6);
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1;
+      color: #0c0c0d;
+      white-space: nowrap;
+    }
+    .chip__dot {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1f9d57;
+    }
+    .chip__ns,
+    .chip__eq {
+      color: #5f5e59;
+      font-weight: 400;
+    }
+    .chip__eq {
+      margin-left: -4px;
+    }
+    .chip__val {
+      display: inline-grid;
+      height: 50px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chip__val > b {
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      padding: 0 21px;
+      border-radius: 999px;
+      background: #0c0c0d;
+      color: #d9ff5c;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    /* 72 px from the edges, lower left (the action is in the middle) */
+    .ds-low1 {
+      left: 72px;
+      bottom: 72px;
+    }
+    .ds-low2 {
+      left: 72px;
+      bottom: 160px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="defect-sorting" data-width="1920" data-height="1080">
+    <!-- ===== block 1 (0 - 8 s): the rework part R ===== -->
+    <div class="ds-cam" data-layout-allow-overflow id="ds-c-rbelt" style="z-index: 1">
+      <video id="ds-rbelt" class="clip" src="assets/footage/ds-rbelt.mp4" data-start="0" data-duration="2.6"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <div class="ds-ov clip is-rework" id="ds-pin-r1" data-start="0.4" data-duration="2.2" data-track-index="1">
+        <div class="ds-pin" id="ds-pg-r1"><svg class="ds-mark" viewBox="-200 -200 400 400"><g id="ds-br-r1"><path /><path /><path /><path /></g></svg>
+          <div class="ds-anchor" id="ds-at-r1"><div class="ds-tag"><span id="ds-tag-r1">REWORK</span></div></div></div>
+      </div>
+    </div>
+    <div class="ds-cam" data-layout-allow-overflow id="ds-c-rwide" style="z-index: 2">
+      <video id="ds-rwide" class="clip" src="assets/footage/ds-rwide.mp4" data-start="2.6" data-duration="3"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="ds-cam" data-layout-allow-overflow id="ds-c-rrelease" style="z-index: 3">
+      <video id="ds-rrelease" class="clip" src="assets/footage/ds-rrelease.mp4" data-start="5.6" data-duration="2.4"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <div class="ds-ov clip is-rework" id="ds-pin-r2" data-start="6.3" data-duration="1.7" data-track-index="1">
+        <div class="ds-pin" id="ds-pg-r2"><svg class="ds-mark" viewBox="-200 -200 400 400"><g id="ds-br-r2"><path /><path /><path /><path /></g></svg>
+          <div class="ds-anchor" id="ds-at-r2"><div class="ds-tag"><span id="ds-tag-r2">REWORK</span></div></div></div>
+      </div>
+    </div>
+
+    <!-- ===== block 2 (8 - 16 s): the scrap part S ===== -->
+    <div class="ds-cam" data-layout-allow-overflow id="ds-c-sbelt" style="z-index: 4">
+      <video id="ds-sbelt" class="clip" src="assets/footage/ds-sbelt.mp4" data-start="8" data-duration="2.6"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <div class="ds-ov clip is-scrap" id="ds-pin-s1" data-start="8.3" data-duration="2.3" data-track-index="1">
+        <div class="ds-pin" id="ds-pg-s1"><svg class="ds-mark" viewBox="-200 -200 400 400"><g id="ds-br-s1"><path /><path /><path /><path /></g></svg>
+          <div class="ds-anchor" id="ds-at-s1"><div class="ds-tag"><span id="ds-tag-s1">SCRAP</span></div></div></div>
+      </div>
+    </div>
+    <div class="ds-cam" data-layout-allow-overflow id="ds-c-swide" style="z-index: 5">
+      <video id="ds-swide" class="clip" src="assets/footage/ds-swide.mp4" data-start="10.6" data-duration="3"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <div class="ds-ov clip is-scrap" id="ds-pin-s2" data-start="10.8" data-duration="2.8" data-track-index="1">
+        <div class="ds-pin" id="ds-pg-s2"><svg class="ds-mark" viewBox="-200 -200 400 400"><g id="ds-br-s2"><path /><path /><path /><path /></g></svg>
+          <div class="ds-anchor" id="ds-at-s2"><div class="ds-tag"><span id="ds-tag-s2">SCRAP</span></div></div></div>
+      </div>
+    </div>
+    <div class="ds-cam" data-layout-allow-overflow id="ds-c-srelease" style="z-index: 6">
+      <video id="ds-srelease" class="clip" src="assets/footage/ds-srelease.mp4" data-start="13.6" data-duration="2.4"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <div class="ds-ov clip is-scrap" id="ds-pin-s3" data-start="13.6" data-duration="2.4" data-track-index="1">
+        <div class="ds-pin" id="ds-pg-s3"><svg class="ds-mark" viewBox="-200 -200 400 400"><g id="ds-br-s3"><path /><path /><path /><path /></g></svg>
+          <div class="ds-anchor" id="ds-at-s3"><div class="ds-tag"><span id="ds-tag-s3">SCRAP</span></div></div></div>
+      </div>
+    </div>
+
+    <!-- PLC values: the target bin of the part in hand, then the bin's counter (both from the recording) -->
+    <div class="ds-ov clip" id="ds-ov-r" data-start="3.2" data-duration="4.7" data-track-index="2" style="z-index: 20">
+      <div class="chip ds-low1" id="ds-bin-r"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">PRG_Main.fbCell.fbSeq.</span>stPart.eTargetBin</span><span class="chip__eq">=</span><span class="chip__val"><b>Rework</b></span></div>
+      <div class="chip ds-low2" id="ds-cnt-r"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">PRG_Main.fbCell.</span>aBins[3].uiCount</span><span class="chip__eq">=</span><span class="chip__val"><b></b><b></b></span></div>
+    </div>
+    <div class="ds-ov clip" id="ds-ov-s" data-start="11.4" data-duration="4.5" data-track-index="2" style="z-index: 21">
+      <div class="chip ds-low1" id="ds-bin-s"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">PRG_Main.fbCell.fbSeq.</span>stPart.eTargetBin</span><span class="chip__eq">=</span><span class="chip__val"><b>Scrap</b></span></div>
+      <div class="chip ds-low2" id="ds-cnt-s"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">PRG_Main.fbCell.</span>aBins[4].uiCount</span><span class="chip__eq">=</span><span class="chip__val"><b></b><b></b></span></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      /* CUES:BEGIN (written by tools/recording_cues.py from deck_quality_1) */
+      const CUES = {"steps":[[0.0,"WaitPart"],[1.604,"Approach"],[2.667,"Descend"],[3.262,"Grip"],[3.612,"Lift"],[3.962,"MoveToBin"],[6.313,"Release"],[6.663,"Retract"],[7.128,"MoveReady"],[8.0,"MoveReady"],[9.036,"WaitPart"],[9.898,"Approach"],[10.951,"Descend"],[11.516,"Grip"],[11.866,"Lift"],[12.216,"MoveToBin"],[14.309,"Release"],[14.659,"Retract"],[15.125,"MoveReady"]],"raw":[[0.0,"WaitPart"],[1.604,"Approach"],[2.667,"Descend"],[3.262,"Grip"],[3.303,"Lift"],[3.879,"MoveToBin"],[6.313,"Release"],[6.517,"Retract"],[7.128,"MoveReady"],[8.0,"MoveReady"],[9.036,"WaitPart"],[9.878,"StartTracking"],[9.898,"Approach"],[10.951,"Descend"],[11.516,"Grip"],[11.577,"Lift"],[12.128,"MoveToBin"],[14.309,"Release"],[14.526,"Retract"],[15.125,"MoveReady"]],"vacuum":[[3.262,true],[6.313,false],[11.537,true],[14.328,false]],"bins":[[6.614,3,6,7],[14.489,4,1,2]],"start":[{"t":0.0,"step":"WaitPart","vacuum":false,"bins":[2,7,12,6,0,0]},{"t":8.0,"step":"MoveReady","vacuum":false,"bins":[5,8,12,7,1,0]}]};
+      /* CUES:END */
+      const W = 1920, H = 1080;
+      const at = (n, after) => (CUES.raw.find(([t, m]) => m === n && t >= after) || [NaN])[0];
+      const binEv = (i) => CUES.bins.find((b) => b[1] === i);    // [t, bin, before, after]
+      const RW = binEv(3), SC = binEv(4);
+      const E = { rGrip: at("Grip", 0), rRelease: at("Release", 0), sGrip: at("Grip", 8), sRelease: at("Release", 8) };
+      /* TRACKS:BEGIN (written by tools/sync_assets.py from clip.json) */
+      const TRACKS = {"ds-rbelt":{"t0":-1.0,"dt":0.1,"hero":[[1161,459],[1171,457],[1180,455],[1190,454],[1201,452],[1210,450],[1220,448],[1229,447],[1239,446],[1249,443],[1258,442],[1268,440],[1277,439],[1286,437],[1296,436],[1305,434],[1315,432],[1324,430],[1334,429],[1343,428],[1352,426],[1361,424],[1371,422],[1380,421],[1389,419],[1398,418],[1408,416],[1417,415],[1426,413],[1435,412],[1444,410],[1453,409],[1461,407],[1470,406],[1479,404],[1487,403],[1496,401],[1504,400],[1513,398],[1520,397],[1530,395],[1538,394],[1547,394],[1556,392],[1564,390],[1576,376]],"tcp":[[2022,83],[1987,100],[1933,117],[1866,129],[1788,138],[1767,140],[1770,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1771,140],[1770,140],[1759,146],[1731,164],[1690,190],[1648,217],[1608,245],[1568,275],[1534,302],[1516,319],[1516,323],[1526,322],[1534,323],[1538,335],[1538,370],[1540,392],[1546,395],[1555,393],[1564,390],[1576,376]]},"ds-rwide":{"t0":1.6,"dt":0.1,"hero":[[658,638],[663,640],[668,641],[673,644],[677,646],[682,647],[688,650],[693,652],[698,653],[703,656],[708,658],[712,660],[718,662],[722,663],[728,666],[734,668],[738,671],[742,673],[748,674],[758,669],[761,650],[764,631],[770,624],[776,626],[788,632],[825,651],[886,673],[952,688],[1036,701],[1122,708],[1211,709],[1303,703],[1390,691],[1469,672],[1529,651],[1580,624],[1611,598],[1628,576],[1636,552],[1634,522],[1620,494],[1595,467],[1562,442],[1523,422],[1482,404],[1438,388],[1406,378],[1401,376],[1398,408],[1390,475]],"tcp":[[864,538],[863,538],[855,540],[835,544],[808,553],[781,561],[756,571],[732,580],[713,590],[704,597],[704,601],[710,602],[714,606],[718,617],[728,647],[735,668],[737,672],[742,674],[748,674],[755,668],[759,649],[763,630],[767,623],[774,626],[785,632],[823,651],[884,673],[950,688],[1035,702],[1121,709],[1212,710],[1304,704],[1392,691],[1472,672],[1532,650],[1582,623],[1612,597],[1628,574],[1636,551],[1634,520],[1618,493],[1593,466],[1560,442],[1521,421],[1481,404],[1437,388],[1406,378],[1400,376],[1402,376],[1402,376]]},"ds-rrelease":{"t0":4.6,"dt":0.1,"hero":[0,0,0,0,[4715,25118],[3171,7226],[2723,4040],[2467,2794],[2252,2020],[2018,1406],[1824,1038],[1645,781],[1482,604],[1331,478],[1197,391],[1064,322],[973,285],[958,280],[962,370],[962,541],[962,534],[961,532],[961,532],[961,532],[961,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532],[962,532]],"tcp":[0,0,0,0,[4847,25094],[3182,7139],[2721,3991],[2462,2762],[2244,1998],[2008,1393],[1816,1030],[1636,777],[1474,602],[1326,478],[1193,392],[1062,324],[970,286],[957,280],[960,281],[960,281],[960,280],[959,264],[960,214],[960,148],[960,101],[960,91],[962,93],[1027,112],[1169,164],[1325,236],[1466,316],[1636,436],[1834,614],[2063,874],[2352,1286],[2794,2089],[3591,3906],[6575,12130],0,0,0,0,0,0]},"ds-sbelt":{"t0":7.0,"dt":0.1,"hero":[[1013,514],[1022,515],[1031,516],[1041,518],[1049,518],[1059,520],[1068,520],[1077,522],[1087,523],[1096,524],[1106,525],[1114,526],[1124,527],[1132,529],[1142,530],[1151,531],[1161,532],[1171,533],[1180,534],[1190,536],[1200,536],[1209,538],[1219,538],[1228,540],[1238,542],[1248,542],[1258,544],[1267,544],[1277,546],[1287,547],[1297,548],[1307,550],[1317,550],[1328,552],[1336,553],[1347,554],[1358,556],[1366,556],[1376,557],[1386,559],[1395,560],[1406,561],[1417,562],[1426,564],[1437,566],[1448,568]],"tcp":[[1790,90],[1865,100],[1946,113],[2024,128],[2097,144],[2174,164],[2245,185],[2306,208],[2360,233],[2398,260],[2421,286],[2422,313],[2402,336],[2358,357],[2288,374],[2199,386],[2091,391],[1972,390],[1852,382],[1744,372],[1713,368],[1718,368],[1718,368],[1718,368],[1718,368],[1718,368],[1718,368],[1718,368],[1718,368],[1718,368],[1714,369],[1694,375],[1649,388],[1592,405],[1541,422],[1490,441],[1444,459],[1409,474],[1396,483],[1400,487],[1410,488],[1420,494],[1426,518],[1431,548],[1438,566],[1445,568]]},"ds-swide":{"t0":9.6,"dt":0.1,"hero":[[1523,287],[1517,286],[1510,286],[1504,286],[1498,285],[1491,284],[1485,284],[1478,284],[1472,283],[1466,283],[1460,282],[1454,281],[1449,281],[1442,280],[1437,280],[1430,280],[1424,279],[1418,279],[1412,279],[1405,278],[1400,277],[1394,276],[1387,266],[1384,246],[1381,230],[1375,227],[1367,227],[1332,220],[1274,208],[1216,201],[1160,195],[1105,192],[1052,191],[998,194],[947,197],[899,203],[854,212],[812,224],[777,238],[749,253],[727,272],[716,292],[714,314],[728,338],[756,363],[800,386],[843,402],[847,403],[845,443],[848,530]],"tcp":[[1303,142],[1303,142],[1303,142],[1303,142],[1304,142],[1314,147],[1334,157],[1361,172],[1385,185],[1410,200],[1432,214],[1448,226],[1454,232],[1451,234],[1445,233],[1438,236],[1429,250],[1419,268],[1411,280],[1406,279],[1401,278],[1394,276],[1388,266],[1385,245],[1382,230],[1376,226],[1369,226],[1334,220],[1275,208],[1217,200],[1162,195],[1106,192],[1053,191],[999,193],[948,196],[901,203],[855,212],[814,224],[778,236],[750,252],[728,271],[716,290],[716,313],[728,338],[757,362],[800,384],[844,400],[848,400],[845,400],[845,400]]},"ds-srelease":{"t0":12.6,"dt":0.1,"hero":[0,0,0,0,0,[13810,27596],[4826,6325],[3376,3244],[2733,2066],[2332,1445],[2021,1046],[1790,800],[1582,618],[1396,487],[1228,392],[1075,323],[963,283],[956,280],[964,357],[968,509],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495],[968,495]],"tcp":[0,0,0,0,0,0,[4884,6457],[3394,3284],[2740,2084],[2336,1455],[2024,1051],[1792,804],[1583,620],[1396,488],[1229,394],[1076,324],[963,284],[956,280],[960,281],[960,281],[960,280],[959,262],[960,206],[960,145],[960,98],[960,91],[965,94],[1061,120],[1248,182],[1439,262],[1647,370],[1896,530],[2202,765],[2625,1152],[3314,1888],[4880,3794],[13004,14584],0,0,0,0,0,0,0]}};
+      /* TRACKS:END */
+      // part pins: [shot, half width, half height, dy from the tracked point (the part top) to the box centre];
+      // placeholder anchors (image px) until the clip's sidecar exists
+      const PIN = {
+        r1: ["ds-rbelt", 34, 44, 34, [615, 535]], r2: ["ds-rrelease", 46, 56, 50, [1050, 560]],
+        s1: ["ds-sbelt", 34, 42, 30, [982, 532]], s2: ["ds-swide", 30, 36, 26, [846, 432]],
+        s3: ["ds-srelease", 52, 62, 50, [954, 436]],
+      };
+      const tl = gsap.timeline({ paused: true });
+      const seen = new Set();
+      function tw(target, from, to, at) {
+        const els = gsap.utils.toArray(target);
+        const first = els.every((e) => !seen.has(e));
+        els.forEach((e) => seen.add(e));
+        tl.fromTo(els, from, Object.assign({ immediateRender: first }, to), at);
+      }
+      function cam(s, cx, cy) {
+        const hx = W / 2 / s, hy = H / 2 / s;
+        cx = Math.min(Math.max(cx, hx), W - hx);
+        cy = Math.min(Math.max(cy, hy), H - hy);
+        return { scale: s, x: W / 2 - s * cx, y: H / 2 - s * cy, transformOrigin: "0px 0px" };
+      }
+      function move(id, at, dur, a, b, ease) {
+        tw("#" + id, cam(...a), Object.assign(cam(...b), { duration: dur, ease: ease || "none" }), at);
+      }
+      // ---- follow camera (shared by full-run, softmotion, defect-sorting; kept in sync by hand) ----
+      // the hero part or the TCP from the clip.json sidecar (TRACKS), smoothed, held at a screen point
+      function trackAt(shot, key, t, half) {
+        const T = TRACKS[shot];
+        if (!T) return null;
+        let sx = 0, sy = 0, n = 0, best = null, bd = 1e9;
+        T[key].forEach((p, i) => {
+          const d = Math.abs(T.t0 + i * T.dt - t);
+          if (!p) return;
+          if (d <= half) { sx += p[0]; sy += p[1]; n++; }
+          if (d < bd) { bd = d; best = p; }
+        });
+        return n ? [sx / n, sy / n] : best;
+      }
+      function ramp(keys) {                 // [[t, scale], ...] -> scale(t), eased in-out between keys
+        return (t) => {
+          if (t <= keys[0][0]) return keys[0][1];
+          for (let i = 1; i < keys.length; i++) {
+            if (t > keys[i][0]) continue;
+            const [t0, a] = keys[i - 1], [t1, b] = keys[i], u = (t - t0) / Math.max(1e-6, t1 - t0);
+            return a + (b - a) * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+          }
+          return keys[keys.length - 1][1];
+        };
+      }
+      // c = { s: scale(t), on: "hero" | "tcp" | null, fixed: [x, y] instead of a track, w: follow weight,
+      //       at: [x, y] screen point for the tracked point, base: [cx, cy],
+      //       smooth: half window (s), shift: clip time offset (loop-in layers) }
+      function follow(id, shot, a, b, c) {
+        const N = Math.max(2, Math.round((b - a) / 0.2)), st = [];
+        for (let i = 0; i <= N; i++) {
+          const t = a + ((b - a) * i) / N, s = c.s(t);
+          let [cx, cy] = c.base;
+          const p = c.fixed || (c.on ? trackAt(shot, c.on, t + (c.shift || 0), c.smooth || 0.4) : null);
+          if (p) {
+            cx += c.w * (p[0] - (c.at[0] - W / 2) / s - cx);
+            cy += c.w * (p[1] - (c.at[1] - H / 2) / s - cy);
+          }
+          st.push(cam(s, cx, cy));
+        }
+        for (let i = 0; i < N; i++) {
+          tw("#" + id, st[i], Object.assign({}, st[i + 1], { duration: (b - a) / N, ease: "none" }), a + ((b - a) * i) / N);
+        }
+      }
+      function chipIn(sel, at) { tw(sel, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, at); }
+      function chipOut(sel, at) { tw(sel, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.35, ease: "power2.in" }, at); }
+      function count(sel, ev, appear) {
+        const b = gsap.utils.toArray(sel + " .chip__val > b");
+        b[0].textContent = ev[2]; b[1].textContent = ev[3];
+        tw(b[1], { yPercent: 100, opacity: 0 }, { yPercent: 100, opacity: 0, duration: 0.01 }, 0);
+        chipIn(sel, appear);
+        tw(b[0], { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 0, duration: 0.22, ease: "power3.in" }, ev[0]);
+        tw(b[1], { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, ev[0] + 0.06);
+      }
+      // corner brackets around the part (sidecar hero track), the tag above; the group rides with the part
+      function pin(k, t, out, end) {
+        const [shot, hw, hh, dy, ph] = PIN[k], g = 10, L = Math.min(28, hw * 0.7, hh * 0.7);
+        const X0 = -hw - g, Y0 = -hh - g, X1 = hw + g, Y1 = hh + g;
+        const d = [`M${X0} ${Y0 + L}V${Y0}H${X0 + L}`, `M${X1 - L} ${Y0}H${X1}V${Y0 + L}`,
+          `M${X1} ${Y1 - L}V${Y1}H${X1 - L}`, `M${X0 + L} ${Y1}H${X0}V${Y1 - L}`];
+        document.getElementById("ds-br-" + k).querySelectorAll("path").forEach((p, i) => p.setAttribute("d", d[i]));
+        document.getElementById("ds-at-" + k).style.top = Y0 - 12 + "px";
+        const pos = (tt) => { const p = trackAt(shot, "hero", tt, 0.15); return p ? [p[0], p[1] + dy] : ph; };
+        const N = Math.max(1, Math.round((end - t) / 0.2));
+        for (let i = 0; i < N; i++) {
+          const a = pos(t + ((end - t) * i) / N), b = pos(t + ((end - t) * (i + 1)) / N);
+          tw("#ds-pg-" + k, { x: a[0], y: a[1] }, { x: b[0], y: b[1], duration: (end - t) / N, ease: "none" }, t + ((end - t) * i) / N);
+        }
+        tw("#ds-br-" + k, { opacity: 0, scale: 1.25, svgOrigin: "0 0" }, { opacity: 1, scale: 1, duration: 0.55, ease: "expo.out" }, t);
+        tw("#ds-tag-" + k, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, t + 0.1);
+        if (out != null) tw(["#ds-br-" + k, "#ds-tag-" + k], { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power1.in" }, out);
+      }
+
+      // ---- shots: follow the part; the wide transfer first, the release in the close-up ----
+      follow("ds-c-rbelt", "ds-rbelt", 0, 2.6, { s: ramp([[0, 1.2], [2.6, 1.3]]), on: "hero", w: 0.8, at: [980, 600], base: [960, 560] });
+      follow("ds-c-rwide", "ds-rwide", 2.6, 5.6, { s: ramp([[2.6, 1.08], [5.6, 1.18]]), on: "hero", w: 0.5, at: [900, 600], base: [960, 560], smooth: 0.8 });
+      follow("ds-c-rrelease", "ds-rrelease", 5.6, 8, { s: ramp([[5.6, 1.06], [8, 1.16]]), on: "hero", w: 0.6, at: [900, 560], base: [900, 560], smooth: 0.6 });
+      follow("ds-c-sbelt", "ds-sbelt", 8, 10.6, { s: ramp([[8, 1.2], [10.6, 1.3]]), on: "hero", w: 0.8, at: [980, 600], base: [960, 560] });
+      follow("ds-c-swide", "ds-swide", 10.6, 13.6, { s: ramp([[10.6, 1.1], [13.6, 1.25]]), on: "hero", w: 0.5, at: [900, 520], base: [960, 560], smooth: 0.8 });
+      follow("ds-c-srelease", "ds-srelease", 13.6, 16, { s: ramp([[13.6, 1.06], [16, 1.16]]), on: "hero", w: 0.6, at: [900, 560], base: [900, 560], smooth: 0.6 });
+
+      // ---- decisions pinned to the parts ----
+      pin("r1", 0.5, 2.3, 2.6);
+      pin("r2", RW[0], 7.75, 8);                 // rides the can into the bin, fades before the cut
+      pin("s1", 8.4, 10.3, 10.6);
+      pin("s2", 10.9, 12.05, 13.6);              // out while the arm hides the can (12.1 - 12.85)
+      pin("s3", 13.7, 15.7, 16);                 // held on the can through the release, into the bin
+
+      // ---- Rework: target bin from the grip, counter at the drop ----
+      chipIn("#ds-bin-r", 3.3);
+      count("#ds-cnt-r", RW, 5.8);
+      chipOut(["#ds-bin-r", "#ds-cnt-r"], 7.5);
+      // ---- Scrap ----
+      chipIn("#ds-bin-s", 11.5);
+      count("#ds-cnt-s", SC, 13.8);
+      chipOut(["#ds-bin-s", "#ds-cnt-s"], 15.5);
+
+      window.__timelines["defect-sorting"] = tl;
+    })();
+  </script>
+</template>

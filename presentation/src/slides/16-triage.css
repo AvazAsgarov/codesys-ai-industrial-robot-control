@@ -1,0 +1,538 @@
+/* 16 AI advice on alarms: advice against a 3 s deadline.
+   Geometry (stage px): title 96,72 · alarm card 96..608 x 236..668 · dial 720..1200 x 212..692 (centre 960,452;
+   ticks r 207..235) · advice card 1312..1824 x 236..668 · rule table 852..1068 x 708..760 ·
+   proof band 96..1824 x 800..952 · sources line under it.
+   The look of every state is set by 16-triage.js through classes: .is-on (card or wire lit), .is-warn
+   (a P3 alarm), .is-miss (THX-02 differs from the rule), the dial's .is-ai / .is-late and --a (hand angle).
+   Base styles are the final look of the authored HTML; entrances use backwards fill only. */
+
+[data-slide="16"] .t16-title {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  margin: 0;
+  white-space: nowrap;
+}
+[data-slide="16"] .t16-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+[data-slide="16"] .t16-badge { position: absolute; left: 852px; top: 88px; }
+
+/* ---------- wires and the pulses that run along them ---------- */
+[data-slide="16"] .t16-wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  pointer-events: none;
+}
+[data-slide="16"] .t16-w path {
+  fill: none;
+  stroke: rgba(12, 12, 13, .3);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: .1 9;
+}
+[data-slide="16"] .t16-w path.t16-w__lit {
+  stroke: var(--ink);
+  stroke-dasharray: none;
+  opacity: 0;
+  transition: opacity .35s var(--ease-out);
+}
+[data-slide="16"] .t16-w.is-on path.t16-w__lit { opacity: 1; }
+
+[data-slide="16"] .t16-pulse {
+  position: absolute;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-slide="16"] .t16-pulse--in { left: 608px; top: 452px; background: var(--alarm); box-shadow: 0 0 0 6px rgba(210, 38, 59, .16); }
+[data-slide="16"] .t16-pulse--out { left: 1195px; top: 452px; }
+[data-slide="16"] .t16-pulse--rule { left: 1068px; top: 734px; }
+[data-slide="16"] :is(.t16-pulse--out, .t16-pulse--rule) {
+  background: var(--lime);
+  box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 6px rgba(217, 255, 92, .35);
+}
+
+/* ---------- the two cards: a lit fill and a hatched "not yet" layer, crossfaded (as on 11) ---------- */
+[data-slide="16"] .t16-card {
+  position: absolute;
+  top: 236px;
+  width: 512px;
+  height: 432px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 30px 30px 32px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+}
+[data-slide="16"] .t16-alarm { left: 96px; }
+[data-slide="16"] .t16-advice { left: 1312px; }
+[data-slide="16"] .t16-card::before,
+[data-slide="16"] .t16-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: opacity .5s var(--ease-out);
+}
+[data-slide="16"] .t16-card::before {
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 30px 50px -34px rgba(12, 12, 13, .55);
+  opacity: 0;
+}
+[data-slide="16"] .t16-advice::before { background: var(--lime); box-shadow: inset 0 0 0 1.5px rgba(12, 12, 13, .08), 0 30px 50px -30px rgba(70, 90, 0, .55); }
+[data-slide="16"] .t16-card::after {
+  box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .16);
+  background: repeating-linear-gradient(135deg, rgba(12, 12, 13, .035) 0 10px, transparent 10px 20px);
+}
+[data-slide="16"] .t16-card.is-on::before { opacity: 1; }
+[data-slide="16"] .t16-card.is-on::after { opacity: 0; }
+[data-slide="16"] .t16-card { isolation: isolate; }
+
+[data-slide="16"] .t16-card__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+}
+
+/* the alarm: lamp (the device's icon), priority pill, the HMI text, eState */
+[data-slide="16"] .t16-lamp {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--line-2);
+  color: var(--muted);
+}
+[data-slide="16"] .t16-lamp .ic { width: 38px; height: 38px; opacity: .35; transition: opacity .3s ease; }
+[data-slide="16"] .t16-alarm.is-on .t16-lamp { background: var(--alarm); color: var(--paper); box-shadow: 0 10px 20px -10px rgba(210, 38, 59, .7); }
+[data-slide="16"] .t16-alarm.is-on.is-warn .t16-lamp { background: var(--warn); color: var(--ink); box-shadow: 0 10px 20px -10px rgba(227, 160, 8, .7); }
+[data-slide="16"] .t16-alarm.is-on .t16-lamp .ic { opacity: 1; }
+
+[data-slide="16"] .t16-prio {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+}
+[data-slide="16"] .t16-alarm.is-on .t16-prio { background: var(--alarm); color: var(--paper); }
+[data-slide="16"] .t16-alarm.is-on.is-warn .t16-prio { background: var(--warn); color: var(--ink); }
+
+[data-slide="16"] :is(.t16-alarm__text, .t16-advice__text) {
+  margin: auto 0;
+  padding: 8px 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  line-height: .98;
+  letter-spacing: -.032em;
+  color: var(--ink);
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity .3s var(--ease-out);
+}
+[data-slide="16"] .t16-alarm__text { font-size: 54px; }
+[data-slide="16"] .t16-advice__text { font-size: 56px; }
+[data-slide="16"] .t16-card.is-on :is(.t16-alarm__text, .t16-advice__text) { opacity: 1; }
+[data-slide="16"] .t16-card .chip { align-self: flex-start; }
+
+/* the advice: "Advisory only", where it came from (THX-02 or RULE), the action, the confidence */
+[data-slide="16"] .t16-advice__label {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+[data-slide="16"] .t16-advice.is-on .t16-advice__label { color: var(--ink); }
+[data-slide="16"] .t16-src {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+[data-slide="16"] .t16-advice.is-on .t16-src { opacity: 1; }
+[data-slide="16"] .t16-miss {
+  display: none;
+  align-self: flex-start;
+  margin: -6px 0 18px;
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-family: var(--f-text);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--ink-2);
+}
+[data-slide="16"] .t16-miss b { font-weight: 700; color: var(--ink); }
+[data-slide="16"] .t16-advice.is-on.is-miss .t16-miss { display: block; }
+[data-slide="16"] .t16-advice:not(.is-on) .t16-conf { opacity: 0; }
+[data-slide="16"] .t16-conf { transition: opacity .3s ease; }
+
+/* ---------- the dial: THX-02's 3 s ---------- */
+[data-slide="16"] .t16-dial {
+  position: absolute;
+  left: 720px;
+  top: 212px;
+  width: 480px;
+  height: 480px;
+}
+[data-slide="16"] .t16-ticks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+}
+[data-slide="16"] .t16-ticks line { stroke-linecap: round; }
+[data-slide="16"] .t16-tk-base line { stroke: rgba(12, 12, 13, .2); stroke-width: 2.5; }
+[data-slide="16"] .t16-tk-base line.is-major { stroke: rgba(12, 12, 13, .42); stroke-width: 3.5; }
+[data-slide="16"] .t16-tk-ai line { stroke: var(--ink); stroke-width: 4; }
+[data-slide="16"] .t16-tk-late line { stroke: var(--warn); stroke-width: 4; }
+[data-slide="16"] :is(.t16-tk-ai, .t16-tk-late) line { opacity: 0; }
+/* lit ticks: the JS marks the ones that are on (.is-in); each lights at its own time, 25 ms apart */
+[data-slide="16"] :is(.t16-tk-ai, .t16-tk-late) line.is-in {
+  opacity: 1;
+  transition: opacity .06s linear calc(var(--i) * 25ms);
+}
+[data-slide="16"] .t16-dial.is-quiet *,
+[data-slide="16"] .t16-dial.is-quiet *::before { transition: none !important; }
+
+[data-slide="16"] .t16-limit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 40px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+/* the hand: a lime bead on the tick ring, turned by --a */
+[data-slide="16"] .t16-hand {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--a, 0deg));
+  transition: transform var(--sweep, 0s) linear;
+}
+[data-slide="16"] .t16-head {
+  position: absolute;
+  left: -14px;
+  top: -235px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 3.5px var(--ink), 0 6px 12px -6px rgba(12, 12, 13, .6);
+}
+
+/* the chip render, its contact shadow, the LED glow, and the "no answer" grey copy */
+[data-slide="16"] .t16-chipbox {
+  position: absolute;
+  left: 28px;
+  top: 95px;
+  width: 424px;
+  height: 282px;
+  transition: opacity .5s var(--ease-out);
+}
+[data-slide="16"] .t16-chipbox::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: -10px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .34), rgba(12, 12, 13, 0));
+}
+[data-slide="16"] .t16-tilt { position: relative; width: 100%; height: 100%; }
+[data-slide="16"] .t16-chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+}
+[data-slide="16"] .t16-chip--off {
+  filter: grayscale(1) contrast(.62) brightness(1.12);
+  opacity: 0;
+  transition: opacity .5s var(--ease-out);
+}
+[data-slide="16"] .t16-dial.is-late .t16-chip--off { opacity: 1; }
+[data-slide="16"] .t16-dial.is-late .t16-chipbox { opacity: .5; }
+
+[data-slide="16"] .t16-led {
+  position: absolute;
+  left: 50.8%;
+  top: 33.4%;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-slide="16"] .t16-led::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(217, 255, 92, .9), rgba(217, 255, 92, .28) 40%, rgba(217, 255, 92, 0));
+  mix-blend-mode: screen;
+  opacity: .5;
+  transition: opacity .4s ease;
+}
+/* no answer: the LED goes dark (a grey cap over the lit square of the render) */
+[data-slide="16"] .t16-led::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 22px;
+  margin: -11px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #8E8E8C 55%, rgba(142, 142, 140, 0));
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+[data-slide="16"].is-active .t16-led::before { animation: t16-breathe 2.4s ease-in-out infinite alternate; }
+[data-slide="16"]:is(html.static *) .t16-led::before { animation: none; }
+[data-slide="16"] .t16-dial.is-late .t16-led::before { opacity: 0; animation: none; }
+[data-slide="16"] .t16-dial.is-late .t16-led::after { opacity: 1; }
+@keyframes t16-breathe { from { opacity: .28; } to { opacity: .62; } }
+
+/* the readout under the chip */
+[data-slide="16"] .t16-read {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 382px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+[data-slide="16"] .t16-dial:is(.is-ai, .is-late) .t16-read { opacity: 1; }
+[data-slide="16"] .t16-limit b {
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink);
+}
+[data-slide="16"] .t16-read__num {
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+[data-slide="16"] :is(.t16-read__cap, .t16-limit span) {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- the rule table ---------- */
+[data-slide="16"] .t16-rule {
+  position: absolute;
+  left: 852px;
+  top: 708px;
+  width: 216px;
+  height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 14px;
+  font-family: var(--f-text);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--muted);
+  isolation: isolate;
+}
+[data-slide="16"] .t16-rule .ic { width: 28px; height: 28px; }
+[data-slide="16"] .t16-rule::before,
+[data-slide="16"] .t16-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: opacity .4s var(--ease-out);
+}
+[data-slide="16"] .t16-rule::before {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--ink), 0 16px 26px -20px rgba(12, 12, 13, .6);
+  opacity: 0;
+}
+[data-slide="16"] .t16-rule::after {
+  box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .16);
+  background: repeating-linear-gradient(135deg, rgba(12, 12, 13, .035) 0 8px, transparent 8px 16px);
+}
+[data-slide="16"] .t16-rule.is-on { color: var(--ink); }
+[data-slide="16"] .t16-rule.is-on::before { opacity: 1; }
+[data-slide="16"] .t16-rule.is-on::after { opacity: 0; }
+
+/* ---------- the proof: 13 alarm types, 12 match ---------- */
+[data-slide="16"] .t16-proof {
+  position: absolute;
+  left: 96px;
+  top: 800px;
+  width: 1728px;
+  height: 152px;
+  box-sizing: border-box;
+  padding: 0 48px 0 44px;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -26px rgba(12, 12, 13, .5);
+}
+[data-slide="16"] .t16-score {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+[data-slide="16"] .t16-score__num { font-size: 120px; }
+[data-slide="16"] .t16-score__of { margin-left: 4px; font-size: 56px; color: var(--muted); }
+[data-slide="16"] .t16-proof__txt { display: flex; flex-direction: column; gap: 12px; }
+[data-slide="16"] .t16-proof__cap {
+  margin: 0;
+  font-family: var(--f-text);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+}
+[data-slide="16"] .t16-proof__conf {
+  margin: 0;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+[data-slide="16"] .t16-proof__conf b { margin-left: 8px; font-weight: 600; letter-spacing: .04em; color: var(--ink); }
+
+[data-slide="16"] .t16-dots {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+[data-slide="16"] .t16-dot {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--run);
+  cursor: pointer;
+  transition: transform .3s var(--ease-snap);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slide="16"] .t16-dot.is-miss { background: transparent; box-shadow: inset 0 0 0 5px var(--warn); }
+[data-slide="16"] .t16-dot:hover,
+[data-slide="16"] .t16-dot:focus-visible { outline: none; transform: scale(1.14); }
+[data-slide="16"] .t16-dot.is-cur { box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
+[data-slide="16"] .t16-dot.is-miss.is-cur { box-shadow: inset 0 0 0 5px var(--warn), 0 0 0 4px var(--paper), 0 0 0 7px var(--ink); }
+[data-slide="16"] .t16-dot__tag {
+  position: absolute;
+  right: -4px;
+  top: 58px;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+/* ---------- entrances (backwards fill: the base style is the final state) ---------- */
+[data-slide="16"].is-active .t16-dial { animation: t16-pop .9s var(--ease-out) .1s backwards; }
+[data-slide="16"].is-active .t16-alarm { animation: t16-from-l .8s var(--ease-out) .22s backwards; }
+[data-slide="16"].is-active .t16-advice { animation: t16-from-r .8s var(--ease-out) .3s backwards; }
+[data-slide="16"].is-active :is(.t16-wires, .t16-rule) { animation: t16-fade .7s ease .45s backwards; }
+[data-slide="16"].is-active .t16-proof { animation: t16-rise .8s var(--ease-out) .15s backwards; }
+[data-slide="16"].is-active .t16-dot { animation: t16-dot-in .36s var(--ease-snap) var(--t, .4s) backwards; }
+[data-slide="16"].is-active .t16-dot__tag { animation: t16-fade .5s ease 1.4s backwards; }
+@keyframes t16-pop { from { opacity: 0; transform: scale(.9); } }
+@keyframes t16-from-l { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes t16-from-r { from { opacity: 0; transform: translateX(28px); } }
+@keyframes t16-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes t16-fade { from { opacity: 0; } }
+@keyframes t16-dot-in { from { opacity: 0; transform: scale(0); } }

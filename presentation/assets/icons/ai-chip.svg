@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-ai-chip" data-group="line" data-parts="chip-pins chip-spark" role="img" aria-label="AI chip">
+  <title>AI chip</title>
+  <rect x="11" y="11" width="26" height="26" rx="4.5"/>
+  <rect class="acc chip-core" style="fill:var(--ic-accent,#D9FF5C)" x="16.5" y="16.5" width="15" height="15" rx="3"/>
+  <path class="chip-spark" fill="currentColor" stroke="none" stroke-linejoin="round" style="transform-origin:24px 24px" d="M24 18.5C24.7 22.2 25.8 23.3 29.5 24 25.8 24.7 24.7 25.8 24 29.5 23.3 25.8 22.2 24.7 18.5 24 22.2 23.3 23.3 22.2 24 18.5z"/>
+  <g class="chip-pins"><path d="M18 5v4" style="--i:0"/><path d="M24 5v4" style="--i:1"/><path d="M30 5v4" style="--i:2"/><path d="M39 18h4" style="--i:3"/><path d="M39 24h4" style="--i:4"/><path d="M39 30h4" style="--i:5"/><path d="M30 39v4" style="--i:6"/><path d="M24 39v4" style="--i:7"/><path d="M18 39v4" style="--i:8"/><path d="M5 30h4" style="--i:9"/><path d="M5 24h4" style="--i:10"/><path d="M5 18h4" style="--i:11"/></g>
+</svg>

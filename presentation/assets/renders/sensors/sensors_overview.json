@@ -1,0 +1,29 @@
+{
+  "image": "sensors_overview.png",
+  "anchors_px": {
+    "PE1": [
+      807,
+      670
+    ],
+    "PE2": [
+      1379,
+      764
+    ],
+    "PE1_beam_mid": [
+      867,
+      644
+    ],
+    "PE2_beam_mid": [
+      1390,
+      724
+    ],
+    "camera": [
+      639,
+      140
+    ],
+    "camera_target_on_belt": [
+      868,
+      656
+    ]
+  }
+}

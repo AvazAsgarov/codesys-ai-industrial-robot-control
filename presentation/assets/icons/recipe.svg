@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-recipe" data-group="plc" data-parts="recipe-knob" role="img" aria-label="Recipe">
+  <title>Recipe</title>
+  <path d="M17.5 8H13a4 4 0 0 0-4 4v26a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4V12a4 4 0 0 0-4-4h-4.5"/>
+  <rect x="17.5" y="5" width="13" height="6" rx="2"/>
+  <path d="M15 20h18M15 28h18M15 36h18"/>
+  <rect class="acc recipe-knob" style="fill:var(--ic-accent,#D9FF5C);--i:0;--dx:-6px" x="25" y="16.5" width="4" height="7" rx="2"/>
+  <rect class="acc recipe-knob" style="fill:var(--ic-accent,#D9FF5C);--i:1;--dx:7px" x="17.5" y="24.5" width="4" height="7" rx="2"/>
+  <rect class="acc recipe-knob" style="fill:var(--ic-accent,#D9FF5C);--i:2;--dx:-4px" x="22.5" y="32.5" width="4" height="7" rx="2"/>
+</svg>
