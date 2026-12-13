@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-engineer" data-group="people" data-parts="gear" role="img" aria-label="Engineer">
+  <title>Engineer</title>
+  <circle cx="24" cy="12.5" r="7.5"/>
+  <path d="M7 44L7 37M7 37A12 12 0 0 1 14.41 25.91M33.59 25.91A12 12 0 0 1 41 37M41 37L41 44"/>
+  <path class="acc gear" style="fill:var(--ic-accent,#D9FF5C);transform-origin:24px 35px" fill-rule="evenodd" d="M22.45 28.28L22.8 25.88A9.2 9.2 0 0 1 25.2 25.88L25.55 28.28A6.9 6.9 0 0 1 27.66 29.15L29.6 27.7A9.2 9.2 0 0 1 31.3 29.4L29.85 31.34A6.9 6.9 0 0 1 30.72 33.45L33.12 33.8A9.2 9.2 0 0 1 33.12 36.2L30.72 36.55A6.9 6.9 0 0 1 29.85 38.66L31.3 40.6A9.2 9.2 0 0 1 29.6 42.3L27.66 40.85A6.9 6.9 0 0 1 25.55 41.72L25.2 44.12A9.2 9.2 0 0 1 22.8 44.12L22.45 41.72A6.9 6.9 0 0 1 20.34 40.85L18.4 42.3A9.2 9.2 0 0 1 16.7 40.6L18.15 38.66A6.9 6.9 0 0 1 17.28 36.55L14.88 36.2A9.2 9.2 0 0 1 14.88 33.8L17.28 33.45A6.9 6.9 0 0 1 18.15 31.34L16.7 29.4A9.2 9.2 0 0 1 18.4 27.7L20.34 29.15A6.9 6.9 0 0 1 22.45 28.28zM27 35A3 3 0 1 0 21 35A3 3 0 1 0 27 35z"/>
+</svg>

@@ -1,0 +1,74 @@
+<section class="slide" data-slide="91" data-state="Execute" data-section="Sample" data-steps="4" data-title="Sample: lane flow">
+  <!-- Reference slide for the engine: a lane flow, a travelling part (Deck.flow) and two ticking PLC chips. -->
+  <header class="s91-head">
+    <h2 class="h-display h-m">
+      <span class="ln"><span style="--d:.1s">From belt to <span class="hl" style="--hl-d:.7s">gripper</span>.</span></span>
+    </h2>
+    <div class="s91-chips">
+      <span class="chip chip--tick is-off rv" style="--d:.45s" data-key="pe1" data-val="FALSE">
+        <span class="chip__name">GVL_Bridge.xPE1</span></span>
+      <span class="chip chip--tick is-off rv" style="--d:.52s" data-key="pick" data-val="WaitPart">
+        <span class="chip__name">GVL_Bridge.ePickStep</span></span>
+    </div>
+  </header>
+
+  <div class="lanes s91-lanes" data-route="cv pe yolo plc robot">
+    <div class="lane rv" style="--d:.2s">
+      <div class="lane__label">
+        <b class="lane__name">Digital twin</b>
+        <img src="assets/logos/mujoco.png" alt="MuJoCo">
+      </div>
+      <div class="lane__track" style="--cols:5">
+        <div class="node" data-node="cv" style="--col:1">
+          <svg class="ic node__ic"><use href="assets/icons/icons.svg#conveyor"/></svg>
+          <b class="node__name">Conveyor</b><span class="node__id">CV-101</span>
+        </div>
+        <div class="node" data-node="pe" style="--col:2">
+          <svg class="ic node__ic"><use href="assets/icons/icons.svg#photo-eye"/></svg>
+          <b class="node__name">Photo-eye</b><span class="node__id">PE-1</span>
+        </div>
+        <div class="node" data-node="robot" style="--col:5">
+          <svg class="ic node__ic"><use href="assets/icons/icons.svg#robot-arm"/></svg>
+          <b class="node__name">Robot</b><span class="node__id">R-1 · 6 axes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lane rv" style="--d:.27s">
+      <div class="lane__label">
+        <b class="lane__name">Vision + AI</b>
+        <span class="lane__sub">OpenVINO on CPU</span>
+      </div>
+      <div class="lane__track" style="--cols:5">
+        <div class="node" data-node="yolo" style="--col:3">
+          <svg class="ic node__ic"><use href="assets/icons/icons.svg#lens-scan"/></svg>
+          <b class="node__name">YOLOE</b><span class="node__id">class + pose</span>
+          <span class="node__logo"><img src="assets/logos/ultralytics.png" alt="Ultralytics"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lane rv" style="--d:.34s">
+      <div class="lane__label">
+        <b class="lane__name">Soft-PLC</b>
+        <span class="lane__sub">CODESYS · PackML</span>
+      </div>
+      <div class="lane__track" style="--cols:5">
+        <div class="node" data-node="plc" style="--col:4">
+          <svg class="ic node__ic"><use href="assets/icons/icons.svg#plc"/></svg>
+          <b class="node__name">Decide</b><span class="node__id">F_SelectBin</span>
+          <span class="node__logo"><img src="assets/logos/codesys.png" alt="CODESYS"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="part" aria-hidden="true">
+      <span class="part__g">
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 16l14-7 14 7v16l-14 7-14-7z"/><path d="M10 16l14 7 14-7M24 23v16"/>
+        </svg>
+      </span>
+      <span class="part__tag">#27</span>
+    </div>
+  </div>
+</section>

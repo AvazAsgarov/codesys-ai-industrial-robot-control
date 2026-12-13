@@ -1,0 +1,913 @@
+/* ==========================================================================
+   COMPONENTS (Launch look)
+   Reusable building blocks for every slide. Slides use these classes and extend
+   them locally under [data-slide="NN"]. Never restyle them globally from a slide.
+
+   Contents
+     1. Layout: .safe, .grid-12
+     2. Entrances: .rv, .rv-fade, .rv-pop, .rv-left, .rv-wipe, .ln  (play on .is-active, delay --d)
+     3. Panels: .panel, .panel--ink, .panel--lime, .panel--outline
+     4. Type: .h-display (.h-xl .h-l .h-m), .hl, .label, .lead, .body, .small
+     5. Stat block: .stat, .stat__num, .stat__unit, .stat__cap
+     6. PLC tag chip: .chip (.is-ok .is-warn .is-alarm .is-off), .chip--tick
+     7. Logo badge: .logo-badge
+     8. Video frame: .video-frame, .vid, .video-frame__cap
+     9. Sources line: .sources
+    10. Icons: .ic
+    11. Hotspots: .hotspots, .hs, .hs__pin, .hs-list
+    12. Lane flow: .lanes, .lane, .node, .wires, .wire, .part
+    13. Motion helpers: .ken, .tilt
+    14. Bin glyph: .bin-glyph
+    15. Hover helpers: .hover-lift, .hover-group, [data-link]
+   ========================================================================== */
+
+/* ===========================================
+   1. LAYOUT
+   =========================================== */
+/* The safe area: 96 px left/right, 72 px top, ends at y = 996 (the rail band below). */
+.safe {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    top: var(--safe-top);
+    bottom: var(--rail-h);
+}
+/* 12-column grid inside the safe area (columns 1704 / 12, 16 px gutters). */
+.grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 16px;
+}
+
+/* ===========================================
+   2. ENTRANCES
+   Base styles are the FINAL state (so overview, print and ?static are complete).
+   The animation runs each time the slide becomes .is-active. Stagger with --d.
+   =========================================== */
+.is-active .rv { animation: deck-rise .9s var(--ease-out) var(--d, 0s) backwards; }
+.is-active .rv-fade { animation: deck-fade .8s ease var(--d, 0s) backwards; }
+.is-active .rv-pop { animation: deck-pop .7s var(--ease-pop) var(--d, 0s) backwards; }
+.is-active .rv-left { animation: deck-left .9s var(--ease-out) var(--d, 0s) backwards; }
+.is-active .rv-wipe { animation: deck-wipe 1s var(--ease-out) var(--d, 0s) backwards; }
+/* line mask reveal for display type: <span class="ln"><span>Line one</span></span> */
+.ln { display: block; overflow: hidden; padding: .06em 0 .1em; margin: -.06em 0 -.1em; }
+.ln > span { display: inline-block; }
+.is-active .ln > span { animation: deck-line 1s var(--ease-out) var(--d, 0s) backwards; }
+
+/* from-only keyframes + backwards fill: each entrance ends on the element's own style, so step and
+   highlight states (opacity, transform) on the same element keep working after it. */
+@keyframes deck-rise { from { opacity: 0; transform: translateY(42px); } }
+@keyframes deck-fade { from { opacity: 0; } }
+@keyframes deck-pop { from { opacity: 0; transform: scale(.84); } }
+@keyframes deck-left { from { opacity: 0; transform: translateX(-48px); } }
+@keyframes deck-wipe { from { clip-path: inset(100% 0 0 0 round var(--r-xl)); } to { clip-path: inset(0 0 0 0 round var(--r-xl)); } }
+@keyframes deck-line { from { transform: translateY(112%); } }
+
+/* ===========================================
+   3. PANELS
+   =========================================== */
+.panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: var(--paper);
+    color: var(--ink);
+}
+.panel--ink { background: var(--ink); color: var(--paper); }
+.panel--lime { background: var(--lime); color: var(--ink); }
+.panel--outline { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.panel--lg { border-radius: var(--r-lg); }
+.panel--md { border-radius: var(--r-md); }
+.panel--ink .label { color: var(--on-ink); }
+.panel--ink .lead,
+.panel--ink .body { color: var(--on-ink); }
+
+/* ===========================================
+   4. TYPE
+   =========================================== */
+.h-display {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 96, 'wdth' 100;
+    letter-spacing: var(--ls-display);
+    line-height: var(--lh-display);
+    text-wrap: balance;
+}
+.h-xl { font-size: var(--fs-xl); }
+.h-l { font-size: var(--fs-l); }
+.h-m { font-size: var(--fs-m); }
+.h-title {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 48, 'wdth' 100;
+    font-size: var(--fs-title);
+    letter-spacing: -.03em;
+    line-height: .95;
+}
+.h-card {                                     /* small display title for cards and list items */
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 34px;
+    letter-spacing: -.025em;
+    line-height: 1.02;
+}
+
+/* Lime highlighter swatch behind a word. It wipes in after --hl-d once the slide is active. */
+.hl {
+    position: relative;
+    z-index: 0;
+    display: inline-block;
+    padding: 0 .07em;
+    margin: 0 -.03em;
+}
+.hl::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    top: .14em;
+    bottom: -.02em;
+    border-radius: .16em;
+    background: var(--lime);
+    transform-origin: left center;
+}
+.is-active .hl::before { animation: deck-hl .75s var(--ease-out) var(--hl-d, .6s) backwards; }
+@keyframes deck-hl { from { transform: scaleX(0); } }
+
+.label {
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: var(--fs-label);
+    letter-spacing: var(--ls-label);
+    line-height: 1.35;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.label--ink { color: var(--ink); }
+.label--sm { font-size: var(--fs-micro); letter-spacing: .12em; }
+.lead { font-size: var(--fs-lead); line-height: 1.22; color: var(--ink-2); text-wrap: balance; }
+.body { font-size: var(--fs-body); line-height: 1.32; color: var(--ink-2); }
+.small { font-size: var(--fs-small); line-height: 1.35; color: var(--muted); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ===========================================
+   5. STAT BLOCK
+   <div class="stat">
+     <span class="stat__num" data-count-to="97">97</span><span class="stat__unit">/97</span>
+     <p class="stat__cap">PLC tests pass</p>
+   </div>
+   The engine counts .stat__num up from 0 when the slide (or its step) appears.
+   =========================================== */
+.stat {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: start;
+    column-gap: 6px;
+}
+.stat__num {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 96, 'wdth' 100;
+    font-size: var(--stat-size, 168px);
+    letter-spacing: -.045em;
+    line-height: .8;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+.stat__unit {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 96, 'wdth' 100;
+    font-size: calc(var(--stat-size, 168px) * .34);
+    letter-spacing: -.02em;
+    line-height: 1;
+    color: var(--muted);
+    margin-top: .1em;
+}
+.stat__cap {
+    grid-column: 1 / -1;
+    margin-top: 22px;
+    max-width: 15em;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink-2);
+    text-wrap: balance;
+}
+/* any count-up number: tabular figures, in a box the engine can hold at the final width */
+[data-count],
+[data-count-to] { font-variant-numeric: tabular-nums; }   /* (an inline one is made inline-block by the engine) */
+/* data-count-style="roll": the odometer the engine builds inside the element (one column per digit).
+   Each column is one line plus .2em above and below (so tight display line-heights do not cut glyphs),
+   pulled back with negative margins so the baseline does not move; the edges fade like a real counter. */
+@property --roll-h { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.roll { --roll-h: calc(1lh + .4em); display: inline-flex; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.roll__col {
+    display: block;
+    height: var(--roll-h);
+    margin-block: -.2em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+    mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+}
+.roll__strip { display: block; transform: translateY(calc(var(--o, 0) * -1 * var(--roll-h))); }
+.roll__strip i { display: block; height: var(--roll-h); line-height: var(--roll-h); font-style: normal; text-align: center; }
+.roll__sym { display: block; }
+.stat--l { --stat-size: 128px; }
+.stat--m { --stat-size: 96px; }
+.stat--s { --stat-size: 64px; }
+.panel--ink .stat__unit,
+.panel--ink .stat__cap { color: var(--on-ink); }
+.panel--lime .stat__unit { color: rgba(12, 12, 13, .5); }
+
+/* ===========================================
+   6. PLC TAG CHIP (reads like a CODESYS online value)
+   <span class="chip is-ok chip--tick" data-val="EXECUTE">
+     <i class="chip__dot"></i><span class="chip__name">GVL_Bridge.eState</span><span class="chip__val">EXECUTE</span>
+   </span>
+   The "=" is drawn by CSS. Status shape + colour: ok = circle, warn = triangle, alarm = diamond, off = ring.
+   Change the value with  el.dataset.val = 'COMPLETE'  (or Deck.chip(el, value, level)).
+   =========================================== */
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    height: 44px;
+    padding: 0 6px 0 16px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2), 0 10px 22px -18px rgba(12, 12, 13, .55);
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: var(--fs-label);
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--ink);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.chip__dot {
+    position: relative;
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.75px var(--muted);
+}
+.chip.is-ok .chip__dot { background: var(--run); box-shadow: none; }
+.chip.is-warn .chip__dot {
+    width: 13px;
+    height: 12px;
+    border-radius: 0;
+    background: var(--warn);
+    box-shadow: none;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.chip.is-alarm .chip__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--alarm);
+    box-shadow: none;
+    transform: rotate(45deg);
+}
+.chip__name { display: inline-flex; align-items: baseline; }
+.chip__ns { color: var(--muted); font-weight: 400; }
+.chip__name::after { content: '\00A0='; color: var(--muted); font-weight: 400; }
+.chip__val {
+    display: inline-grid;
+    align-items: center;
+    overflow: hidden;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+    letter-spacing: .02em;
+}
+.chip__val > * { grid-area: 1 / 1; }
+/* the tick flash: a lime copy of the value box over it, fading out (opacity only; see writeChip) */
+.chip__val { position: relative; }
+.chip__flash {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    align-items: center;
+    justify-content: inherit;
+    padding: inherit;
+    border-radius: inherit;
+    text-align: inherit;
+    overflow: hidden;
+    background: var(--lime);
+    color: var(--ink);
+    pointer-events: none;
+}
+.chip__val > .chip__flash { grid-area: auto; }   /* positioned against the whole box, not the grid cell */
+.chip__flash > * { grid-area: 1 / 1; }
+/* value box per state, on paper (every pair is >= 4.5:1) */
+.chip.is-ok .chip__val { background: var(--ink); color: var(--lime); }
+.chip.is-warn .chip__val { background: var(--warn); color: var(--ink); }
+.chip.is-alarm .chip__val { background: var(--alarm); color: var(--paper); }
+.chip.is-off .chip__dot { background: transparent; box-shadow: inset 0 0 0 1.75px var(--muted); }
+.chip.is-off .chip__val { background: rgba(12, 12, 13, .08); color: var(--ink-2); }
+.chip--sm { height: 36px; gap: 9px; padding: 0 5px 0 13px; font-size: 16px; }
+.chip--sm .chip__val { height: 26px; padding: 0 10px; }
+
+/* on ink panels (.panel--ink .chip, or .chip--on-ink anywhere): light value boxes, ink text */
+.panel--ink .chip,
+.chip.chip--on-ink {
+    background: rgba(250, 249, 245, .06);
+    box-shadow: inset 0 0 0 1.5px var(--on-ink-line);
+    color: var(--paper);
+}
+.panel--ink .chip .chip__ns,
+.chip.chip--on-ink .chip__ns,
+.panel--ink .chip .chip__name::after,
+.chip.chip--on-ink .chip__name::after { color: var(--on-ink); }
+.panel--ink .chip .chip__val,
+.chip.chip--on-ink .chip__val { background: var(--paper); color: var(--ink); }
+.panel--ink .chip.is-ok .chip__val,
+.chip.chip--on-ink.is-ok .chip__val { background: var(--lime); color: var(--ink); }
+.panel--ink .chip.is-warn .chip__val,
+.chip.chip--on-ink.is-warn .chip__val { background: var(--warn); color: var(--ink); }
+.panel--ink .chip.is-alarm .chip__val,
+.chip.chip--on-ink.is-alarm .chip__val { background: var(--alarm); color: var(--paper); }
+.panel--ink .chip.is-off .chip__val,
+.chip.chip--on-ink.is-off .chip__val { background: rgba(250, 249, 245, .16); color: var(--paper); }
+.panel--ink .chip .chip__dot,
+.chip.chip--on-ink .chip__dot { box-shadow: inset 0 0 0 1.75px var(--on-ink); }
+.panel--ink .chip.is-ok .chip__dot,
+.chip.chip--on-ink.is-ok .chip__dot { background: #3CCB7F; box-shadow: none; }   /* run, lifted for ink */
+.panel--ink .chip.is-warn .chip__dot,
+.panel--ink .chip.is-alarm .chip__dot,
+.chip.chip--on-ink.is-warn .chip__dot,
+.chip.chip--on-ink.is-alarm .chip__dot { box-shadow: none; }
+/* on lime panels the ok value stays ink + lime text, the chip body turns paper */
+.panel--lime .chip { background: var(--paper); }
+
+/* ===========================================
+   7. LOGO BADGE
+   <span class="logo-badge"><img src="assets/logos/mujoco.png" alt="MuJoCo">Digital twin</span>
+   Image only = a round white badge.
+   =========================================== */
+.logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    height: 56px;
+    padding: 0 22px 0 10px;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line), 0 12px 26px -20px rgba(12, 12, 13, .5);
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.logo-badge > img,
+.logo-badge > svg {
+    flex: none;
+    height: 36px;
+    width: auto;
+    max-width: 150px;
+    object-fit: contain;
+}
+.logo-badge.is-round,
+.logo-badge--round {
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    justify-content: center;
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--paper), 0 10px 22px -12px rgba(12, 12, 13, .45);
+}
+.logo-badge.is-round > :is(img, svg),
+.logo-badge--round > :is(img, svg) { height: 40px; max-width: 44px; }
+.logo-badge--lg { height: 68px; font-size: 18px; }
+.logo-badge--lg > img { height: 46px; }
+
+/* ===========================================
+   8. VIDEO FRAME
+   <figure class="video-frame">
+     <video class="vid" data-src="assets/video/x.mp4" poster="..." muted playsinline loop data-autoplay></video>
+     <figcaption class="video-frame__cap">Pick close-up</figcaption>
+   </figure>
+   =========================================== */
+.video-frame {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--r-lg);
+    background: var(--ink);
+    box-shadow: var(--shadow-lift);
+}
+.video-frame > .vid,
+.video-frame > video,
+.video-frame > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+}
+.video-frame__cap {
+    position: absolute;
+    left: 22px;
+    bottom: 22px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    height: 42px;
+    padding: 0 20px 0 15px;
+    border-radius: var(--r-pill);
+    background: rgba(250, 249, 245, .94);
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink);
+}
+.video-frame__cap::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background-color .3s ease;
+}
+.video-frame.is-playing .video-frame__cap::before {
+    background: var(--lime);
+    box-shadow: 0 0 0 1.5px var(--ink);
+    animation: deck-live 1.6s ease-in-out infinite;
+}
+@keyframes deck-live { 50% { transform: scale(.7); } }
+
+/* ===========================================
+   9. SOURCES LINE (bottom left, above the rail)
+   =========================================== */
+.sources {
+    position: absolute;
+    left: var(--safe-x);
+    bottom: 92px;
+    max-width: 1100px;
+    font-family: var(--f-mono);
+    font-weight: 400;
+    font-size: var(--fs-micro);
+    line-height: 1.3;
+    letter-spacing: .03em;
+    color: var(--muted);
+}
+
+/* ===========================================
+   10. ICONS (sprite: assets/icons/icons.svg, inlined by build.py)
+   <svg class="ic"><use href="assets/icons/icons.svg#robot-arm"/></svg>
+   =========================================== */
+.ic {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    color: inherit;
+    overflow: visible;
+    --ic-accent: var(--lime);
+}
+.ic--sm { width: 32px; height: 32px; }
+.ic--lg { width: 72px; height: 72px; }
+
+/* ===========================================
+   11. HOTSPOTS over a screenshot
+   <div class="hotspots" style="width:1300px;height:731px">
+     <img src="assets/shots/x.png" alt="...">
+     <div class="hs" data-step="1" style="left:..px;top:..px;width:..px;height:..px"></div>
+   </div>
+   The engine adds the veil (dim + lime ring, gliding between boxes) and a numbered pin per box
+   (data-pin="tl|tr|bl|br|t|b|l|r|c" places it, default tr; data-pin-label overrides the number).
+   A side list: <ol class="hs-list"><li data-step="1" data-step-mode="highlight"><b>Title</b><p>Text</p></li></ol>
+   =========================================== */
+.hotspots {
+    position: relative;
+    border-radius: var(--r-md);
+}
+.hotspots > img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1.5px var(--line-2), var(--shadow-lift);
+}
+.hotspots__veil {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.hotspots__veil svg { display: block; width: 100%; height: 100%; max-width: none; max-height: none; }
+.hotspots__veil .veil-fill { fill: var(--veil); opacity: 0; transition: opacity .5s ease; }
+.hotspots.has-focus .veil-fill { opacity: 1; }
+.hotspots__veil rect.veil-hole,
+.hotspots__veil rect.veil-ring {
+    transition: x .62s var(--ease-snap), y .62s var(--ease-snap),
+                width .62s var(--ease-snap), height .62s var(--ease-snap), opacity .3s ease;
+}
+.hotspots__veil rect.veil-ring { fill: none; stroke: var(--lime); stroke-width: 3.5px; opacity: 0; }
+.hotspots.has-focus rect.veil-ring { opacity: 1; }
+.hotspots__veil.no-anim rect { transition: none; }
+
+.hs {
+    position: absolute;
+    z-index: 2;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.hs[data-step] { transform: none; transition: opacity .3s ease; }
+.hs__pin {
+    position: absolute;
+    right: -24px;
+    top: -24px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 48, 'wdth' 100;
+    font-size: 23px;
+    line-height: 1;
+    box-shadow: 0 0 0 3px var(--paper), 0 10px 22px -10px rgba(12, 12, 13, .7);
+    transform: scale(.4);
+    transition: transform .55s var(--ease-pop), background-color .25s ease, color .25s ease, box-shadow .25s ease;
+}
+.hs.is-on .hs__pin { transform: none; }
+.hs.is-current .hs__pin {
+    background: var(--lime);
+    color: var(--ink);
+    transform: scale(1.18);
+    box-shadow: 0 0 0 3px var(--ink), 0 12px 26px -10px rgba(12, 12, 13, .7);
+}
+.hs[data-pin="tl"] .hs__pin { left: -24px; right: auto; }
+.hs[data-pin="bl"] .hs__pin { left: -24px; right: auto; top: auto; bottom: -24px; }
+.hs[data-pin="br"] .hs__pin { top: auto; bottom: -24px; }
+.hs[data-pin="t"] .hs__pin { left: calc(50% - 24px); right: auto; }
+.hs[data-pin="b"] .hs__pin { left: calc(50% - 24px); right: auto; top: auto; bottom: -24px; }
+.hs[data-pin="l"] .hs__pin { left: -24px; right: auto; top: calc(50% - 24px); }
+.hs[data-pin="r"] .hs__pin { top: calc(50% - 24px); }
+.hs[data-pin="c"] .hs__pin { left: calc(50% - 24px); right: auto; top: calc(50% - 24px); }
+.hs.is-linked .hs__pin { transform: scale(1.12); }
+
+/* side list, numbered automatically */
+.hs-list { display: flex; flex-direction: column; gap: 8px; counter-reset: hs; }
+.hs-list > li {
+    counter-increment: hs;
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    column-gap: 8px;
+    padding: 18px 22px 20px 18px;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: background-color .35s ease, color .35s ease, opacity .35s ease;
+}
+.hs-list > li::before {
+    content: counter(hs, decimal-leading-zero);
+    padding-top: 9px;
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .08em;
+    color: var(--muted);
+    transition: color .35s ease;
+}
+.hs-list > li > * { grid-column: 2; }
+.hs-list b,
+.hs-list h3,
+.hs-list h4 {
+    display: block;
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 32px;
+    letter-spacing: -.025em;
+    line-height: 1.04;
+}
+.hs-list p {
+    margin-top: 6px;
+    font-size: var(--fs-small);
+    line-height: 1.3;
+    color: var(--muted);
+    transition: color .35s ease;
+}
+.hs-list > li:not(.is-on) { opacity: .5; }
+.hs-list > li:hover,
+.hs-list > li.is-linked { background: var(--tint); }
+.hs-list > li.is-current { background: var(--ink); color: var(--paper); opacity: 1; }
+.hs-list > li.is-current::before { color: var(--lime); }
+.hs-list > li.is-current p { color: var(--on-ink); }
+
+/* ===========================================
+   12. LANE FLOW
+   <div class="lanes" data-route="cv pe cam yolo">            (route optional: default = DOM order)
+     <div class="lane">
+       <div class="lane__label"><b class="lane__name">Digital twin</b><span class="lane__sub">MuJoCo</span></div>
+       <div class="lane__track" style="--cols:5">
+         <div class="node" data-node="cv" style="--col:1"><svg class="ic node__ic">...</svg>
+           <b class="node__name">Conveyor</b><span class="node__id">CV-101</span></div>
+       </div>
+     </div>
+     ...
+     <div class="part"><span class="part__g"></span><span class="part__tag">#27</span></div>
+   </div>
+   Deck.flow(lanesEl) draws the wires through the node ports and moves the .part (see AUTHORING.md).
+   =========================================== */
+.lanes {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    --lane-label: 270px;
+    --port-gap: 30px;            /* distance from a node's bottom edge to its port on the wire */
+}
+.lane {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--lane-label) 1fr;
+    min-height: var(--lane-h, 230px);
+    border-radius: var(--r-lg);
+    background: var(--paper);
+    transition: box-shadow .4s ease, background-color .4s ease, opacity .4s ease;
+}
+.lane__label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 30px 0 34px;
+    border-right: 1.5px solid var(--line);
+    margin: 22px 0;
+}
+.lane__name {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 34px;
+    letter-spacing: -.025em;
+    line-height: 1;
+}
+.lane__sub {
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: var(--fs-micro);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.lane__label img { height: 30px; width: auto; align-self: flex-start; }
+.lane__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+    align-items: start;
+    align-content: center;
+    padding: 24px 0 calc(var(--port-gap) + 30px);
+}
+/* highlight a lane on a step: <div class="lane" data-step="1" data-step-mode="highlight"> */
+.lanes:has(.lane.is-current) .lane:not(.is-current) { opacity: .55; }
+.lane.is-current { box-shadow: inset 0 0 0 2.5px var(--ink); }
+
+.node {
+    position: relative;
+    z-index: 2;
+    grid-column: var(--col, auto);
+    justify-self: center;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: center;
+    width: var(--node-w, 236px);
+    padding: 16px 18px 16px 16px;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    transition: background-color .35s ease, box-shadow .35s ease, transform .5s var(--ease-pop);
+}
+.node__ic { grid-row: 1 / 3; width: 46px; height: 46px; }
+.node__name {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-variation-settings: 'opsz' 32, 'wdth' 100;
+    font-size: 27px;
+    letter-spacing: -.025em;
+    line-height: 1.05;
+    white-space: nowrap;
+}
+.node__id {
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.node__logo {
+    position: absolute;
+    right: -14px;
+    top: -14px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 3px var(--paper), 0 6px 14px -6px rgba(12, 12, 13, .4);
+}
+.node__logo img { width: 28px; height: 28px; object-fit: contain; }
+.node.is-done { box-shadow: inset 0 0 0 2px var(--ink); }
+.node.is-here {
+    background: var(--lime);
+    box-shadow: inset 0 0 0 2.5px var(--ink), 0 16px 30px -20px rgba(12, 12, 13, .6);
+    transform: translateY(-4px);
+}
+.node.is-here .node__id { color: var(--ink-2); }
+
+/* the wires and the part fade in once the lanes have risen into place */
+.is-active .lanes > .wires,
+.is-active .lanes > .part { animation: deck-fade .6s ease var(--wires-d, .75s) backwards; }
+
+/* wires: an SVG over the whole .lanes box, drawn by Deck.flow() */
+.wires {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    overflow: visible;
+    pointer-events: none;
+    max-width: none;
+    max-height: none;
+}
+.wire { fill: none; stroke: var(--line-2); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
+.wire--trail { stroke: var(--ink); stroke-width: 3px; }
+.wire-port { fill: var(--paper); stroke: var(--line-2); stroke-width: 2px; transition: fill .3s ease, stroke .3s ease; }
+.wire-port.is-done { fill: var(--ink); stroke: var(--ink); }
+
+/* the travelling part: a lime pill that docks on each node's port */
+.part {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 44px;
+    padding: 0 16px 0 6px;
+    border-radius: var(--r-pill);
+    background: var(--lime);
+    box-shadow: inset 0 0 0 2.5px var(--ink), 0 12px 24px -12px rgba(12, 12, 13, .55);
+    font-family: var(--f-mono);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+    will-change: transform;
+}
+.part__g {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--lime);
+}
+.part__g .ic { width: 20px; height: 20px; }
+
+/* Deck.confetti(): the burst's canvas over the slide */
+.deck-confetti {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    width: 1920px;
+    height: 1080px;
+    max-width: none;
+    max-height: none;
+    pointer-events: none;
+}
+
+/* ===========================================
+   13. MOTION HELPERS: .ken (slow push-in), .tilt (leans toward the pointer)
+   =========================================== */
+/* .ken on an image or video inside a clipping frame: 1 -> 1.035 over 14 s while the slide is on screen.
+   It uses the separate `scale` property, so the element's own transform is kept. */
+.is-active .ken {
+    transform-origin: var(--ken-origin, 50% 50%);
+    animation: deck-ken 14s cubic-bezier(.3, .1, .4, 1) forwards;
+}
+@keyframes deck-ken { from { scale: 1; } to { scale: 1.035; } }
+html.static .ken,
+html.reduced .ken { animation: none !important; }
+/* .tilt: the engine sets --tilt-x / --tilt-y from the pointer (at most 4deg). Put it on a wrapper when the
+   element has a transform of its own. */
+.tilt {
+    transform: perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform .7s var(--ease-out);
+}
+
+/* ===========================================
+   14. BIN GLYPH (the deck's one way to draw a bin; from slide 08)
+   <div class="bin-glyph" data-bin="A"><b>A</b><span>Box</span></div>
+   Mouth (a trapezoid rim) on top, the lettered front below. --bin-w sets the size (default 240px).
+   .is-current: lime front. .bin-glyph--mouth / --front draw one half (parts can drop between them).
+   =========================================== */
+.bin-glyph {
+    --bin-w: 240px;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--bin-w) * .067);
+    width: var(--bin-w);
+    height: calc(var(--bin-w) * 226 / 240);
+    padding-top: calc(var(--bin-w) * 70 / 240);
+    color: var(--ink);
+}
+.bin-glyph::before {                       /* the mouth */
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    width: 100%;
+    height: calc(var(--bin-w) * 72 / 240);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 72' preserveAspectRatio='none'%3E%3Cpath d='M15 1.25H225L238.75 70.75H1.25Z' fill='%230C0C0D' fill-opacity='.09'/%3E%3Cpath d='M1.25 70.75L15 1.25H225L238.75 70.75' fill='none' stroke='%230C0C0D' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 0 0 / 100% 100%;
+}
+.bin-glyph::after {                        /* the front */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    height: calc(var(--bin-w) * 156 / 240);
+    border: 2.5px solid var(--ink);
+    border-radius: 0 0 calc(var(--bin-w) / 12) calc(var(--bin-w) / 12);
+    background: var(--paper);
+    transition: background-color .3s ease;
+}
+.bin-glyph > b {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-size: calc(var(--bin-w) / 3);
+    letter-spacing: -.03em;
+    line-height: .8;
+}
+.bin-glyph > span {
+    font-family: var(--f-mono);
+    font-size: 16px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.bin-glyph.is-current::after { background: var(--lime); }
+.bin-glyph.is-current > span { color: var(--ink-2); }
+.bin-glyph--sm { --bin-w: 150px; }
+.bin-glyph--xs { --bin-w: 96px; }
+.bin-glyph--sm > span,
+.bin-glyph--xs > span { display: none; }        /* labels stay >= 16 px: small bins show the letter only */
+.bin-glyph--mouth::after,
+.bin-glyph--mouth > * { visibility: hidden; }
+.bin-glyph--front::before { display: none; }
+
+/* ===========================================
+   15. HOVER HELPERS
+   =========================================== */
+.hover-lift { transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out); }
+.hover-lift:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); }
+/* hovering one child quietly dims its siblings */
+.hover-group > * { transition: opacity .3s ease; }
+.hover-group:hover > *:not(:hover) { opacity: .45; }
+/* [data-link="key"]: hovering one element gives .is-linked to every element with the same key
+   (style .is-linked yourself; .hs pins and .hs-list items already do) */

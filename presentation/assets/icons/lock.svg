@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-lock" data-group="people" data-parts="shackle" role="img" aria-label="Lock">
+  <title>Lock</title>
+  <path class="shackle" d="M16 21v-5.5a8 8 0 0 1 16 0V21"/>
+  <rect class="acc" style="fill:var(--ic-accent,#D9FF5C)" x="10" y="21" width="28" height="21" rx="4.5"/>
+  <circle cx="24" cy="29.8" r="2.5"/>
+  <path d="M24 32.3v3.7"/>
+</svg>

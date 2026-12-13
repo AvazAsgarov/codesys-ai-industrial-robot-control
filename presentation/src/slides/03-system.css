@@ -1,0 +1,444 @@
+/* 03 The system at a glance: a hub. The soft-PLC sits in the centre, four satellites around it.
+   Geometry (stage px): hub 96..1824 x 220..964 (clear of the rail), satellites 416 x 348 (rows 48 apart),
+   PLC 456 x 744, links 220 x 120 centred on each satellite's middle.
+   State: a satellite or link is lit when its hidden marker .s03-step has .is-on (set by the engine).
+   Step 0 lights only the PLC: the satellites wait as hatched outlines with ghosted objects (slide 11's
+   language). Lighting one fills the card, pops its 3D object and draws its link; the JS (Deck.travel)
+   then keeps a slow pulse looping on the link. Every change is a transition, so back = forward. */
+
+[data-slide="03"] .s03-step { display: none; }
+
+[data-slide="03"] .s03-title {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  margin: 0;
+}
+
+[data-slide="03"] .s03-hub {
+  position: absolute;
+  left: 96px;
+  top: 220px;
+  width: 1728px;
+  height: 744px;
+}
+
+/* ---------- satellites ---------- */
+[data-slide="03"] .s03-sat {
+  position: absolute;
+  isolation: isolate;
+  width: 416px;
+  height: 348px;
+  box-sizing: border-box;
+  padding: 36px 36px 38px;
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform .45s var(--ease-out);
+}
+[data-slide="03"] .s03-sat--twin { left: 0; top: 0; }
+[data-slide="03"] .s03-sat--hmi  { left: 0; top: 396px; }
+[data-slide="03"] .s03-sat--cam  { left: 1312px; top: 0; }
+[data-slide="03"] .s03-sat--thx  { left: 1312px; top: 396px; }
+
+/* two layers, so lighting only fades opacity: the paper fill (lit) and the hatched outline (not yet) */
+[data-slide="03"] .s03-sat::before,
+[data-slide="03"] .s03-sat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity .55s var(--ease-out);
+}
+[data-slide="03"] .s03-sat::before {
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 26px 40px -30px rgba(12, 12, 13, .45);
+  opacity: 0;
+}
+[data-slide="03"] .s03-sat::after {
+  box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .16);
+  background: repeating-linear-gradient(135deg, rgba(12, 12, 13, .035) 0 10px, transparent 10px 20px);
+}
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on)::before { opacity: 1; }
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on)::after { opacity: 0; }
+
+[data-slide="03"] .s03-sat__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 184px;
+}
+[data-slide="03"] :is(.s03-sat--cam, .s03-sat--thx) .s03-sat__top { justify-content: flex-end; }
+
+/* the 3D object (assets/ai) on a soft contact shadow, in the PLC-facing top corner. The wrapper tilts
+   toward the pointer (.tilt); the image pops when its link goes live. */
+[data-slide="03"] .s03-obj {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 220px;
+  height: 206px;
+}
+[data-slide="03"] :is(.s03-sat--cam, .s03-sat--thx) .s03-obj { right: auto; left: 14px; }
+[data-slide="03"] .s03-obj img {
+  position: absolute;
+  left: 0;
+  bottom: 8px;
+  width: 100%;
+  height: calc(100% - 8px);
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: 100% 100%;    /* hug the PLC-facing edge */
+  transform-origin: 70% 100%;
+  opacity: .14;
+  transform: translateY(10px) scale(.84);
+  transition: opacity .45s var(--ease-out), transform .45s var(--ease-out);
+}
+[data-slide="03"] :is(.s03-sat--cam, .s03-sat--thx) .s03-obj img { object-position: 0 100%; transform-origin: 30% 100%; }
+[data-slide="03"] .s03-obj::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 0;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .22), rgba(12, 12, 13, 0));
+  opacity: 0;
+  transform: scaleX(.6);
+  transition: opacity .45s var(--ease-out), transform .45s var(--ease-out);
+}
+/* the robot and the HMI panel are portrait: their shadow sits under them, at the facing edge */
+[data-slide="03"] .s03-sat--twin .s03-obj::before { left: 78px; right: -6px; }
+/* the HMI card has no logo (CODESYS is the PLC's): its panel stands in the middle of the card */
+[data-slide="03"] .s03-sat--hmi .s03-obj { right: auto; left: 98px; }
+[data-slide="03"] .s03-sat--hmi .s03-obj img { object-position: 50% 100%; transform-origin: 50% 100%; }
+[data-slide="03"] .s03-sat--hmi .s03-obj::before { left: 56px; right: 56px; }
+
+/* lit: the object pops (a small overshoot), its shadow lands */
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on) .s03-obj img {
+  opacity: 1;
+  transform: none;
+  transition: opacity .3s var(--ease-out), transform .75s var(--ease-pop);
+}
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on) .s03-obj::before {
+  opacity: 1;
+  transform: none;
+  transition: opacity .5s var(--ease-out) .1s, transform .75s var(--ease-pop);
+}
+
+[data-slide="03"] .s03-sat__name {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+[data-slide="03"] .s03-sat__tech {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  font-family: var(--f-mono);
+  font-size: 18px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* not yet: name and tech line wait at low opacity; the logos appear only once the card is filled (the
+   Hugging Face mark is white-backed and would show its square on the hatching) */
+[data-slide="03"] :is(.s03-logo, .s03-sat__name, .s03-sat__tech) {
+  transition: opacity .4s var(--ease-out);
+}
+[data-slide="03"] .s03-sat:not(:has(> .s03-step.is-on)) .s03-logo { opacity: 0; transition-duration: .2s; }
+[data-slide="03"] .s03-sat:not(:has(> .s03-step.is-on)) .s03-sat__name { opacity: .26; }
+[data-slide="03"] .s03-sat:not(:has(> .s03-step.is-on)) .s03-sat__tech { opacity: .5; }
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on) .s03-logo { transition: opacity .5s var(--ease-out) .3s; }
+
+/* link lamp, like a chip's dot: a ring while waiting, run green once the link is live (the green dot and
+   its halo fade in on top, so only opacity moves) */
+[data-slide="03"] .s03-lamp {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.75px var(--muted);
+}
+[data-slide="03"] .s03-lamp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--run);
+  box-shadow: 0 0 0 5px rgba(31, 157, 87, .16);
+  opacity: 0;
+  transition: opacity .3s var(--ease-out);
+}
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on) .s03-lamp::after {
+  opacity: 1;
+  transition: opacity .4s var(--ease-out) .5s;
+}
+
+/* logos */
+[data-slide="03"] .s03-logo { display: block; }
+[data-slide="03"] .s03-logo--mujoco { height: 44px; width: auto; border-radius: 9px; }
+[data-slide="03"] .s03-logos { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+[data-slide="03"] .s03-logo--ultra { height: 56px; width: auto; }
+[data-slide="03"] .s03-logo--ov { height: 26px; width: auto; }
+[data-slide="03"] .s03-logo--hf { height: 64px; width: auto; mix-blend-mode: multiply; }
+
+/* hover a lit card: it lifts (the JS sends a burst along its link) */
+[data-slide="03"] .s03-sat:has(> .s03-step.is-on):hover { transform: translateY(-4px); }
+
+/* ---------- the PLC ---------- */
+[data-slide="03"] .s03-plc {
+  position: absolute;   /* also the box of .s03-plc__obj */
+  left: 636px;
+  top: 0;
+  width: 456px;
+  height: 744px;
+  box-sizing: border-box;
+  padding: 36px 48px 70px;   /* top 36: the tile lines up with the satellites' logos; bottom 70: "decides."
+                               sits on the baseline of the lower satellites' names */
+  border-radius: var(--r-xl);
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+[data-slide="03"] .s03-plc__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+[data-slide="03"] .s03-plc__logo img { height: 82px; width: auto; display: block; }
+/* the PLC itself (3D), beside the CODESYS tile, on a faint pool of light */
+[data-slide="03"] .s03-plc__obj {
+  position: absolute;
+  top: 22px;
+  right: 20px;
+  width: 240px;
+  height: 170px;
+}
+[data-slide="03"] .s03-plc__obj::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 2%;
+  bottom: 2px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(250, 249, 245, .13), rgba(250, 249, 245, 0));
+}
+[data-slide="03"] .s03-plc__obj img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: 100% 50%;
+}
+[data-slide="03"] .s03-plc__name {
+  margin: 35px 0 0;          /* on the baseline of the upper satellites' names */
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 84px;
+  line-height: .92;
+  letter-spacing: -.035em;
+  color: var(--paper);
+}
+[data-slide="03"] .s03-plc__tags {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+[data-slide="03"] .s03-plc__tags li {
+  font-family: var(--f-mono);
+  font-size: 18px;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: rgba(250, 249, 245, .82);
+  padding: 8px 14px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgba(250, 249, 245, .28);
+}
+/* "AI advises. The PLC decides." AI in a quieter tone, the decision on lime; it closes the panel. */
+[data-slide="03"] .s03-plc__rule {
+  margin: auto 0 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 72px;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  color: var(--paper);
+}
+[data-slide="03"] .s03-plc__ai { display: block; margin-bottom: 12px; color: rgba(250, 249, 245, .6); }
+[data-slide="03"] .s03-plc__who { display: block; }
+/* the engine's .hl swatch (wipes in once the slide is active), with ink text on the ink panel */
+[data-slide="03"] .s03-hl { color: var(--ink); --hl-d: .65s; padding: 0 .1em; margin: 6px 0 0 -.1em; }
+/* on the ink panel the swatch must hold the whole word, ascenders included (ink text outside it vanishes) */
+[data-slide="03"] .s03-hl::before { top: .02em; bottom: -.06em; border-radius: 16px; }
+
+/* hover the PLC: every live link pulses (JS) */
+[data-slide="03"] .s03-plc { cursor: default; }
+
+/* ---------- links ---------- */
+[data-slide="03"] .s03-link {
+  position: absolute;
+  width: 220px;
+  height: 120px;
+}
+[data-slide="03"] .s03-link--twin { left: 416px; top: 114px; }
+[data-slide="03"] .s03-link--hmi  { left: 416px; top: 510px; }
+[data-slide="03"] .s03-link--cam  { left: 1092px; top: 114px; }
+[data-slide="03"] .s03-link--thx  { left: 1092px; top: 510px; }
+
+/* a lane is a 24 px band from box edge to box edge */
+[data-slide="03"] .s03-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+}
+[data-slide="03"] .s03-lane--a { top: 30px; }
+[data-slide="03"] .s03-lane--b { top: 66px; }
+[data-slide="03"] .s03-lane--c { top: 48px; }
+[data-slide="03"] .s03-lane > i { position: absolute; display: block; }
+
+[data-slide="03"] .s03-lane__ghost {
+  left: 0;
+  right: 0;
+  top: 11px;
+  border-top: 2px dashed rgba(12, 12, 13, .24);
+  transition: opacity .3s var(--ease-out);
+}
+[data-slide="03"] .s03-lane__line {
+  top: 10px;
+  height: 4px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transition: transform .5s var(--ease-out);
+}
+[data-slide="03"] .s03-lane--ltr .s03-lane__line { left: 0; right: 12px; transform-origin: 0 50%; }
+[data-slide="03"] .s03-lane--rtl .s03-lane__line { left: 12px; right: 0; transform-origin: 100% 50%; }
+[data-slide="03"] .s03-lane__head {
+  top: 2px;
+  width: 17px;
+  height: 20px;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity .2s var(--ease-out);
+}
+[data-slide="03"] .s03-lane--ltr .s03-lane__head { right: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+[data-slide="03"] .s03-lane--rtl .s03-lane__head { left: 0; clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+
+[data-slide="03"] .s03-link:has(> .s03-step.is-on) .s03-lane__line { transform: scaleX(1); transition-duration: .7s; }
+[data-slide="03"] .s03-link:has(> .s03-step.is-on) .s03-lane__head { opacity: 1; transition-delay: .45s; }
+[data-slide="03"] .s03-link:has(> .s03-step.is-on) .s03-lane__ghost { opacity: 0; }
+
+/* the run: where pulses are seen, from the source box's edge to the arrow head's base. It clips them
+   at the source (they come out of the box) and fades them into the head (they arrive). */
+[data-slide="03"] .s03-lane__run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+[data-slide="03"] .s03-lane--ltr .s03-lane__run {
+  left: 0;
+  right: 17px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+}
+[data-slide="03"] .s03-lane--rtl .s03-lane__run {
+  left: 17px;
+  right: 0;
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 30px), transparent);
+}
+
+/* pulses: lime capsules with an ink rim, the moving part. They wait outside the run (clipped away);
+   the JS moves them with Deck.travel. */
+[data-slide="03"] .s03-pulse {
+  position: absolute;
+  display: block;
+  top: 2px;
+  left: 0;
+  width: 34px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 3px var(--ink);
+  transform: translateX(-48px);
+}
+[data-slide="03"] .s03-link:not(:has(> .s03-step.is-on)) .s03-pulse { visibility: hidden; }
+
+/* labels: what travels on the link */
+[data-slide="03"] .s03-lbl {
+  position: absolute;
+  left: -20px;
+  right: -20px;
+  text-align: center;
+  font-family: var(--f-mono);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .3s var(--ease-out), transform .3s var(--ease-out);
+}
+[data-slide="03"] .s03-lbl--top { top: 4px; }
+[data-slide="03"] .s03-lbl--bot { bottom: 4px; transform: translateY(-6px); }
+[data-slide="03"] .s03-link:has(> .s03-step.is-on) .s03-lbl {
+  opacity: 1;
+  transform: none;
+  transition: opacity .4s var(--ease-out) .35s, transform .4s var(--ease-out) .35s;
+}
+
+/* ---------- static (?static) and reduced motion: one pulse held on each live lane ---------- */
+[data-slide="03"]:is(html.static *, html.reduced *) .s03-link:has(> .s03-step.is-on) .s03-pulse:first-child {
+  transform: translateX(70px);
+}
+[data-slide="03"]:is(html.static *, html.reduced *) .s03-link:has(> .s03-step.is-on) .s03-lane--a .s03-pulse:first-child {
+  transform: translateX(40px);
+}
+[data-slide="03"]:is(html.static *, html.reduced *) .s03-link:has(> .s03-step.is-on) .s03-lane--b .s03-pulse:first-child {
+  transform: translateX(112px);
+}
+
+/* ---------- entrance: the PLC first, its object pops, then the empty places appear ---------- */
+[data-slide="03"].is-active .s03-title { animation: s03-rise .9s var(--ease-out) backwards; }
+[data-slide="03"].is-active .s03-plc { animation: s03-plc 1s var(--ease-out) .1s backwards; }
+[data-slide="03"].is-active .s03-plc__obj img { animation: s03-pop .8s var(--ease-pop) .4s backwards; }
+[data-slide="03"].is-active .s03-plc__obj::before { animation: s03-fade .8s var(--ease-out) .5s backwards; }
+[data-slide="03"].is-active .s03-sat { animation: s03-fade .8s var(--ease-out) .45s backwards; }
+[data-slide="03"].is-active .s03-sat--cam { animation-delay: .5s; }
+[data-slide="03"].is-active .s03-sat--thx { animation-delay: .55s; }
+[data-slide="03"].is-active .s03-sat--hmi { animation-delay: .6s; }
+[data-slide="03"].is-active .s03-lane__ghost { animation: s03-fade .6s var(--ease-out) .7s backwards; }
+
+@keyframes s03-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes s03-plc { from { opacity: 0; transform: scale(.96); } }
+@keyframes s03-pop { from { opacity: 0; transform: translateY(14px) scale(.8); } }
+@keyframes s03-fade { from { opacity: 0; } }

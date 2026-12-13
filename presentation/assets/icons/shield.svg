@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-shield" data-group="safety" data-parts="shield-pulse tick" role="img" aria-label="Shield">
+  <title>Shield</title>
+  <path class="shield-pulse" opacity="0" style="transform-origin:24px 24px" d="M24 4.5l15 5.5v11.3c0 9.6-6.3 17.6-15 21.7-8.7-4.1-15-12.1-15-21.7V10z"/>
+  <path class="acc" style="fill:var(--ic-accent,#D9FF5C)" d="M24 4.5l15 5.5v11.3c0 9.6-6.3 17.6-15 21.7-8.7-4.1-15-12.1-15-21.7V10z"/>
+  <path class="tick" pathLength="1" d="M17.5 23.8l4.5 4.5 8.5-8.5"/>
+</svg>

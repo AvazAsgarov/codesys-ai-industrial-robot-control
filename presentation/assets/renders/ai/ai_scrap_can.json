@@ -1,0 +1,197 @@
+{
+  "image": "ai_scrap_can_overlay.png",
+  "size_px": [
+    1280,
+    1280
+  ],
+  "note": "the detector ran on the 640x640 window; pixels here are x2",
+  "label": "coffee_can",
+  "plc_class": 2,
+  "confidence": 0.891,
+  "box_xyxy_px": [
+    486,
+    625,
+    706,
+    785
+  ],
+  "mask_centroid_px": [
+    597,
+    702
+  ],
+  "pick_point_px": [
+    642,
+    705
+  ],
+  "yaw_arrow_tip_px": [
+    642,
+    862
+  ],
+  "pick_belt_mm": {
+    "x": 278.2,
+    "y": -25.2,
+    "theta_deg": -90.0
+  },
+  "truth_belt_mm": {
+    "x": 275.5,
+    "y": -25.4,
+    "theta_deg": -26.0,
+    "quality": "scrap"
+  },
+  "window_in_full_frame_px": [
+    339,
+    40,
+    979,
+    680
+  ],
+  "mask_polygon_px": [
+    [
+      490,
+      666
+    ],
+    [
+      490,
+      671
+    ],
+    [
+      486,
+      676
+    ],
+    [
+      486,
+      731
+    ],
+    [
+      514,
+      759
+    ],
+    [
+      534,
+      769
+    ],
+    [
+      569,
+      773
+    ],
+    [
+      570,
+      775
+    ],
+    [
+      587,
+      775
+    ],
+    [
+      588,
+      777
+    ],
+    [
+      595,
+      777
+    ],
+    [
+      600,
+      781
+    ],
+    [
+      607,
+      781
+    ],
+    [
+      616,
+      785
+    ],
+    [
+      647,
+      785
+    ],
+    [
+      648,
+      783
+    ],
+    [
+      655,
+      783
+    ],
+    [
+      677,
+      771
+    ],
+    [
+      695,
+      749
+    ],
+    [
+      695,
+      744
+    ],
+    [
+      703,
+      729
+    ],
+    [
+      703,
+      720
+    ],
+    [
+      705,
+      719
+    ],
+    [
+      705,
+      684
+    ],
+    [
+      703,
+      683
+    ],
+    [
+      701,
+      670
+    ],
+    [
+      695,
+      663
+    ],
+    [
+      693,
+      656
+    ],
+    [
+      669,
+      632
+    ],
+    [
+      664,
+      632
+    ],
+    [
+      655,
+      626
+    ],
+    [
+      532,
+      626
+    ],
+    [
+      529,
+      630
+    ],
+    [
+      518,
+      634
+    ],
+    [
+      498,
+      654
+    ],
+    [
+      498,
+      657
+    ]
+  ],
+  "mask_polygon_note": "outer contour of the YOLOE mask, px of the 1280 x 1280 window image",
+  "thx02_quality": "Scrap",
+  "thx02_source": 1,
+  "plc_part_id": 40,
+  "source_recording": "C:\\dev\\airc-deck\\presentation\\tools\\twin\\recordings\\deck_quality_1"
+}

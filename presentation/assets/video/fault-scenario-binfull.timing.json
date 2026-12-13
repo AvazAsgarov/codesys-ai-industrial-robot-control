@@ -1,0 +1,119 @@
+{
+  "video": "assets/video/fault-scenario-binfull.mp4",
+  "duration_s": 12.852,
+  "kind": "suspend",
+  "events": [
+    {
+      "t": 2.5,
+      "event": "fault",
+      "t_real": 0.0
+    },
+    {
+      "t": 4.03,
+      "event": "alarms",
+      "t_real": 1.53
+    },
+    {
+      "t": 2.691,
+      "event": "advice",
+      "t_real": 0.191
+    },
+    {
+      "t": 8.28,
+      "event": "empty",
+      "t_real": 9.473
+    },
+    {
+      "t": 8.428,
+      "event": "fixed",
+      "t_real": 9.621
+    },
+    {
+      "t": 8.428,
+      "event": "unsuspend",
+      "t_real": 9.621
+    },
+    {
+      "t": 9.852,
+      "event": "execute",
+      "t_real": 11.045
+    }
+  ],
+  "eState": [
+    [
+      0.0,
+      "EXECUTE",
+      "ok"
+    ],
+    [
+      2.513,
+      "SUSPENDING",
+      "warn"
+    ],
+    [
+      4.654,
+      "SUSPENDED",
+      "warn"
+    ],
+    [
+      8.44,
+      "UNSUSPENDING",
+      "off"
+    ],
+    [
+      9.819,
+      "EXECUTE",
+      "ok"
+    ]
+  ],
+  "hmi_captures": [
+    {
+      "n": "0",
+      "from": 0.0,
+      "to": 2.85
+    },
+    {
+      "n": "0a",
+      "from": 2.85,
+      "to": 4.03
+    },
+    {
+      "n": "1",
+      "from": 4.03,
+      "to": 8.43
+    },
+    {
+      "n": "2",
+      "from": 8.43,
+      "to": 9.912
+    },
+    {
+      "n": "3",
+      "from": 9.912,
+      "to": 12.852
+    }
+  ],
+  "segments": [
+    {
+      "video_from": 0.0,
+      "video_to": 7.63,
+      "real_from": -2.5,
+      "real_to": 5.13
+    },
+    {
+      "video_from": 7.63,
+      "video_to": 12.852,
+      "real_from": 8.823,
+      "real_to": 14.045
+    }
+  ],
+  "recovery_s": 11.045,
+  "advice": {
+    "enum": "EmptyBin",
+    "text": "Empty the full bin",
+    "source": "THX-02",
+    "confidence": 0.993
+  },
+  "status": "live run on the new HMI build",
+  "note": "real time inside each segment, cuts between operator steps (real_from/real_to: seconds since the fault); the film's clock shows the real time. Source: presentation/tools/twin/recordings/fault_binfull"
+}

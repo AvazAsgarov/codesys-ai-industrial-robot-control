@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-camera" data-group="line" data-parts="lens-iris lens-flash lamp" role="img" aria-label="Camera">
+  <title>Camera</title>
+  <rect x="6" y="6" width="36" height="36" rx="8"/>
+  <circle cx="24" cy="24" r="11.5"/>
+  <circle class="acc lens-iris" style="fill:var(--ic-accent,#D9FF5C);transform-origin:24px 24px" cx="24" cy="24" r="6"/>
+  <path d="M15.68 21.3A8.75 8.75 0 0 1 20.72 15.89"/>
+  <circle class="lens-flash" cx="24" cy="24" r="11.5" opacity="0" style="transform-origin:24px 24px"/>
+  <circle class="lamp" cx="11.5" cy="11.5" r="1.7" fill="currentColor" stroke="none"/>
+  <circle cx="36.5" cy="11.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="11.5" cy="36.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="36.5" cy="36.5" r="1.1" fill="currentColor" stroke="none"/>
+</svg>

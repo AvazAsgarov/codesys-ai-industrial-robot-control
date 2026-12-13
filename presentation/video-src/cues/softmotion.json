@@ -1,0 +1,127 @@
+{
+ "steps": [
+  [
+   0.0,
+   "MoveReady"
+  ],
+  [
+   0.7,
+   "WaitPart"
+  ],
+  [
+   3.601,
+   "Approach"
+  ],
+  [
+   4.641,
+   "Descend"
+  ],
+  [
+   5.204,
+   "Grip"
+  ],
+  [
+   5.554,
+   "Lift"
+  ],
+  [
+   5.904,
+   "MoveToBin"
+  ],
+  [
+   8.421,
+   "Release"
+  ],
+  [
+   8.771,
+   "Retract"
+  ],
+  [
+   9.22,
+   "MoveReady"
+  ],
+  [
+   11.7,
+   "WaitPart"
+  ]
+ ],
+ "raw": [
+  [
+   0.0,
+   "MoveReady"
+  ],
+  [
+   0.7,
+   "WaitPart"
+  ],
+  [
+   3.601,
+   "Approach"
+  ],
+  [
+   4.641,
+   "Descend"
+  ],
+  [
+   5.204,
+   "Grip"
+  ],
+  [
+   5.241,
+   "Lift"
+  ],
+  [
+   5.802,
+   "MoveToBin"
+  ],
+  [
+   8.421,
+   "Release"
+  ],
+  [
+   8.642,
+   "Retract"
+  ],
+  [
+   9.22,
+   "MoveReady"
+  ],
+  [
+   11.7,
+   "WaitPart"
+  ]
+ ],
+ "vacuum": [
+  [
+   5.204,
+   true
+  ],
+  [
+   8.441,
+   false
+  ]
+ ],
+ "bins": [
+  [
+   8.661,
+   2,
+   2,
+   3
+  ]
+ ],
+ "start": [
+  {
+   "t": 0.0,
+   "step": "MoveReady",
+   "vacuum": false,
+   "bins": [
+    0,
+    0,
+    2,
+    1,
+    0,
+    0
+   ]
+  }
+ ]
+}

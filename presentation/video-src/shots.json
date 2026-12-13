@@ -1,0 +1,348 @@
+{
+  "about": "Shot list of the deck videos. sync_assets.py reads it: for every shot it copies the raw clip from presentation/assets/renders/clips/<composition>/<shot>.mp4 into assets/footage/<shot>.mp4, or encodes a still placeholder there until the clip exists. Times are seconds of the composition. Every raw clip covers [start - handle, end + handle] of one continuous recording, so the edit always plays it from data-media-start = handle.",
+  "fps": 30,
+  "handle_s": 1.0,
+  "raw_size": [
+    2560,
+    1440
+  ],
+  "compositions": {
+    "full-run": {
+      "duration": 33.4,
+      "slot": "slide 02, 1180 x 738 (16:9 cropped to 1.6: keep the action inside x 96..1824)",
+      "recording": "presentation/tools/twin/recordings/deck_quality_1, window 385.58-418.98 s = three whole pick cycles from the ready pose to the ready pose (pose at 0 s = pose at 33.4 s, loop dissolve 0.4 s). Video time = recording time - 385.58. Cycle A pid 37 (ok box -> TypeA): Approach 3.48, Grip 5.10, MoveToBin 5.72, Release 8.69. Hero P = pid 38 (ok jar -> TypeB): PE1 capture 5.88, Approach 13.74, Descend 14.78, Grip 15.34, MoveToBin 15.94, Release 18.74, MoveReady 19.56. Cycle C pid 39 (ok box -> TypeA): Approach 24.49, Grip 26.14, MoveToBin 26.75, Release 29.77. rec_in/rec_out = recording seconds of each clip incl. 1 s handles",
+      "shots": [
+        {
+          "id": "fr-wide",
+          "start": 0.0,
+          "end": 4.0,
+          "rec_in": 384.58,
+          "rec_out": 390.58,
+          "still": "hero/hero_front_wide.png",
+          "camera": "static, same as hero_front_wide: free_camera([-0.42, -0.05, -0.12], 3.0, 96, -22)",
+          "edit": "linear push 1.10 -> 1.18; its head handle is the 0.4 s loop-in"
+        },
+        {
+          "id": "fr-infeed",
+          "start": 4.0,
+          "end": 8.0,
+          "rec_in": 388.58,
+          "rec_out": 394.58,
+          "still": "hero/hero_3q_infeed.png",
+          "camera": "static, same as hero_3q_infeed: free_camera([-0.45, -0.05, 0.05], 2.75, 52, -24); P (pid 38) passes PE1 at 5.88",
+          "edit": "pan with the belt flow"
+        },
+        {
+          "id": "fr-belt",
+          "start": 8.0,
+          "end": 11.5,
+          "rec_in": 392.58,
+          "rec_out": 398.08,
+          "still": "conveyor/conveyor_mixed_parts_low.png",
+          "camera": "static, same as conveyor_mixed_parts_low: free_camera([x, y, 0.02], 1.15, 72, -34); P between PE1 and PE2",
+          "edit": "tracking pan"
+        },
+        {
+          "id": "fr-pick",
+          "start": 11.5,
+          "end": 15.5,
+          "rec_in": 396.08,
+          "rec_out": 402.08,
+          "still": "gripper/gripper_above_part.png",
+          "camera": "3840x2160; follow P (lookat = P top + (0, 0, 0.045), distance 0.44, azimuth 118, elevation -9): the cup comes back to ready, Approach 13.74, Descend 14.78, Grip 15.34",
+          "edit": "drift, push on Approach/Descend"
+        },
+        {
+          "id": "fr-lift",
+          "start": 15.5,
+          "end": 16.4,
+          "rec_in": 400.08,
+          "rec_out": 402.98,
+          "still": "gripper/gripper_holding_part.png",
+          "camera": "3840x2160; follow-TCP: lookat = TCP - (0, 0, 0.07), distance 0.55, azimuth 118, elevation -6; Lift, MoveToBin 15.94",
+          "edit": "tilt up with the lift"
+        },
+        {
+          "id": "fr-transfer",
+          "start": 16.4,
+          "end": 18.3,
+          "rec_in": 400.98,
+          "rec_out": 404.88,
+          "still": "hold/hold_scrap_over_scrap_bin.png",
+          "camera": "follow-TCP (smoothed): lookat = TCP - (0.1, 0.05, 0.17), distance 1.35, azimuth 284, elevation -31; P carried to the TypeB bin",
+          "edit": "push with the part"
+        },
+        {
+          "id": "fr-drop",
+          "start": 18.3,
+          "end": 20.4,
+          "rec_in": 402.88,
+          "rec_out": 406.98,
+          "still": "hold/hold_scrap_close.png",
+          "camera": "static at the TypeB drop pose: lookat = drop pose - (0, 0, 0.09), distance 0.62, azimuth 300, elevation -30; Release 18.74",
+          "edit": "slow push"
+        },
+        {
+          "id": "fr-cycle2",
+          "start": 20.4,
+          "end": 28.0,
+          "rec_in": 404.98,
+          "rec_out": 414.58,
+          "still": "hero/hero_3q_close.png",
+          "camera": "static, same as hero_3q_close: free_camera([-0.3, -0.12, 0.12], 1.95, 128, -21); back to ready, cycle C Approach 24.49, Grip 26.14, MoveToBin 26.75",
+          "edit": "slow push toward the pick window"
+        },
+        {
+          "id": "fr-out",
+          "start": 28.0,
+          "end": 33.4,
+          "rec_in": 412.58,
+          "rec_out": 419.98,
+          "still": "hero/hero_front_wide.png",
+          "camera": "static, the SAME camera as fr-wide; cycle C Release 29.77 seen in the wide, back at ready by 33.4",
+          "edit": "pull-out onto the opening framing, 0.4 s dissolve into fr-wide's head"
+        }
+      ],
+      "cues": {
+        "recording": "deck_quality_1",
+        "blocks": [
+          [
+            0.0,
+            33.4,
+            385.58
+          ]
+        ]
+      }
+    },
+    "softmotion": {
+      "duration": 12.0,
+      "slot": "slide 07, 1104 x 621; the slide's step list syncs to softmotion.timing.json",
+      "recording": "deck_quality_1, video time = recording - 84.24: one pick cycle of pid 8 (ok can -> TypeC), arm at the ready pose at 0 and 12 s. Clips (clips/softmotion/, rendered for the earlier windows, recording 83.24-97.24): clip_in = composition time of each clip's first frame",
+      "shots": [
+        {
+          "id": "sm-pick",
+          "start": 0.0,
+          "end": 5.35,
+          "clip_in": -1.0,
+          "still": "gripper/gripper_above_part.png",
+          "camera": "follow the part, as gripper_above_part (3840x2160)",
+          "edit": "drift at 1.62, push to 1.86 on Approach/Descend"
+        },
+        {
+          "id": "sm-lift",
+          "start": 5.35,
+          "end": 6.3,
+          "clip_in": 4.2,
+          "still": "gripper/gripper_holding_part.png",
+          "camera": "follow-TCP, as gripper_holding_part (3840x2160)",
+          "edit": "tilt up with the lift"
+        },
+        {
+          "id": "sm-move",
+          "start": 6.3,
+          "end": 8.1,
+          "clip_in": 5.4,
+          "still": "hold/hold_scrap_over_scrap_bin.png",
+          "camera": "follow-TCP (smoothed), as hold_scrap_over_scrap_bin",
+          "edit": "push with the part"
+        },
+        {
+          "id": "sm-release",
+          "start": 8.1,
+          "end": 9.8,
+          "clip_in": 7.4,
+          "still": "hold/hold_scrap_close.png",
+          "camera": "static at the target bin, as hold_scrap_close",
+          "edit": "slow push, Release 8.1"
+        },
+        {
+          "id": "sm-return",
+          "start": 9.8,
+          "end": 12.0,
+          "clip_in": 9.0,
+          "still": "gripper/gripper_above_part.png",
+          "camera": "the sm-pick camera on the next part",
+          "edit": "back to the opening framing; 0.3 s dissolve into sm-pick's head"
+        }
+      ],
+      "cues": {
+        "recording": "deck_quality_1",
+        "blocks": [
+          [
+            0.0,
+            12.0,
+            84.24
+          ]
+        ],
+        "timing_json": "softmotion.timing.json"
+      }
+    },
+    "camera-eye": {
+      "duration": 20.8,
+      "slot": "16:9, any slide (designed for about 0.6 x)",
+      "recording": "deck_quality_1 (clips rendered: clips/camera-eye/clip.json); part 1 rides in and is captured at 1.6 s, parts 2 and 3 start on their capture frame",
+      "shots": [
+        {
+          "id": "ce-ok",
+          "start": 0.0,
+          "end": 1.6,
+          "still": "ai/cam_inspect_full_ok_box_2x.png",
+          "camera": "cam_inspect, 2560x1440; the ok box rides in, capture (PE1) on the shot's last frame",
+          "edit": "then the capture still; mask, box, pick point, yaw, THX-02 verdict"
+        }
+      ]
+    },
+    "fault-scenario-estop": {
+      "duration": 18.0,
+      "slot": "slide 18 step video, 1092 x 614; HMI left, robot right; times in assets/video/fault-scenario-estop.timing.json (written by tools/fault_variants.py)",
+      "recording": "a live soft-PLC run with the fault (E-stop) at 3.0 s and the operator steps of the timing file; recorded by the live-capture agent with synchronized HMI captures",
+      "shots": [
+        {
+          "id": "fs-estop",
+          "start": 0.0,
+          "end": 18.0,
+          "still": "hero/hero_3q_close.png",
+          "camera": "static, same as hero_3q_close: free_camera([-0.3, -0.12, 0.12], 1.95, 128, -21); the edit keeps an 806 x 1080 window around the arm (x 597..1403), the whole arm inside it",
+          "edit": "right pane; drift while running, still while the cell is down"
+        }
+      ],
+      "hmi": "1920 x 1080 PNG captures on the new HMI build: presentation/assets/shots/fault/estop/<n>.png, n as in the timing file's hmi_captures; each header state must match its moment"
+    },
+    "fault-scenario-door": {
+      "duration": 18.0,
+      "slot": "slide 18 step video, 1092 x 614; HMI left, robot right; times in assets/video/fault-scenario-door.timing.json (written by tools/fault_variants.py)",
+      "recording": "a live soft-PLC run with the fault (safety door opened) at 3.0 s and the operator steps of the timing file; recorded by the live-capture agent with synchronized HMI captures",
+      "shots": [
+        {
+          "id": "fs-door",
+          "start": 0.0,
+          "end": 18.0,
+          "still": "hero/hero_3q_close.png",
+          "camera": "static, same as hero_3q_close: free_camera([-0.3, -0.12, 0.12], 1.95, 128, -21); the edit keeps an 806 x 1080 window around the arm (x 597..1403), the whole arm inside it",
+          "edit": "right pane; drift while running, still while the cell is down"
+        }
+      ],
+      "hmi": "1920 x 1080 PNG captures on the new HMI build: presentation/assets/shots/fault/door/<n>.png, n as in the timing file's hmi_captures; each header state must match its moment"
+    },
+    "fault-scenario-bridge": {
+      "duration": 18.0,
+      "slot": "slide 18 step video, 1092 x 614; HMI left, robot right; times in assets/video/fault-scenario-bridge.timing.json (written by tools/fault_variants.py)",
+      "recording": "a live soft-PLC run with the fault (twin bridge lost) at 3.0 s and the operator steps of the timing file; recorded by the live-capture agent with synchronized HMI captures",
+      "shots": [
+        {
+          "id": "fs-bridge",
+          "start": 0.0,
+          "end": 18.0,
+          "still": "hero/hero_3q_close.png",
+          "camera": "static, same as hero_3q_close: free_camera([-0.3, -0.12, 0.12], 1.95, 128, -21); the edit keeps an 806 x 1080 window around the arm (x 597..1403), the whole arm inside it",
+          "edit": "right pane; drift while running, still while the cell is down"
+        }
+      ],
+      "hmi": "1920 x 1080 PNG captures on the new HMI build: presentation/assets/shots/fault/bridge/<n>.png, n as in the timing file's hmi_captures; each header state must match its moment"
+    },
+    "fault-scenario-binfull": {
+      "duration": 15.0,
+      "slot": "slide 18 step video, 1092 x 614; HMI left, robot right; times in assets/video/fault-scenario-binfull.timing.json (written by tools/fault_variants.py)",
+      "recording": "a live soft-PLC run with the fault (a bin reports full (Suspend path)) at 3.0 s and the operator steps of the timing file; recorded by the live-capture agent with synchronized HMI captures",
+      "shots": [
+        {
+          "id": "fs-binfull",
+          "start": 0.0,
+          "end": 15.0,
+          "still": "hero/hero_3q_close.png",
+          "camera": "static, same as hero_3q_close: free_camera([-0.3, -0.12, 0.12], 1.95, 128, -21); the edit keeps an 806 x 1080 window around the arm (x 597..1403), the whole arm inside it",
+          "edit": "right pane; drift while running, still while the cell is down"
+        }
+      ],
+      "hmi": "1920 x 1080 PNG captures on the new HMI build: presentation/assets/shots/fault/binfull/<n>.png, n as in the timing file's hmi_captures; each header state must match its moment"
+    },
+    "defect-sorting": {
+      "duration": 16.0,
+      "slot": "16:9, any slide (designed for about 0.6 x)",
+      "recording": "presentation/tools/twin/recordings/deck_quality_1. Block 1 (0-8 s, video = recording - 355.00): rework part R = pid 34 (rework can -> Rework): Approach 356.60, Grip 358.26, MoveToBin 358.88, Release 361.31, Rework count 6 -> 7 at 361.61. Block 2 (8-16 s, video = recording - 409.97): scrap part S = pid 40 (scrap can -> Scrap): Approach 419.87, Grip 421.49, MoveToBin 422.10, Release 424.28, Scrap count 1 -> 2 at 424.46. rec_in/rec_out = recording seconds of each clip incl. 1 s handles",
+      "shots": [
+        {
+          "id": "ds-rbelt",
+          "start": 0.0,
+          "end": 2.6,
+          "rec_in": 354.0,
+          "rec_out": 358.6,
+          "still": "conveyor/conveyor_mixed_parts_low.png",
+          "camera": "static, same as conveyor_mixed_parts_low; R reaches PE2, the cup arrives (Approach 356.60)",
+          "edit": "REWORK brackets on R"
+        },
+        {
+          "id": "ds-rwide",
+          "start": 2.6,
+          "end": 5.6,
+          "rec_in": 356.6,
+          "rec_out": 361.6,
+          "still": "hero/hero_3q_close.png",
+          "camera": "static, same as hero_3q_close: free_camera([-0.3, -0.12, 0.12], 1.95, 128, -21); Grip 358.26, R carried toward Rework",
+          "edit": "slow push"
+        },
+        {
+          "id": "ds-rrelease",
+          "start": 5.6,
+          "end": 8.0,
+          "rec_in": 359.6,
+          "rec_out": 364.0,
+          "still": "bins/bins_operator_side.png",
+          "camera": "static, same as bins_operator_side: free_camera([0.0, 0.53, 0.06], 1.45, 90, -55); R released into Rework at 361.31",
+          "edit": "push into the Rework bin, counter 6 -> 7"
+        },
+        {
+          "id": "ds-sbelt",
+          "start": 8.0,
+          "end": 10.6,
+          "rec_in": 416.97,
+          "rec_out": 421.57,
+          "still": "conveyor/conveyor_mixed_parts.png",
+          "camera": "static, same as conveyor_mixed_parts: free_camera([x, y, 0.03], 1.45, 105, -28); S reaches PE2, the cup arrives (Approach 419.87)",
+          "edit": "SCRAP brackets on S"
+        },
+        {
+          "id": "ds-swide",
+          "start": 10.6,
+          "end": 13.6,
+          "rec_in": 419.57,
+          "rec_out": 424.57,
+          "still": "hold/hold_scrap_over_scrap_bin.png",
+          "camera": "static at the Scrap drop pose: lookat = drop pose - (0.1, 0.05, 0.17), distance 1.35, azimuth 284, elevation -31; Grip 421.49, S carried to Scrap",
+          "edit": "push toward the Scrap bin"
+        },
+        {
+          "id": "ds-srelease",
+          "start": 13.6,
+          "end": 16.0,
+          "rec_in": 422.57,
+          "rec_out": 426.97,
+          "still": "hold/hold_scrap_close.png",
+          "camera": "static at the Scrap drop pose: lookat = drop pose - (0, 0, 0.09), distance 0.62, azimuth 300, elevation -30; Release 424.28",
+          "edit": "slow push, counter 1 -> 2"
+        }
+      ],
+      "cues": {
+        "recording": "deck_quality_1",
+        "blocks": [
+          [
+            0.0,
+            8.0,
+            355.0
+          ],
+          [
+            8.0,
+            16.0,
+            409.97
+          ]
+        ],
+        "timing_json": "defect-sorting.timing.json"
+      }
+    }
+  },
+  "raw_size_close": [
+    3840,
+    2160
+  ],
+  "raw_size_note": "2560 x 1440 for every shot; 3840 x 2160 for the close-ups the edit crops up to 1.9x (fr-pick, fr-lift, sm-pick, sm-lift, sm-return)"
+}

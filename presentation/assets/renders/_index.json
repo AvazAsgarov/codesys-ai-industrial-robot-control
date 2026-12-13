@@ -1,0 +1,322 @@
+[
+ {
+  "file": "ai/ai_ok_box_overlay.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_ok_box_overlay_labeled.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_rework_jar_overlay.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_rework_jar_overlay_labeled.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_scrap_box_overlay.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_scrap_box_overlay_labeled.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_scrap_can_overlay.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/ai_scrap_can_overlay_labeled.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "ai/cam_inspect_full_ok_box.png",
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "file": "ai/cam_inspect_full_ok_box_2x.png",
+  "width": 2560,
+  "height": 1440
+ },
+ {
+  "file": "ai/cam_inspect_full_rework_jar.png",
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "file": "ai/cam_inspect_full_rework_jar_2x.png",
+  "width": 2560,
+  "height": 1440
+ },
+ {
+  "file": "ai/cam_inspect_full_scrap_box.png",
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "file": "ai/cam_inspect_full_scrap_box_2x.png",
+  "width": 2560,
+  "height": 1440
+ },
+ {
+  "file": "ai/cam_inspect_full_scrap_can.png",
+  "width": 1280,
+  "height": 720
+ },
+ {
+  "file": "ai/cam_inspect_full_scrap_can_2x.png",
+  "width": 2560,
+  "height": 1440
+ },
+ {
+  "file": "bins/bins_operator_side.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "bins/bins_operator_side_labeled.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "cam_ok_box_roi_1280.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "cam_rework_jar_roi_1280.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "cam_scrap_box_roi_1280.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "cam_scrap_can_roi_1280.png",
+  "width": 1280,
+  "height": 1280
+ },
+ {
+  "file": "conveyor/conveyor_mixed_parts.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "conveyor/conveyor_mixed_parts_low.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "gripper/gripper_above_part.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "gripper/gripper_holding_part.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "hero/hero_3q_close.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "hero/hero_3q_infeed.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "hero/hero_front_wide.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "hold/hold_scrap_close.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "hold/hold_scrap_over_scrap_bin.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "parts/cutouts/box_ok.png",
+  "width": 412,
+  "height": 414
+ },
+ {
+  "file": "parts/cutouts/box_rework.png",
+  "width": 412,
+  "height": 414
+ },
+ {
+  "file": "parts/cutouts/box_scrap.png",
+  "width": 412,
+  "height": 414
+ },
+ {
+  "file": "parts/cutouts/can_ok.png",
+  "width": 297,
+  "height": 417
+ },
+ {
+  "file": "parts/cutouts/can_rework.png",
+  "width": 297,
+  "height": 417
+ },
+ {
+  "file": "parts/cutouts/can_scrap.png",
+  "width": 297,
+  "height": 417
+ },
+ {
+  "file": "parts/cutouts/jar_ok.png",
+  "width": 234,
+  "height": 383
+ },
+ {
+  "file": "parts/cutouts/jar_rework.png",
+  "width": 234,
+  "height": 383
+ },
+ {
+  "file": "parts/cutouts/jar_scrap.png",
+  "width": 234,
+  "height": 383
+ },
+ {
+  "file": "parts/parts_grid_3x3.png",
+  "width": 1800,
+  "height": 1800
+ },
+ {
+  "file": "parts/tiles/box_ok.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/box_rework.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/box_scrap.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/can_ok.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/can_rework.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/can_scrap.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/jar_ok.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/jar_rework.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "parts/tiles/jar_scrap.png",
+  "width": 600,
+  "height": 600
+ },
+ {
+  "file": "sensors/sensors_overview.png",
+  "width": 1920,
+  "height": 1080
+ },
+ {
+  "file": "thx02/thx02_crop_ok_box.png",
+  "width": 213,
+  "height": 218
+ },
+ {
+  "file": "thx02/thx02_crop_ok_box_2x.png",
+  "width": 426,
+  "height": 435
+ },
+ {
+  "file": "thx02/thx02_crop_rework_jar.png",
+  "width": 103,
+  "height": 66
+ },
+ {
+  "file": "thx02/thx02_crop_rework_jar_2x.png",
+  "width": 207,
+  "height": 132
+ },
+ {
+  "file": "thx02/thx02_crop_scrap_box.png",
+  "width": 207,
+  "height": 213
+ },
+ {
+  "file": "thx02/thx02_crop_scrap_box_2x.png",
+  "width": 413,
+  "height": 426
+ },
+ {
+  "file": "thx02/thx02_crop_scrap_can.png",
+  "width": 132,
+  "height": 95
+ },
+ {
+  "file": "thx02/thx02_crop_scrap_can_2x.png",
+  "width": 265,
+  "height": 190
+ },
+ {
+  "file": "thx02/thx02_pair_ok_box.png",
+  "width": 1298,
+  "height": 696
+ },
+ {
+  "file": "thx02/thx02_pair_scrap_box.png",
+  "width": 1292,
+  "height": 696
+ },
+ {
+  "file": "thx02/thx02_reference_coffee_can.png",
+  "width": 136,
+  "height": 97
+ },
+ {
+  "file": "thx02/thx02_reference_probiotic_box.png",
+  "width": 169,
+  "height": 179
+ },
+ {
+  "file": "thx02/thx02_reference_vitamin_jar.png",
+  "width": 105,
+  "height": 68
+ }
+]

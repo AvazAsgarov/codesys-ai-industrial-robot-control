@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-state-machine" data-group="plc" data-parts="state-fill state-arrows" role="img" aria-label="State machine">
+  <title>State machine</title>
+  <circle class="acc state-fill" stroke="none" style="fill:var(--ic-accent,#D9FF5C);--i:0" cx="24" cy="11.5" r="5.2"/><circle class="acc state-fill" stroke="none" style="fill:var(--ic-accent,#D9FF5C);--i:1" cx="36.12" cy="32.5" r="5.2" opacity="0"/><circle class="acc state-fill" stroke="none" style="fill:var(--ic-accent,#D9FF5C);--i:2" cx="11.88" cy="32.5" r="5.2" opacity="0"/>
+  <circle cx="24" cy="11.5" r="5.2"/><circle cx="36.12" cy="32.5" r="5.2"/><circle cx="11.88" cy="32.5" r="5.2"/>
+  <path class="state-arrows" d="M31.62 13.76A14 14 0 0 1 37.98 24.77M36.14 22.93L37.98 24.77L39.62 22.75M30.36 37.97A14 14 0 0 1 17.64 37.97M20.16 37.3L17.64 37.97L18.58 40.4M10.02 24.77A14 14 0 0 1 16.38 13.76M15.7 16.27L16.38 13.76L13.81 13.35"/>
+</svg>

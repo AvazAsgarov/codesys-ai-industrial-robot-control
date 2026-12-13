@@ -1,0 +1,193 @@
+/* 19 Team. Three whole photos in one square frame (420 px: Kazim's source is 400 px, so no frame grows
+   past that), matted on paper prints of one size, names only.
+   One light grade for all three, still in colour: a little less saturation, a faint warm putty multiply
+   layer and a small contrast match, so the three backgrounds (marble, LED wall, studio grey) clash less;
+   hover fades the untouched photo in (full natural colour) and lifts the print.
+   Geometry (stage px): title 96,72 · school block right-aligned at 1824 · row 96..1824 x 236..922,
+   three prints 544 wide, 48 apart; photo 420 square with a 62 px mat; names 56 px, left on the photo edge.
+   Entrance: the title line rises, the swatch wipes, the prints rise one by one while each photo settles;
+   the JS pops confetti from the swatch once per entry (none in ?static, reduced motion or a restore). */
+
+/* ---------- header ---------- */
+[data-slide="19"] .s19-title {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  margin: 0;
+  white-space: nowrap;
+}
+[data-slide="19"] .s19-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+
+[data-slide="19"] .s19-school {
+  position: absolute;
+  right: 96px;
+  top: 78px;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+[data-slide="19"] .s19-dept {
+  margin: 0;
+  text-align: right;
+  line-height: 1.45;
+}
+[data-slide="19"] .s19-logo {
+  display: block;
+  height: 72px;
+  width: auto;
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+
+/* ---------- the row of prints ---------- */
+[data-slide="19"] .s19-row {
+  position: absolute;
+  left: 96px;
+  top: 236px;
+  width: 1728px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 544px);
+  gap: 48px;
+}
+[data-slide="19"] .s19-card { min-width: 0; }
+
+[data-slide="19"] .s19-print {
+  position: relative;
+  box-sizing: border-box;
+  height: 686px;
+  padding: 62px 62px 0;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -26px rgba(12, 12, 13, .5);
+  transition: transform .55s var(--ease-out);
+}
+/* the hover lift shadow: its own layer, so only opacity changes */
+[data-slide="19"] .s19-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s var(--ease-out);
+}
+
+/* ---------- the photo: one frame, one grade ---------- */
+[data-slide="19"] .s19-photo {
+  position: relative;
+  isolation: isolate;
+  width: 420px;
+  height: 420px;
+  margin: 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--slide-bg);
+}
+[data-slide="19"] .s19-shot {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+[data-slide="19"] .s19-shot > img,
+[data-slide="19"] .s19-tint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+[data-slide="19"] .s19-shot > img {
+  object-fit: cover;
+  object-position: var(--pos, 50% 50%);
+}
+[data-slide="19"] .s19-grade {
+  z-index: 0;
+  filter: saturate(.82) contrast(1.04) brightness(1.03);
+}
+[data-slide="19"] .s19-tint {
+  z-index: 1;
+  background: #E8DCC2;
+  mix-blend-mode: multiply;
+  opacity: .4;
+}
+[data-slide="19"] .s19-color {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity .6s var(--ease-out);
+}
+/* hairline over the photo edge, so light backgrounds keep a clean border on paper */
+[data-slide="19"] .s19-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+
+/* ---------- the name ---------- */
+[data-slide="19"] .s19-name {
+  margin: 38px 0 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-variation-settings: 'opsz' 48, 'wdth' 100;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+[data-slide="19"] .s19-first,
+[data-slide="19"] .s19-last { display: block; }
+[data-slide="19"] .s19-first { width: fit-content; position: relative; z-index: 0; }
+/* the lime swatch the hover draws behind the first name (the title's swatch, smaller) */
+[data-slide="19"] .s19-first::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -.05em;
+  right: -.08em;
+  top: .14em;
+  bottom: -.04em;
+  border-radius: .16em;
+  background: var(--lime);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .5s var(--ease-out);
+}
+
+/* ---------- hover: lift, colour back, swatch ---------- */
+[data-slide="19"] .s19-print:hover { transform: translateY(-10px); }
+[data-slide="19"] .s19-print:hover::after { opacity: 1; }
+[data-slide="19"] .s19-print:hover .s19-color { opacity: 1; }
+[data-slide="19"] .s19-print:hover .s19-first::before { transform: scaleX(1); }
+
+/* ---------- entrance ---------- */
+[data-slide="19"].is-active .s19-school {
+  animation: s19-fade .8s var(--ease-out) .3s backwards;
+}
+[data-slide="19"].is-active .s19-card {
+  animation: s19-rise 1s var(--ease-out) backwards;
+  animation-delay: calc(.22s + var(--i) * .12s);
+}
+[data-slide="19"].is-active .s19-shot {
+  animation: s19-settle 1.4s var(--ease-out) backwards;
+  animation-delay: calc(.22s + var(--i) * .12s);
+}
+@keyframes s19-fade { from { opacity: 0; } }
+@keyframes s19-rise { from { opacity: 0; transform: translateY(64px); } }
+@keyframes s19-settle { from { transform: scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="19"].is-active .s19-school,
+  [data-slide="19"].is-active .s19-card,
+  [data-slide="19"].is-active .s19-shot { animation: none; }
+  [data-slide="19"] .s19-print:hover { transform: none; }
+}

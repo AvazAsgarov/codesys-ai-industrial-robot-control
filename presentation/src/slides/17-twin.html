@@ -1,0 +1,129 @@
+<section class="slide" data-slide="17" data-state="Execute" data-section="TWIN" data-steps="3" data-title="The digital twin">
+
+  <header class="t17-head">
+    <h2 class="h-display h-m t17-title">The digital twin</h2>
+    <div class="t17-tabs" aria-label="Camera angle">
+      <span class="t17-tabs__pill" aria-hidden="true"></span>
+      <span class="t17-tab" data-t="0" data-goto-step="0">Cell</span>
+      <span class="t17-tab" data-t="1" data-goto-step="1">Sensors</span>
+      <span class="t17-tab" data-t="2" data-goto-step="2">Parts</span>
+      <span class="t17-tab" data-t="3" data-goto-step="3">Gripper</span>
+    </div>
+  </header>
+
+  <div class="t17-stage">
+    <!-- Hotspots: --x/--y are % of the 1280 x 720 stage; source px = window origin + stage px / --s
+         (anchors: assets/renders/sensors/sensors_overview.json, the rest read off the renders). -->
+    <!-- 0: the whole cell. hero_3q_infeed at .8, window from source (135, 150) -->
+    <figure class="t17-view t17-view--close" data-view="0" style="--s:.8;--tx:-108px;--ty:-120px">
+      <img src="assets/renders/hero/hero_3q_infeed.png"
+           alt="The MuJoCo twin of the cell: conveyor with parts, camera mast, six-axis robot and six bins">
+      <div class="t17-hs t17-hs--e" style="--x:67.50%;--y:12.00%;--len:64px;--i:0">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Robot R-1</b> 6 axes</span><code>aJointPosSp</code></span>
+      </div>
+      <div class="t17-hs t17-hs--n t17-hs--r" style="--x:47.62%;--y:33.33%;--len:96px;--i:1">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Bins</b> BN-1…6</span><code>axBinFull</code></span>
+      </div>
+      <div class="t17-hs t17-hs--e" style="--x:73.44%;--y:48.33%;--len:56px;--i:2">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Conveyor</b> CV-101</span><code>lrBeltPos</code></span>
+      </div>
+    </figure>
+
+    <!-- 1: sensors. sensors_overview at .8, window from (320, 40); camera (639, 140), PE1 body (806, 686),
+         PE2 body (1378, 784) -->
+    <figure class="t17-view t17-view--close" data-view="1" data-step="1" style="--s:.8;--tx:-256px;--ty:-32px">
+      <img src="assets/renders/sensors/sensors_overview.png"
+           alt="The inspection camera on its mast above the belt, photo-eye PE1 at the camera and PE2 at the pick window">
+      <div class="t17-hs t17-hs--e" style="--x:19.94%;--y:11.11%;--len:120px;--i:0">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Camera</b> at PE1</span><code>stCapture</code></span>
+      </div>
+      <div class="t17-hs t17-hs--w" style="--x:30.38%;--y:71.78%;--len:64px;--i:1">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>PE1</b> camera trigger</span><code>xPE1 =<em>TRUE</em></code></span>
+      </div>
+      <div class="t17-hs t17-hs--w" style="--x:66.12%;--y:82.67%;--len:64px;--i:2">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>PE2</b> pick window start</span><code>xPE2 =<em>TRUE</em></code></span>
+      </div>
+    </figure>
+
+    <!-- 2: parts on the belt. conveyor_mixed_parts_low at .9, window from (270, 160); clean box top (385, 640),
+         burnt box top (1062, 470) -->
+    <figure class="t17-view t17-view--close" data-view="2" data-step="2" style="--s:.9;--tx:-243px;--ty:-144px">
+      <img src="assets/renders/conveyor/conveyor_mixed_parts_low.png"
+           alt="Boxes, jars and cans on the belt; one box has a burnt top">
+      <div class="t17-hs t17-hs--n" style="--x:8.09%;--y:60.00%;--len:135px;--i:0">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Ok</b> clean top</span><code>eQuality =<em>Ok</em></code></span>
+      </div>
+      <div class="t17-hs t17-hs--n t17-hs--r" style="--x:55.69%;--y:38.75%;--len:120px;--i:1">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Scrap</b> burnt top</span><code>eQuality =<em>Scrap</em></code></span>
+      </div>
+    </figure>
+
+    <!-- 3: gripper over the bins. hold_scrap_close, whole frame at 2/3; bellows (960, 318), Scrap bin front (780, 880) -->
+    <figure class="t17-view" data-view="3" data-step="3">
+      <img src="assets/renders/hold/hold_scrap_close.png"
+           alt="The robot holds the burnt box on its suction cup above the Scrap bin">
+      <div class="t17-hs t17-hs--w" style="--x:50.00%;--y:29.44%;--len:96px;--i:0">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Vacuum gripper</b> VG-1</span><code>xVacuumOk =<em>TRUE</em></code></span>
+      </div>
+      <div class="t17-hs t17-hs--w" style="--x:40.62%;--y:81.48%;--len:96px;--i:1">
+        <i class="t17-hs__dot"></i><i class="t17-hs__line"></i>
+        <span class="t17-hs__card"><span class="t17-hs__name"><b>Scrap</b> bin</span><code>eTargetBin =<em>Scrap</em></code></span>
+      </div>
+    </figure>
+  </div>
+
+  <aside class="t17-bridge" aria-label="OPC UA bridge between the soft-PLC and the twin">
+    <div class="t17-node">
+      <b class="t17-node__name">Soft-PLC</b>
+      <span class="t17-node__sub">CODESYS · 4 ms task</span>
+    </div>
+
+    <!-- One dot loops the cycle (slowed): setpoints down into the twin, feedback up into the PLC -->
+    <div class="t17-link">
+      <div class="t17-wire t17-wire--down" aria-hidden="true">
+        <i class="t17-wire__track"></i>
+        <span class="t17-wire__lbl">Setpoints</span>
+      </div>
+      <div class="t17-cycle">
+        <span class="t17-cycle__num"><span data-count-to="20" data-count-style="roll" data-count-delay="450">20</span><small>ms</small></span>
+        <span class="t17-cycle__cap">OPC UA cycle</span>
+      </div>
+      <div class="t17-wire t17-wire--up" aria-hidden="true">
+        <i class="t17-wire__track"></i>
+        <span class="t17-wire__lbl">Feedback</span>
+      </div>
+      <i class="t17-loop" aria-hidden="true"></i>
+    </div>
+
+    <div class="t17-node t17-node--twin">
+      <img class="t17-node__logo" src="assets/logos/mujoco.png" alt="MuJoCo">
+      <span class="t17-node__sub">2 ms physics</span>
+    </div>
+
+    <span class="chip chip--on-ink is-ok t17-live" data-val="41&#8239;250">
+      <span class="chip__name">udiFeedbackSeq</span><span class="chip__val">41&#8239;250</span>
+    </span>
+
+    <div class="t17-stats">
+      <div class="t17-stat">
+        <span class="t17-stat__num"><span data-count-to="0.5" data-count-delay="700">0.5</span><small>mm</small><span class="t17-stat__sep">/</span><span data-count-to="0.1" data-count-delay="700">0.1</span>°</span>
+        <span class="t17-stat__cap">PLC vs twin kinematics, 11 poses</span>
+      </div>
+      <div class="t17-stat">
+        <span class="t17-stat__num"><span data-count-to="0.06" data-count-delay="850">0.06</span><small>px</small></span>
+        <span class="t17-stat__cap">Camera calibration error, RMS</span>
+      </div>
+    </div>
+  </aside>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0)</p>
+</section>

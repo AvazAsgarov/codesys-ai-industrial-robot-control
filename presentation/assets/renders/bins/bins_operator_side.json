@@ -1,0 +1,73 @@
+{
+  "image": "bins_operator_side.png",
+  "order_left_to_right": [
+    "Type A",
+    "Type B",
+    "Type C",
+    "Rework",
+    "Scrap",
+    "Quarantine"
+  ],
+  "anchors_px": {
+    "Type A": {
+      "front_top": [
+        456,
+        590
+      ],
+      "floor_centre": [
+        528,
+        556
+      ]
+    },
+    "Type B": {
+      "front_top": [
+        658,
+        590
+      ],
+      "floor_centre": [
+        701,
+        556
+      ]
+    },
+    "Type C": {
+      "front_top": [
+        859,
+        590
+      ],
+      "floor_centre": [
+        874,
+        556
+      ]
+    },
+    "Rework": {
+      "front_top": [
+        1061,
+        590
+      ],
+      "floor_centre": [
+        1046,
+        556
+      ]
+    },
+    "Scrap": {
+      "front_top": [
+        1262,
+        590
+      ],
+      "floor_centre": [
+        1219,
+        556
+      ]
+    },
+    "Quarantine": {
+      "front_top": [
+        1464,
+        590
+      ],
+      "floor_centre": [
+        1392,
+        556
+      ]
+    }
+  }
+}

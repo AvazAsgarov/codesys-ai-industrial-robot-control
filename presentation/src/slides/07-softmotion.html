@@ -1,0 +1,121 @@
+<section class="slide" data-slide="07" data-state="Execute" data-section="PLC" data-steps="0" data-title="SoftMotion">
+
+  <h2 class="h-display s07-title"><span class="ln"><span style="--d:.05s">Picking from</span></span><span class="ln"><span style="--d:.12s">a <span class="hl" style="--hl-d:.75s">moving</span> belt</span></span></h2>
+  <span class="logo-badge s07-badge rv-pop" style="--d:.5s"><img src="assets/logos/codesys.png" alt="CODESYS">SoftMotion</span>
+  <p class="label s07-lib">SM3_Robotics</p>
+
+  <!-- The pick sequence (GVL_Bridge.ePickStep, FB_PickSequence). One clock, the video, drives the list, the
+       scrubber, the chips and the plan view. Click a step: the video jumps to it and pauses; click it again: it
+       plays on. data-at = the second each step starts in the video (tools/sync_timing.py writes them from
+       assets/video/softmotion.timing.json, which the build also inlines on the video; the JS prefers that). -->
+  <div class="s07-list" data-no-advance>
+    <i class="s07-pill" aria-hidden="true"></i>
+    <!-- Track belt is a span, not a single step: MC_TrackConveyorBelt runs from StartTracking (one PLC cycle)
+         until the tracked lift is done (xTrackExec FALSE -> MoveToBin), and Approach .. Lift move in PCS_1 -->
+    <div class="s07-tracked" aria-hidden="true"></div>
+    <i class="s07-spine" aria-hidden="true"></i>
+    <ol class="s07-steps" data-cycle="12">
+      <li class="s07-step" data-at="0.7" data-enum="WaitPart"><button type="button" data-link="s07-0">
+        <i class="s07-mark"></i><span class="s07-name">Wait part</span><span class="s07-detail">a decided part at PE2</span></button></li>
+      <li class="s07-step s07-step--span" data-at="3.6" data-enum="StartTracking"><button type="button" data-link="s07-1">
+        <i class="s07-mark"></i><span class="s07-name">Track belt</span><span class="s07-detail s07-detail--keep">MC_TrackConveyorBelt</span></button></li>
+      <li class="s07-step s07-step--sub" data-at="3.6" data-enum="Approach"><button type="button" data-link="s07-2">
+        <i class="s07-mark"></i><span class="s07-name">Approach</span><span class="s07-detail">80 mm above</span></button></li>
+      <li class="s07-step s07-step--sub" data-at="4.64" data-enum="Descend"><button type="button" data-link="s07-3">
+        <i class="s07-mark"></i><span class="s07-name">Descend</span><span class="s07-detail">5 mm below the top</span></button></li>
+      <li class="s07-step s07-step--sub" data-at="5.2" data-enum="Grip"><button type="button" data-link="s07-4">
+        <i class="s07-mark"></i><span class="s07-name">Vacuum grip</span><span class="s07-detail">OK within 500 ms</span></button></li>
+      <li class="s07-step s07-step--sub" data-at="5.24" data-enum="Lift"><button type="button" data-link="s07-5">
+        <i class="s07-mark"></i><span class="s07-name">Lift</span><span class="s07-detail">back up 80 mm</span></button></li>
+      <li class="s07-step" data-at="5.8" data-enum="MoveToBin"><button type="button" data-link="s07-6">
+        <i class="s07-mark"></i><span class="s07-name">Move to bin</span><span class="s07-detail">point-to-point</span></button></li>
+      <li class="s07-step" data-at="8.42" data-enum="Release"><button type="button" data-link="s07-7">
+        <i class="s07-mark"></i><span class="s07-name">Release</span><span class="s07-detail">valve off</span></button></li>
+    </ol>
+  </div>
+
+  <!-- data-poster-at: the second of the video the poster shows; ?static holds the whole slide there -->
+  <figure class="video-frame s07-video" data-poster-at="0">
+    <video class="vid" data-src="assets/video/softmotion.mp4" poster="assets/video/softmotion.jpg"
+           muted playsinline loop data-autoplay
+           aria-label="The robot follows a can on the moving belt, grips it by vacuum, lifts it and swings it to bin C"></video>
+    <button type="button" class="s07-resume" aria-label="Play the video">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+    </button>
+  </figure>
+
+  <!-- Scrubber: the video's position; the ticks are the eight step times, the lime band is the belt
+       tracking (StartTracking .. MoveToBin). Click or drag to seek. -->
+  <div class="s07-scrub" data-no-advance role="slider" aria-label="Video position" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" tabindex="-1">
+    <i class="s07-scrub__rail"></i>
+    <i class="s07-scrub__fill"></i>
+    <i class="s07-scrub__span" data-link="s07-1"></i>
+    <i class="s07-tick" data-link="s07-0"></i><i class="s07-tick" data-link="s07-1"></i><i class="s07-tick" data-link="s07-2"></i><i class="s07-tick" data-link="s07-3"></i><i class="s07-tick" data-link="s07-4"></i><i class="s07-tick" data-link="s07-5"></i><i class="s07-tick" data-link="s07-6"></i><i class="s07-tick" data-link="s07-7"></i>
+    <i class="s07-scrub__head"></i>
+  </div>
+
+  <!-- Plan view of the cell, belt frame (mm) from GVL_CellGeometry: x 0..2100 along the flow -> 40 + 0.8 x px,
+       y eases from the belt (0 -> 45 px) past the robot base (550 -> 150) to the bin mouths (1100 -> 210.7). The JS moves the parts, the cup and the arm
+       on the video's clock; the hero part and its bin come from the recording (data-hero, data-bin). -->
+  <div class="s07-plan" data-hero="can_ok" data-next="can_ok" data-bin="2" role="img"
+       aria-label="Plan view: the belt carries the parts past PE1 and PE2; in the pick window the robot follows a part, grips it and swings it to its bin">
+    <div class="s07-belt">
+      <i class="s07-belt__surface"></i>
+      <i class="s07-belt__window"></i>
+      <i class="s07-end"></i>
+    </div>
+    <i class="s07-beam s07-beam--pe1"><i class="s07-beam__hit"></i></i>
+    <i class="s07-beam s07-beam--pe2"><i class="s07-beam__hit"></i></i>
+
+    <span class="label s07-pe1">PE1 · camera</span>
+    <span class="s07-win"><span>PE2 · Pick window</span><span>End</span></span>
+
+    <div class="s07-bins s07-bins--mouth" aria-hidden="true">
+      <div class="bin-glyph bin-glyph--sm bin-glyph--mouth s07-bin" data-bin="0"><b>A</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--mouth s07-bin" data-bin="1"><b>B</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--mouth s07-bin" data-bin="2"><b>C</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--mouth s07-bin" data-bin="3"><b>R</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--mouth s07-bin" data-bin="4"><b>S</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--mouth s07-bin" data-bin="5"><b>Q</b></div>
+    </div>
+
+    <div class="s07-movers" aria-hidden="true">
+      <i class="s07-shadow"></i>
+      <i class="s07-shadow"></i>
+      <img class="s07-part" src="assets/renders/parts/cutouts/can_ok.png" alt="">
+      <img class="s07-part" src="assets/renders/parts/cutouts/can_ok.png" alt="">
+      <i class="s07-pcs"><i></i><i></i><i></i><i></i></i>
+    </div>
+
+    <div class="s07-bins s07-bins--front" aria-hidden="true">
+      <div class="bin-glyph bin-glyph--sm bin-glyph--front s07-bin" data-bin="0"><b>A</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--front s07-bin" data-bin="1"><b>B</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--front s07-bin" data-bin="2"><b>C</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--front s07-bin" data-bin="3"><b>R</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--front s07-bin" data-bin="4"><b>S</b></div>
+      <div class="bin-glyph bin-glyph--sm bin-glyph--front s07-bin" data-bin="5"><b>Q</b></div>
+    </div>
+
+    <div class="s07-robot" aria-hidden="true">
+      <i class="s07-arm"></i>
+      <i class="s07-base"></i>
+      <i class="s07-vac"></i>
+      <i class="s07-tcp"></i>
+    </div>
+    <span class="label s07-base__label">Robot</span>
+
+    <div class="s07-tags">
+      <span class="chip chip--tick is-ok s07-step-chip" data-val="Grip">
+        <span class="chip__name">GVL_Bridge.ePickStep</span><span class="chip__val">Grip</span>
+      </span>
+      <span class="s07-conv">
+        <span class="chip is-ok s07-vel-chip" data-val="100 mm/s">
+          <span class="chip__name">GVL_Bridge.lrBeltVel</span><span class="chip__val">100 mm/s</span>
+        </span>
+        <span class="label s07-conv__label">Virtual axis</span>
+      </span>
+    </div>
+  </div>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0)</p>
+</section>

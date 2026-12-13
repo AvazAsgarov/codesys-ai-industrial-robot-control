@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-twin" data-group="other" data-parts="twin-ghost twin-real" role="img" aria-label="Digital twin">
+  <title>Digital twin</title>
+  <g class="twin-ghost" stroke-dasharray="2.2 3.2" opacity=".55">
+    <path d="M29 7L39.39 13L39.39 25L29 31L18.61 25L18.61 13zM18.61 13L29 19L39.39 13M29 19L29 31"/>
+  </g>
+  <g class="twin-real">
+    <path class="acc" stroke="none" style="fill:var(--ic-accent,#D9FF5C)" d="M19 17L29.39 23L19 29L8.61 23z"/>
+    <path d="M19 17L29.39 23L29.39 35L19 41L8.61 35L8.61 23zM8.61 23L19 29L29.39 23M19 29L19 41"/>
+  </g>
+</svg>

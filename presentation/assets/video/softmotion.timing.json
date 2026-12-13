@@ -1,0 +1,50 @@
+{
+  "video": "assets/video/softmotion.mp4",
+  "duration_s": 12.0,
+  "data_cycle": 12.0,
+  "steps": [
+    {
+      "enum": "WaitPart",
+      "data_at": 0.7
+    },
+    {
+      "enum": "StartTracking",
+      "data_at": 3.6
+    },
+    {
+      "enum": "Approach",
+      "data_at": 3.6
+    },
+    {
+      "enum": "Descend",
+      "data_at": 4.64
+    },
+    {
+      "enum": "Grip",
+      "data_at": 5.2
+    },
+    {
+      "enum": "Lift",
+      "data_at": 5.24
+    },
+    {
+      "enum": "MoveToBin",
+      "data_at": 5.8
+    },
+    {
+      "enum": "Release",
+      "data_at": 8.42
+    }
+  ],
+  "after_release": [
+    {
+      "enum": "Retract",
+      "at": 8.64
+    },
+    {
+      "enum": "MoveReady",
+      "at": 9.22
+    }
+  ],
+  "source": "deck_quality_1 plc.diag.pick_step, video = recording - 84.24"
+}

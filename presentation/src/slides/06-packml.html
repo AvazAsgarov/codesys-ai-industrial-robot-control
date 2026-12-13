@@ -1,0 +1,138 @@
+<section class="slide" data-slide="06" data-state="Execute" data-section="PLC" data-steps="4" data-title="PackML">
+  <header class="pk-head">
+    <h2 class="h-display h-m pk-title">PackML</h2>
+    <span class="label pk-std">ISA-TR88.00.02 · 17 states</span>
+    <div class="pk-sig">
+      <div class="pk-evs">
+        <div class="chip chip--tick pk-ev is-warn" data-ev="bin" data-val="TRUE">
+          <span class="chip__dot"></span><span class="chip__name">xAnyBinFull</span><span class="chip__val">TRUE</span>
+        </div>
+        <div class="chip chip--tick pk-ev is-alarm" data-ev="estop" data-val="FALSE">
+          <span class="chip__dot"></span><span class="chip__name">xEStopOk</span><span class="chip__val">FALSE</span>
+        </div>
+      </div>
+      <svg class="pk-arrow" viewBox="0 0 40 16" width="40" height="16" aria-hidden="true"><path d="M2 8 H34 M27 2 L35 8 L27 14"/></svg>
+      <div class="chip chip--tick pk-chip" data-val="STOPPED" aria-live="polite">
+        <span class="chip__dot"></span><span class="chip__name">GVL_Bridge.eState</span><span class="chip__val">STOPPED</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="panel pk">
+    <div class="pk-map" role="img" aria-label="PackML state machine with 17 states. Main loop: Stopped, Resetting, Idle, Starting, Execute. Suspend loop: Suspending, Suspended, Unsuspending. Hold loop: Holding, Held, Unholding; Hold also from Suspended. Completing, Complete. Stop leads to Stopping and Stopped; Abort leads to Aborting, Aborted, then Clear, Clearing and Stopped. States reachable from the current one can be clicked.">
+      <svg class="pk-wires" viewBox="0 0 1728 700" width="1728" height="700" aria-hidden="true">
+        <!-- Abort is accepted in every state but Aborting and Aborted; Stop in the inner zone only -->
+        <path class="pk-zone pk-zone--abort" d="M66 84 H1662 A30 30 0 0 1 1692 114 V474 A30 30 0 0 1 1662 504 H836 A20 20 0 0 0 816 524 V652 A30 30 0 0 1 786 682 H66 A30 30 0 0 1 36 652 V114 A30 30 0 0 1 66 84 Z"/>
+        <rect class="pk-zone pk-zone--stop" x="36" y="84" width="1656" height="420" rx="30"/>
+        <path class="pk-flash pk-flash--abort" d="M66 84 H1662 A30 30 0 0 1 1692 114 V474 A30 30 0 0 1 1662 504 H836 A20 20 0 0 0 816 524 V652 A30 30 0 0 1 786 682 H66 A30 30 0 0 1 36 652 V114 A30 30 0 0 1 66 84 Z"/>
+        <rect class="pk-flash pk-flash--stop" x="36" y="84" width="1656" height="420" rx="30"/>
+        <g class="pk-trails">
+          <path class="pk-t" data-w="stopped-resetting" d="M150 560 L150 323"/>
+          <path class="pk-t" data-w="resetting-idle" d="M236 290 L325 290"/>
+          <path class="pk-t" data-w="idle-starting" d="M500 290 L613 290"/>
+          <path class="pk-t" data-w="starting-execute" d="M788 290 L921 290"/>
+          <path class="pk-t" data-w="execute-suspending" d="M1054 320 L1054 351 Q1054 365 1068 365 L1284 365 Q1298 365 1298 379 L1298 407"/>
+          <path class="pk-t" data-w="suspending-suspended" d="M1212 440 L1099 440"/>
+          <path class="pk-t" data-w="suspended-unsuspending" d="M924 440 L791 440"/>
+          <path class="pk-t" data-w="unsuspending-execute" d="M702 410 L702 379 Q702 365 716 365 L952 365 Q966 365 966 351 L966 323"/>
+          <path class="pk-t" data-w="zone-aborting" d="M1578 504 L1578 576 Q1578 590 1564 590 L1387 590"/>
+          <path class="pk-t" data-w="aborting-aborted" d="M1212 590 L1099 590"/>
+          <path class="pk-t" data-w="aborted-clearing" d="M924 590 L791 590"/>
+          <path class="pk-t" data-w="clearing-stopped" d="M702 620 L702 648 Q702 662 688 662 L164 662 Q150 662 150 648 L150 623"/>
+          <path class="pk-t" data-w="execute-completing" d="M1096 290 L1209 290"/>
+          <path class="pk-t" data-w="completing-complete" d="M1384 290 L1489 290"/>
+          <path class="pk-t" data-w="complete-resetting" d="M1578 260 L1578 58 Q1578 44 1564 44 L164 44 Q150 44 150 58 L150 257"/>
+          <path class="pk-t" data-w="execute-holding" d="M1054 260 L1054 229 Q1054 215 1068 215 L1284 215 Q1298 215 1298 201 L1298 173"/>
+          <path class="pk-t" data-w="suspended-holding" d="M1068 470 L1068 474 Q1068 488 1082 488 L1424 488 Q1438 488 1438 474 L1438 154 Q1438 140 1424 140 L1387 140"/>
+          <path class="pk-t" data-w="holding-held" d="M1212 140 L1099 140"/>
+          <path class="pk-t" data-w="held-unholding" d="M924 140 L791 140"/>
+          <path class="pk-t" data-w="unholding-execute" d="M702 170 L702 201 Q702 215 716 215 L952 215 Q966 215 966 229 L966 257"/>
+          <path class="pk-t" data-w="zone-stopping" d="M414 504 L414 557"/>
+          <path class="pk-t" data-w="stopping-stopped" d="M328 590 L239 590"/>
+        </g>
+        <g class="pk-lines">
+          <g class="pk-w" data-w="stopped-resetting" data-from="stopped" data-to="resetting" data-tier="1" data-pts="150,560 150,323"><path class="pk-w__line" d="M150 560 L150 334"/><path class="pk-w__head" d="M150 323 L156.5 335 L143.5 335Z"/></g>
+          <g class="pk-w" data-w="resetting-idle" data-from="resetting" data-to="idle" data-tier="1" data-pts="236,290 325,290"><path class="pk-w__line" d="M236 290 L314 290"/><path class="pk-w__head" d="M325 290 L313 296.5 L313 283.5Z"/></g>
+          <g class="pk-w" data-w="idle-starting" data-from="idle" data-to="starting" data-tier="1" data-pts="500,290 613,290"><path class="pk-w__line" d="M500 290 L602 290"/><path class="pk-w__head" d="M613 290 L601 296.5 L601 283.5Z"/></g>
+          <g class="pk-w" data-w="starting-execute" data-from="starting" data-to="execute" data-tier="1" data-pts="788,290 921,290"><path class="pk-w__line" d="M788 290 L910 290"/><path class="pk-w__head" d="M921 290 L909 296.5 L909 283.5Z"/></g>
+          <g class="pk-w" data-w="execute-suspending" data-from="execute" data-to="suspending" data-tier="1" data-pts="1054,320 1054,365 1298,365 1298,407"><path class="pk-w__line" d="M1054 320 L1054 351 Q1054 365 1068 365 L1284 365 Q1298 365 1298 379 L1298 396"/><path class="pk-w__head" d="M1298 407 L1291.5 395 L1304.5 395Z"/></g>
+          <g class="pk-w" data-w="suspending-suspended" data-from="suspending" data-to="suspended" data-tier="1" data-pts="1212,440 1099,440"><path class="pk-w__line" d="M1212 440 L1110 440"/><path class="pk-w__head" d="M1099 440 L1111 433.5 L1111 446.5Z"/></g>
+          <g class="pk-w" data-w="suspended-unsuspending" data-from="suspended" data-to="unsuspending" data-tier="1" data-pts="924,440 791,440"><path class="pk-w__line" d="M924 440 L802 440"/><path class="pk-w__head" d="M791 440 L803 433.5 L803 446.5Z"/></g>
+          <g class="pk-w" data-w="unsuspending-execute" data-from="unsuspending" data-to="execute" data-tier="1" data-pts="702,410 702,365 966,365 966,323"><path class="pk-w__line" d="M702 410 L702 379 Q702 365 716 365 L952 365 Q966 365 966 351 L966 334"/><path class="pk-w__head" d="M966 323 L972.5 335 L959.5 335Z"/></g>
+          <g class="pk-w" data-w="zone-aborting" data-from="zone" data-to="aborting" data-tier="1" data-pts="1578,504 1578,590 1387,590"><path class="pk-w__line" d="M1578 504 L1578 576 Q1578 590 1564 590 L1398 590"/><path class="pk-w__head" d="M1387 590 L1399 583.5 L1399 596.5Z"/></g>
+          <g class="pk-w" data-w="aborting-aborted" data-from="aborting" data-to="aborted" data-tier="1" data-pts="1212,590 1099,590"><path class="pk-w__line" d="M1212 590 L1110 590"/><path class="pk-w__head" d="M1099 590 L1111 583.5 L1111 596.5Z"/></g>
+          <g class="pk-w" data-w="aborted-clearing" data-from="aborted" data-to="clearing" data-tier="1" data-pts="924,590 791,590"><path class="pk-w__line" d="M924 590 L802 590"/><path class="pk-w__head" d="M791 590 L803 583.5 L803 596.5Z"/></g>
+          <g class="pk-w" data-w="clearing-stopped" data-from="clearing" data-to="stopped" data-tier="1" data-pts="702,620 702,662 150,662 150,623"><path class="pk-w__line" d="M702 620 L702 648 Q702 662 688 662 L164 662 Q150 662 150 648 L150 634"/><path class="pk-w__head" d="M150 623 L156.5 635 L143.5 635Z"/></g>
+          <g class="pk-w" data-w="execute-completing" data-from="execute" data-to="completing" data-tier="2" data-pts="1096,290 1209,290"><path class="pk-w__line" d="M1096 290 L1198 290"/><path class="pk-w__head" d="M1209 290 L1197 296.5 L1197 283.5Z"/></g>
+          <g class="pk-w" data-w="completing-complete" data-from="completing" data-to="complete" data-tier="2" data-pts="1384,290 1489,290"><path class="pk-w__line" d="M1384 290 L1478 290"/><path class="pk-w__head" d="M1489 290 L1477 296.5 L1477 283.5Z"/></g>
+          <g class="pk-w" data-w="complete-resetting" data-from="complete" data-to="resetting" data-tier="2" data-pts="1578,260 1578,44 150,44 150,257"><path class="pk-w__line" d="M1578 260 L1578 58 Q1578 44 1564 44 L164 44 Q150 44 150 58 L150 246"/><path class="pk-w__head" d="M150 257 L143.5 245 L156.5 245Z"/></g>
+          <g class="pk-w" data-w="execute-holding" data-from="execute" data-to="holding" data-tier="2" data-pts="1054,260 1054,215 1298,215 1298,173"><path class="pk-w__line" d="M1054 260 L1054 229 Q1054 215 1068 215 L1284 215 Q1298 215 1298 201 L1298 184"/><path class="pk-w__head" d="M1298 173 L1304.5 185 L1291.5 185Z"/></g>
+          <g class="pk-w" data-w="suspended-holding" data-from="suspended" data-to="holding" data-tier="2" data-pts="1068,470 1068,488 1438,488 1438,140 1387,140"><path class="pk-w__line" d="M1068 470 L1068 474 Q1068 488 1082 488 L1424 488 Q1438 488 1438 474 L1438 154 Q1438 140 1424 140 L1398 140"/><path class="pk-w__head" d="M1387 140 L1399 133.5 L1399 146.5Z"/></g>
+          <g class="pk-w" data-w="holding-held" data-from="holding" data-to="held" data-tier="2" data-pts="1212,140 1099,140"><path class="pk-w__line" d="M1212 140 L1110 140"/><path class="pk-w__head" d="M1099 140 L1111 133.5 L1111 146.5Z"/></g>
+          <g class="pk-w" data-w="held-unholding" data-from="held" data-to="unholding" data-tier="2" data-pts="924,140 791,140"><path class="pk-w__line" d="M924 140 L802 140"/><path class="pk-w__head" d="M791 140 L803 133.5 L803 146.5Z"/></g>
+          <g class="pk-w" data-w="unholding-execute" data-from="unholding" data-to="execute" data-tier="2" data-pts="702,170 702,215 966,215 966,257"><path class="pk-w__line" d="M702 170 L702 201 Q702 215 716 215 L952 215 Q966 215 966 229 L966 246"/><path class="pk-w__head" d="M966 257 L959.5 245 L972.5 245Z"/></g>
+          <g class="pk-w" data-w="zone-stopping" data-from="zone" data-to="stopping" data-tier="2" data-pts="414,504 414,557"><path class="pk-w__line" d="M414 504 L414 546"/><path class="pk-w__head" d="M414 557 L407.5 545 L420.5 545Z"/></g>
+          <g class="pk-w" data-w="stopping-stopped" data-from="stopping" data-to="stopped" data-tier="2" data-pts="328,590 239,590"><path class="pk-w__line" d="M328 590 L250 590"/><path class="pk-w__head" d="M239 590 L251 583.5 L251 596.5Z"/></g>
+        </g>
+        <circle class="pk-src" data-tier="2" cx="414" cy="504" r="5"/>
+        <circle class="pk-src" data-tier="1" cx="1578" cy="504" r="5"/>
+      </svg>
+      <span class="pk-zcap" style="left:186px;top:100px">Stop · Abort from any state here</span>
+      <span class="pk-zcap pk-zcap--abort" style="left:262px;top:632px">Abort from here too</span>
+      <div class="pk-labels" data-no-advance>
+        <span class="pk-lab pk-lab--on" data-l="reset" data-w="stopped-resetting" data-tier="1" style="left:150px;top:440px">Reset</span>
+        <span class="pk-lab pk-lab--free" data-l="start" data-w="idle-starting" data-tier="1" style="left:558px;top:268px">Start</span>
+        <span class="pk-lab pk-lab--on" data-l="suspend" data-w="execute-suspending" data-tier="1" style="left:1176px;top:365px">Suspend</span>
+        <span class="pk-lab pk-lab--free" data-l="unsuspend" data-w="suspended-unsuspending" data-tier="1" style="left:856px;top:418px">Unsuspend</span>
+        <span class="pk-lab pk-lab--free" data-l="auto" data-w="suspended-unsuspending" data-tier="1" style="left:856px;top:463px">auto</span>
+        <span class="pk-lab pk-lab--on" data-l="abort" data-w="zone-aborting" data-tier="1" style="left:1481px;top:590px">Abort</span>
+        <span class="pk-lab pk-lab--free" data-l="clear" data-w="aborted-clearing" data-tier="1" style="left:866px;top:568px">Clear</span>
+        <span class="pk-lab pk-lab--free" data-l="complete" data-w="execute-completing" data-tier="2" style="left:1154px;top:268px">Complete</span>
+        <span class="pk-lab pk-lab--on" data-l="reset2" data-w="complete-resetting" data-tier="2" style="left:282px;top:44px">Reset</span>
+        <span class="pk-lab pk-lab--on" data-l="hold" data-w="execute-holding" data-tier="2" style="left:1176px;top:215px">Hold</span>
+        <span class="pk-lab pk-lab--on" data-l="hold2" data-w="suspended-holding" data-tier="2" style="left:1438px;top:386px">Hold</span>
+        <span class="pk-lab pk-lab--free" data-l="unhold" data-w="held-unholding" data-tier="2" style="left:856px;top:118px">Unhold</span>
+        <span class="pk-lab pk-lab--free" data-l="stop" data-w="zone-stopping" data-tier="2" style="left:462px;top:532px">Stop</span>
+      </div>
+      <div class="pk-nodes" data-no-advance>
+        <div class="pk-node is-cur" data-id="stopped" data-val="STOPPED" data-kind="wait" data-tier="1" data-mode="ok" style="left:64px;top:560px;--i:0"><span>Stopped</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="resetting" data-val="RESETTING" data-kind="acting" data-tier="1" style="left:64px;top:260px;--i:1"><span>Resetting</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="idle" data-val="IDLE" data-kind="wait" data-tier="1" data-mode="ok" style="left:328px;top:260px;--i:2"><span>Idle</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="starting" data-val="STARTING" data-kind="acting" data-tier="1" style="left:616px;top:260px;--i:3"><span>Starting</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="execute" data-val="EXECUTE" data-kind="produce" data-tier="1" style="left:924px;top:260px;--i:4"><span>Execute</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="suspending" data-val="SUSPENDING" data-kind="acting" data-tier="1" style="left:1212px;top:410px;--i:5"><span>Suspending</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="suspended" data-val="SUSPENDED" data-kind="wait" data-tier="1" style="left:924px;top:410px;--i:6"><span>Suspended</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="unsuspending" data-val="UNSUSPENDING" data-kind="acting" data-tier="1" style="left:616px;top:410px;--i:7"><span>Unsuspending</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="aborting" data-val="ABORTING" data-kind="acting" data-tier="1" style="left:1212px;top:560px;--i:8"><span>Aborting</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="aborted" data-val="ABORTED" data-kind="wait" data-tier="1" data-mode="ok" style="left:924px;top:560px;--i:9"><span>Aborted</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="clearing" data-val="CLEARING" data-kind="acting" data-tier="1" style="left:616px;top:560px;--i:10"><span>Clearing</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="completing" data-val="COMPLETING" data-kind="acting" data-tier="2" style="left:1212px;top:260px;--i:11"><span>Completing</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="complete" data-val="COMPLETE" data-kind="wait" data-tier="2" style="left:1492px;top:260px;--i:12"><span>Complete</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="holding" data-val="HOLDING" data-kind="acting" data-tier="2" style="left:1212px;top:110px;--i:13"><span>Holding</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="held" data-val="HELD" data-kind="wait" data-tier="2" style="left:924px;top:110px;--i:14"><span>Held</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="unholding" data-val="UNHOLDING" data-kind="acting" data-tier="2" style="left:616px;top:110px;--i:15"><span>Unholding</span><i class="pk-node__bar"></i></div>
+        <div class="pk-node" data-id="stopping" data-val="STOPPING" data-kind="acting" data-tier="2" style="left:328px;top:560px;--i:16"><span>Stopping</span><i class="pk-node__bar"></i></div>
+      </div>
+      <i class="pk-token" aria-hidden="true"></i>
+    </div>
+
+    <footer class="pk-foot">
+      <span class="label pk-foot__label">Mode</span>
+      <div class="pk-modes" data-no-advance role="radiogroup" aria-label="Mode">
+        <div class="pk-mode is-active" data-mode="production" data-speed="100" role="radio" aria-checked="true"><b>Production</b></div>
+        <div class="pk-mode" data-mode="maintenance" data-speed="25" role="radio" aria-checked="false"><b>Maintenance</b></div>
+        <div class="pk-mode" data-mode="manual" data-speed="100" role="radio" aria-checked="false"><b>Manual</b><span>jog only</span></div>
+        <span class="pk-deny" role="status"><i></i>Stopped · Idle · Aborted only</span>
+      </div>
+      <div class="pk-speed">
+        <span class="label">Speed</span>
+        <i class="pk-speed__bar"><i></i></i>
+        <b class="pk-speed__num">100</b><span class="pk-speed__unit">%</span>
+      </div>
+      <div class="pk-rule">
+        <span class="label">Switch only in</span>
+        <span class="pk-tag">Stopped</span><span class="pk-tag">Idle</span><span class="pk-tag">Aborted</span>
+      </div>
+    </footer>
+  </div>
+</section>

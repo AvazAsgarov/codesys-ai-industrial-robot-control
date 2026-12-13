@@ -1,0 +1,176 @@
+{
+  "video": "assets/video/fault-scenario-bridge.mp4",
+  "duration_s": 21.012,
+  "kind": "abort",
+  "events": [
+    {
+      "t": 2.5,
+      "event": "fault",
+      "t_real": 0.0
+    },
+    {
+      "t": 4.512,
+      "event": "alarms",
+      "t_real": 2.012
+    },
+    {
+      "t": 6.835,
+      "event": "advice",
+      "t_real": 4.335
+    },
+    {
+      "t": 6.499,
+      "event": "fixed",
+      "t_real": 3.999
+    },
+    {
+      "t": 11.435,
+      "event": "ack",
+      "t_real": 12.228
+    },
+    {
+      "t": 13.435,
+      "event": "clear",
+      "t_real": 19.536
+    },
+    {
+      "t": 15.206,
+      "event": "reset",
+      "t_real": 21.307
+    },
+    {
+      "t": 17.062,
+      "event": "start",
+      "t_real": 23.163
+    },
+    {
+      "t": 18.012,
+      "event": "execute",
+      "t_real": 30.263
+    }
+  ],
+  "eState": [
+    [
+      0.0,
+      "EXECUTE",
+      "ok"
+    ],
+    [
+      2.998,
+      "ABORTING",
+      "alarm"
+    ],
+    [
+      3.251,
+      "ABORTED",
+      "alarm"
+    ],
+    [
+      13.599,
+      "STOPPED",
+      "off"
+    ],
+    [
+      15.37,
+      "RESETTING",
+      "off"
+    ],
+    [
+      15.433,
+      "IDLE",
+      "off"
+    ],
+    [
+      17.315,
+      "STARTING",
+      "off"
+    ],
+    [
+      18.012,
+      "EXECUTE",
+      "ok"
+    ]
+  ],
+  "hmi_captures": [
+    {
+      "n": "0",
+      "from": 0.0,
+      "to": 2.85
+    },
+    {
+      "n": "0a",
+      "from": 2.85,
+      "to": 4.512
+    },
+    {
+      "n": "1a",
+      "from": 4.512,
+      "to": 6.835
+    },
+    {
+      "n": "1",
+      "from": 6.835,
+      "to": 11.635
+    },
+    {
+      "n": "2",
+      "from": 11.635,
+      "to": 13.635
+    },
+    {
+      "n": "3",
+      "from": 13.635,
+      "to": 15.406
+    },
+    {
+      "n": "4",
+      "from": 15.406,
+      "to": 17.262
+    },
+    {
+      "n": "4a",
+      "from": 17.262,
+      "to": 17.912
+    },
+    {
+      "n": "5",
+      "from": 17.912,
+      "to": 21.012
+    }
+  ],
+  "segments": [
+    {
+      "video_from": 0.0,
+      "video_to": 10.835,
+      "real_from": -2.5,
+      "real_to": 8.335
+    },
+    {
+      "video_from": 10.835,
+      "video_to": 12.835,
+      "real_from": 11.628,
+      "real_to": 13.628
+    },
+    {
+      "video_from": 12.835,
+      "video_to": 17.912,
+      "real_from": 18.936,
+      "real_to": 24.013
+    },
+    {
+      "video_from": 17.912,
+      "video_to": 21.012,
+      "real_from": 30.163,
+      "real_to": 33.263
+    }
+  ],
+  "recovery_s": 29.765,
+  "advice": {
+    "enum": "CheckRobot",
+    "text": "Check the robot",
+    "source": "THX-02",
+    "confidence": 0.9795
+  },
+  "status": "live run on the new HMI build",
+  "note": "real time inside each segment, cuts between operator steps (real_from/real_to: seconds since the fault); the film's clock shows the real time. Source: presentation/tools/twin/recordings/fault_bridge"
+}

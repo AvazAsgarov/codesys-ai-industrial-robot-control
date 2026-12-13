@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #ecebe4;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- The reel: every deck video back to back, for review. Each one is delivered by rendering its range
+         (tools/deliver.py): full-run 0-33.4, softmotion 33.4-45.4, camera-eye 45.4-66.2, defect-sorting 66.2-82.2, fault-scenario-estop 82.2-102.409, fault-scenario-door 102.409-122.601, fault-scenario-bridge 122.601-143.613, fault-scenario-binfull 143.613-156.465. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="156.465" data-width="1920"
+      data-height="1080" data-fps="30">
+      <div id="full-run" data-composition-id="full-run" data-composition-src="compositions/full-run.html"
+        data-start="0" data-duration="33.4" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="softmotion" data-composition-id="softmotion" data-composition-src="compositions/softmotion.html"
+        data-start="33.4" data-duration="12" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="camera-eye" data-composition-id="camera-eye" data-composition-src="compositions/camera-eye.html"
+        data-start="45.4" data-duration="20.8" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="defect-sorting" data-composition-id="defect-sorting" data-composition-src="compositions/defect-sorting.html"
+        data-start="66.2" data-duration="16" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="fault-scenario-estop" data-composition-id="fault-scenario-estop" data-composition-src="compositions/fault-scenario-estop.html"
+        data-start="82.2" data-duration="20.209" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="fault-scenario-door" data-composition-id="fault-scenario-door" data-composition-src="compositions/fault-scenario-door.html"
+        data-start="102.409" data-duration="20.192" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="fault-scenario-bridge" data-composition-id="fault-scenario-bridge" data-composition-src="compositions/fault-scenario-bridge.html"
+        data-start="122.601" data-duration="21.012" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+      <div id="fault-scenario-binfull" data-composition-id="fault-scenario-binfull" data-composition-src="compositions/fault-scenario-binfull.html"
+        data-start="143.613" data-duration="12.852" data-track-index="0" data-track-kind="graphics" data-width="1920"
+        data-height="1080"></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -74,7 +74,7 @@ markers = [
 line-length = 100
 target-version = "py312"
 src = ["src", "tests"]
-extend-exclude = ["plc/scripts"]  # CODESYS IronPython 2.7 scripts, not part of the package
+extend-exclude = ["plc/scripts", "presentation"]  # CODESYS IronPython 2.7 scripts; the deck's standalone build and render tools
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "PL", "PT", "ANN", "D"]
@@ -88,7 +88,7 @@ convention = "google"
 
 [tool.pyright]
 include = ["src", "tests", "tools"]
-exclude = ["plc/scripts"]
+exclude = ["plc/scripts", "presentation"]
 strict = ["src/airc"]
 pythonVersion = "3.12"
 venvPath = "."

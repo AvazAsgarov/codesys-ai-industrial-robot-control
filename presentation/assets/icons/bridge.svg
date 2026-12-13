@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-bridge" data-group="safety" data-parts="packet packet-tx packet-rx" role="img" aria-label="OPC UA link">
+  <title>OPC UA link</title>
+  <rect x="4" y="15" width="12" height="18" rx="3"/>
+  <rect x="32" y="15" width="12" height="18" rx="3"/>
+  <path d="M8 20.5h4M8 24h4M8 27.5h4"/>
+  <circle cx="38" cy="24" r="3"/>
+  <path d="M16 20.5h16M16 27.5h16"/>
+  <rect class="acc packet packet-tx" style="fill:var(--ic-accent,#D9FF5C)" x="18" y="18.5" width="4" height="4" rx="1"/>
+  <rect class="acc packet packet-rx" style="fill:var(--ic-accent,#D9FF5C)" x="26" y="25.5" width="4" height="4" rx="1"/>
+</svg>

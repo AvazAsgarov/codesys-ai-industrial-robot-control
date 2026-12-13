@@ -1,0 +1,264 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/geist-mono-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #ecebe4;
+    }
+    /* one camera per shot: the wrapper carries the move (crop/scale), the footage fills it */
+    .fr-cam {
+      position: absolute;
+      inset: 0;
+      will-change: transform, opacity;
+    }
+    .fr-cam > video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+    }
+    /* PLC tag chip, the deck's .chip at video scale (x1.55: the slot shows the film at about 0.6) */
+    .fr-ov {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+      padding: 0 9px 0 26px;
+      border-radius: 999px;
+      background: #faf9f5;
+      box-shadow: inset 0 0 0 2.4px rgba(12, 12, 13, 0.26), 0 18px 40px -26px rgba(12, 12, 13, 0.6);
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1;
+      color: #0c0c0d;
+      white-space: nowrap;
+    }
+    .chip__dot {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1f9d57;
+    }
+    .chip__ns,
+    .chip__eq {
+      color: #5f5e59;
+      font-weight: 400;
+    }
+    .chip__eq {
+      margin-left: -4px;
+    }
+    .chip__val {
+      display: inline-grid;
+      height: 50px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chip__val > b {
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      padding: 0 21px;
+      border-radius: 999px;
+      background: #0c0c0d;
+      color: #d9ff5c;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    /* 72 px inset from the edge (slide 02 shows the full 16:9 frame) */
+    #fr-step {
+      right: 72px;
+      bottom: 72px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="full-run" data-width="1920" data-height="1080">
+    <!-- shots: footage is assets/footage/<shot>.mp4 (placeholder still or the raw clip, see shots.json) -->
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-wide" style="z-index: 1">
+      <video id="fr-wide" class="clip" src="assets/footage/fr-wide.mp4" data-start="0" data-duration="4"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-infeed" style="z-index: 2">
+      <video id="fr-infeed" class="clip" src="assets/footage/fr-infeed.mp4" data-start="4" data-duration="4"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-belt" style="z-index: 3">
+      <video id="fr-belt" class="clip" src="assets/footage/fr-belt.mp4" data-start="8" data-duration="3.5"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-pick" style="z-index: 4">
+      <video id="fr-pick" class="clip" src="assets/footage/fr-pick.mp4" data-start="11.5" data-duration="4"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-lift" style="z-index: 5">
+      <video id="fr-lift" class="clip" src="assets/footage/fr-lift.mp4" data-start="15.5" data-duration="1.2"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-transfer" style="z-index: 6">
+      <video id="fr-transfer" class="clip" src="assets/footage/fr-transfer.mp4" data-start="16.7" data-duration="1.6"
+        data-media-start="1.3" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-drop" style="z-index: 7">
+      <video id="fr-drop" class="clip" src="assets/footage/fr-drop.mp4" data-start="18.3" data-duration="2.1"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <!-- the next part, a whole cycle in one medium shot -->
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-cycle2" style="z-index: 8">
+      <video id="fr-cycle2" class="clip" src="assets/footage/fr-cycle2.mp4" data-start="20.4" data-duration="7.6"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-out" style="z-index: 9">
+      <video id="fr-out" class="clip" src="assets/footage/fr-out.mp4" data-start="28" data-duration="5.4"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <!-- loop seam: the head of fr-wide (0.4 s of its handle) dissolves in; the pose at 33.4 s is the pose at 0 s -->
+    <div class="fr-cam" data-layout-allow-overflow id="fr-c-loop" style="z-index: 10">
+      <video id="fr-loop" data-loop-period="33.4" class="clip" src="assets/footage/fr-wide.mp4" data-start="33" data-duration="0.4"
+        data-media-start="0.6" data-track-index="1" muted playsinline></video>
+    </div>
+
+    <!-- GVL_Bridge.ePickStep from the recording (tools/recording_cues.py) -->
+    <div class="fr-ov clip" id="fr-ov" data-start="4" data-duration="27.6" data-track-index="2" style="z-index: 20">
+      <div class="chip" id="fr-step">
+        <i class="chip__dot"></i>
+        <span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>ePickStep</span>
+        <span class="chip__eq">=</span>
+        <span class="chip__val">
+          <b>WaitPart</b><b>StartTracking</b><b>Approach</b><b>Descend</b><b>Grip</b><b>Lift</b><b>MoveToBin</b><b>Release</b><b>Retract</b><b>MoveReady</b>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const W = 1920, H = 1080;
+      const tl = gsap.timeline({ paused: true });
+      const seen = new Set();
+      // fromTo that only renders its start state immediately for the first tween of an element
+      function tw(target, from, to, at) {
+        const els = gsap.utils.toArray(target);
+        const first = els.every((e) => !seen.has(e));
+        els.forEach((e) => seen.add(e));
+        tl.fromTo(els, from, Object.assign({ immediateRender: first }, to), at);
+      }
+      // camera state: scale s, image point (cx, cy) at the frame centre; clamped so the frame stays covered
+      function cam(s, cx, cy) {
+        const hx = W / 2 / s, hy = H / 2 / s;
+        cx = Math.min(Math.max(cx, hx), W - hx);
+        cy = Math.min(Math.max(cy, hy), H - hy);
+        return { scale: s, x: W / 2 - s * cx, y: H / 2 - s * cy, transformOrigin: "0px 0px" };
+      }
+      function move(id, at, dur, a, b, ease) {
+        tw("#" + id, cam(...a), Object.assign(cam(...b), { duration: dur, ease: ease || "none" }), at);
+      }
+      /* TRACKS:BEGIN (written by tools/sync_assets.py from clip.json) */
+      const TRACKS = {"fr-wide":{"t0":-1.0,"dt":0.1,"hero":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,[396,524],[401,524],[406,524],[410,524],[416,525],[420,525],[425,525],[430,525],[435,526],[440,526],[444,526],[449,526],[454,526],[459,526],[464,526],[469,526],[473,527]],"tcp":[[1440,374],[1426,386],[1405,398],[1374,410],[1339,418],[1296,426],[1251,431],[1201,435],[1153,436],[1112,434],[1106,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1106,435],[1096,440],[1076,448],[1052,459],[1030,471],[1009,483],[988,495],[974,506],[968,512],[970,513],[976,513],[981,518],[986,531],[992,546]]},"fr-infeed":{"t0":3.0,"dt":0.1,"hero":[0,0,0,[610,830],[616,826],[623,824],[630,821],[636,818],[643,816],[650,813],[656,811],[662,808],[669,806],[675,803],[682,800],[688,798],[694,796],[700,793],[706,790],[712,788],[718,786],[724,783],[730,781],[736,778],[742,776],[748,774],[754,772],[760,770],[765,767],[771,764],[777,762],[782,760],[788,758],[794,755],[800,753],[806,751],[811,748],[817,746],[822,744],[827,742],[833,740],[838,738],[844,736],[849,734],[854,731],[860,729],[865,727],[871,725],[875,723],[880,721],[886,718],[891,717],[896,715],[901,712],[906,711],[911,709],[916,706],[921,705],[926,703],[932,700]],"tcp":[[1266,458],[1266,458],[1266,458],[1266,458],[1266,458],[1266,458],[1265,460],[1258,466],[1246,478],[1228,495],[1212,512],[1196,529],[1181,546],[1169,561],[1164,568],[1166,569],[1171,568],[1174,570],[1177,582],[1179,596],[1182,602],[1185,601],[1189,599],[1192,595],[1197,582],[1202,566],[1207,555],[1210,552],[1215,551],[1244,546],[1285,536],[1317,524],[1344,509],[1363,494],[1374,478],[1378,460],[1376,445],[1366,429],[1352,414],[1331,399],[1306,386],[1279,374],[1247,364],[1214,355],[1178,347],[1142,340],[1103,336],[1065,332],[1027,331],[988,330],[952,332],[916,334],[883,338],[851,344],[824,350],[799,359],[785,366],[785,366],[785,365],[785,366]]},"fr-belt":{"t0":7.0,"dt":0.1,"hero":[[699,543],[711,542],[723,539],[736,537],[748,535],[760,532],[772,531],[784,529],[796,526],[808,524],[820,523],[832,520],[843,518],[854,517],[866,514],[878,512],[890,510],[901,508],[913,506],[924,504],[935,502],[946,500],[958,499],[969,496],[980,495],[991,493],[1002,491],[1012,489],[1023,488],[1034,485],[1045,484],[1056,482],[1066,480],[1077,478],[1088,476],[1098,474],[1108,472],[1118,471],[1129,469],[1139,467],[1149,466],[1159,464],[1168,462],[1178,460],[1189,458],[1198,457],[1208,455],[1219,453],[1228,452],[1239,450],[1249,448],[1258,446],[1269,445],[1279,443],[1288,441]],"tcp":[[1891,73],[1839,52],[1781,32],[1720,14],[1659,-1],[1596,-15],[1532,-26],[1466,-34],[1403,-42],[1340,-48],[1279,-52],[1219,-56],[1162,-57],[1106,-56],[1054,-55],[1004,-51],[974,-47],[973,-47],[974,-48],[974,-48],[974,-50],[974,-62],[974,-87],[974,-112],[974,-123],[975,-122],[980,-122],[1018,-126],[1070,-130],[1123,-132],[1180,-134],[1243,-133],[1304,-131],[1369,-128],[1432,-124],[1501,-118],[1566,-112],[1633,-104],[1702,-94],[1766,-82],[1826,-70],[1885,-56],[1935,-41],[1984,-24],[2026,-4],[2057,16],[2074,38],[2076,59],[2060,80],[2024,99],[1970,116],[1899,128],[1813,137],[1766,140],[1770,140]]},"fr-pick":{"t0":10.5,"dt":0.1,"hero":[[936,666],[946,668],[952,668],[958,670],[960,670],[960,670],[960,670],[958,670],[958,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[961,670],[962,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[961,670],[962,670],[961,670],[961,670],[959,670],[959,670],[959,670],[960,670],[960,670],[960,670],[960,672],[960,677],[960,690],[953,704],[955,724],[962,706],[947,651],[921,608],[882,614],[826,631],[812,648],[894,674],[992,686],[1120,687]],"tcp":[[3384,73],[3732,48],[4160,13],[4728,-36],[5420,-100],[6314,-188],[7562,-316],[9209,-493],[11861,-790],[16594,-1346],[24608,-2343],[36786,-3977],[47991,-5776],[38160,-4933],[21650,-2892],[11795,-1552],[6976,-846],[4489,-454],[3670,-320],[3600,-314],[3501,-302],[3399,-288],[3301,-276],[3206,-264],[3116,-253],[3028,-242],[2944,-231],[2862,-220],[2784,-210],[2707,-201],[2634,-192],[2562,-183],[2494,-174],[2426,-165],[2306,-135],[2089,-60],[1821,44],[1577,146],[1384,229],[1214,306],[1081,370],[989,418],[954,438],[954,437],[952,443],[951,499],[954,598],[956,674],[946,694],[942,707],[944,724],[946,705],[932,650],[906,608],[868,614],[812,630],[798,648],[878,674],[974,686],[1102,688]]},"fr-lift":{"t0":14.5,"dt":0.1,"hero":[[875,588],[894,580],[910,568],[928,554],[942,538],[955,522],[966,505],[972,490],[976,482],[970,472],[966,468],[961,431],[934,366],[894,317],[844,320],[784,340],[758,351],[804,352],[854,354],[908,356],[964,358],[1024,360],[1066,362],[1114,362],[1138,364],[1174,363],[1186,363],[1188,362],[1182,361]],"tcp":[[964,349],[916,378],[907,382],[922,366],[936,353],[948,380],[960,443],[968,488],[965,486],[960,476],[956,470],[948,432],[922,366],[883,318],[834,320],[773,342],[746,352],[790,353],[839,355],[893,357],[949,359],[1010,360],[1054,362],[1104,362],[1132,364],[1170,363],[1184,363],[1188,362],[1186,361]]},"fr-transfer":{"t0":15.4,"dt":0.1,"hero":[[941,431],[951,434],[962,422],[980,394],[1002,371],[1026,368],[1051,370],[1042,360],[988,340],[939,326],[890,316],[843,311],[795,310],[753,310],[708,315],[671,322],[631,332],[598,344],[571,358],[547,375],[530,394],[521,413],[524,432],[536,452],[561,470],[597,485],[646,497],[706,504],[773,506],[850,502],[934,491],[1008,474],[1080,452],[1087,437],[1047,463],[1010,577],[977,566],[957,568],[940,566]],"tcp":[[945,434],[956,435],[968,422],[986,395],[1008,372],[1032,368],[1057,371],[1048,361],[994,340],[944,326],[896,316],[848,310],[800,308],[757,310],[712,314],[674,320],[632,331],[599,342],[572,356],[546,373],[528,392],[519,412],[520,430],[532,450],[555,469],[591,485],[640,497],[699,506],[766,507],[845,504],[929,494],[1006,477],[1078,454],[1086,440],[1048,435],[1018,430],[992,428],[968,418],[947,392]]},"fr-drop":{"t0":17.3,"dt":0.1,"hero":[[484,105],[416,118],[354,133],[298,150],[250,171],[213,194],[193,220],[193,248],[220,278],[279,305],[380,332],[523,352],[694,363],[892,364],[978,358],[966,423],[954,656],[964,639],[969,649],[971,650],[974,650],[976,651],[979,651],[984,651],[990,650],[992,650],[989,651],[986,652],[984,652],[983,652],[986,652],[988,652],[991,652],[991,652],[989,652],[988,652],[987,652],[988,652],[989,652],[992,652],[993,652]],"tcp":[[485,104],[417,116],[353,132],[298,149],[248,170],[209,194],[187,220],[185,248],[212,278],[268,307],[368,334],[512,355],[685,367],[886,368],[974,363],[962,363],[960,363],[960,363],[960,348],[960,291],[960,207],[960,145],[960,128],[959,130],[879,134],[659,136],[453,130],[307,117],[215,102],[159,84],[140,66],[150,50],[180,34],[227,20],[280,9],[340,-1],[408,-9],[482,-16],[554,-20],[625,-24],[700,-26]]},"fr-cycle2":{"t0":19.4,"dt":0.1,"hero":[[1175,454],[1174,454],[1173,454],[1171,454],[1171,454],[1172,454],[1172,454],[1173,454],[1173,454],[1172,454],[1172,454],[1171,454],[1171,454],[1172,454],[1172,455],[1172,455],[1172,455],[1172,455],[1171,455],[1170,455],[1170,455],[1171,455],[1171,455],[1171,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,455],[1170,456],[1169,456],[1169,456],[1169,456],[1169,456],[1169,456],[1169,456],[1169,456],[1169,456],[1168,456],[1168,456],[1168,456],[1168,456],[1167,456],[1166,457],[1166,457],[1166,457],[1166,457],[1166,457],[1166,457],[1166,457],[1166,458],[1164,458],[1164,458],[1164,458],[1163,458],[1163,458],[1162,460],[1162,469],[1162,469],[1162,469],[1162,469],[1163,470],[1163,470],[1163,470],[1163,470],[1163,470],[1163,470],[1163,470],[1163,471],[1163,471],[1163,472],[1163,472],[1163,472],[1163,472],[1163,472],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,473],[1164,474]],"tcp":[[1190,292],[1190,289],[1190,289],[1208,291],[1262,296],[1321,304],[1376,314],[1425,323],[1478,337],[1524,350],[1569,368],[1608,386],[1640,406],[1662,428],[1675,450],[1676,475],[1661,500],[1630,524],[1586,546],[1521,566],[1444,580],[1358,590],[1266,595],[1174,593],[1085,586],[1005,575],[934,561],[879,544],[862,537],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[864,538],[862,538],[853,542],[832,548],[808,558],[785,569],[765,580],[747,590],[731,602],[725,608],[726,613],[731,614],[736,619],[742,638],[749,662],[757,680],[759,683],[764,685],[772,686],[778,674],[782,654],[785,638],[790,635],[797,639],[815,652],[860,680],[916,703],[988,724],[1070,740],[1162,751],[1258,754],[1347,751],[1437,741],[1520,723],[1590,700],[1642,672],[1678,642],[1690,627],[1704,592],[1701,559],[1684,526],[1658,496],[1621,469],[1578,445],[1531,422]]},"fr-out":{"t0":27.0,"dt":0.1,"hero":[[1032,397],[1032,397],[1033,397],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398],[1033,398]],"tcp":[[1114,523],[1164,524],[1216,524],[1266,520],[1313,513],[1354,503],[1388,493],[1416,481],[1437,466],[1450,451],[1454,436],[1451,421],[1448,413],[1435,398],[1415,383],[1390,370],[1362,357],[1329,346],[1294,336],[1257,328],[1216,320],[1177,314],[1136,310],[1094,306],[1052,304],[1012,303],[973,304],[951,304],[953,304],[954,304],[953,304],[954,302],[953,294],[953,280],[953,268],[953,265],[953,266],[964,265],[1004,263],[1046,262],[1086,263],[1127,265],[1167,268],[1204,272],[1246,277],[1285,283],[1323,290],[1358,298],[1388,308],[1416,319],[1438,330],[1454,342],[1463,355],[1466,368],[1460,381],[1445,394],[1423,405],[1392,416],[1354,424],[1310,431],[1262,436],[1210,438],[1160,437],[1115,435],[1106,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434],[1108,434]]}};
+      /* TRACKS:END */
+      // ---- follow camera (shared by full-run, softmotion, defect-sorting; kept in sync by hand) ----
+      // the hero part or the TCP from the clip.json sidecar (TRACKS), smoothed, held at a screen point
+      function trackAt(shot, key, t, half) {
+        const T = TRACKS[shot];
+        if (!T) return null;
+        let sx = 0, sy = 0, n = 0, best = null, bd = 1e9;
+        T[key].forEach((p, i) => {
+          const d = Math.abs(T.t0 + i * T.dt - t);
+          if (!p) return;
+          if (d <= half) { sx += p[0]; sy += p[1]; n++; }
+          if (d < bd) { bd = d; best = p; }
+        });
+        return n ? [sx / n, sy / n] : best;
+      }
+      function ramp(keys) {                 // [[t, scale], ...] -> scale(t), eased in-out between keys
+        return (t) => {
+          if (t <= keys[0][0]) return keys[0][1];
+          for (let i = 1; i < keys.length; i++) {
+            if (t > keys[i][0]) continue;
+            const [t0, a] = keys[i - 1], [t1, b] = keys[i], u = (t - t0) / Math.max(1e-6, t1 - t0);
+            return a + (b - a) * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+          }
+          return keys[keys.length - 1][1];
+        };
+      }
+      // c = { s: scale(t), on: "hero" | "tcp" | null, fixed: [x, y] instead of a track, w: follow weight,
+      //       at: [x, y] screen point for the tracked point, base: [cx, cy],
+      //       smooth: half window (s), shift: clip time offset (loop-in layers) }
+      function follow(id, shot, a, b, c) {
+        const N = Math.max(2, Math.round((b - a) / 0.2)), st = [];
+        for (let i = 0; i <= N; i++) {
+          const t = a + ((b - a) * i) / N, s = c.s(t);
+          let [cx, cy] = c.base;
+          const p = c.fixed || (c.on ? trackAt(shot, c.on, t + (c.shift || 0), c.smooth || 0.4) : null);
+          if (p) {
+            cx += c.w * (p[0] - (c.at[0] - W / 2) / s - cx);
+            cy += c.w * (p[1] - (c.at[1] - H / 2) / s - cy);
+          }
+          st.push(cam(s, cx, cy));
+        }
+        for (let i = 0; i < N; i++) {
+          tw("#" + id, st[i], Object.assign({}, st[i + 1], { duration: (b - a) / N, ease: "none" }), a + ((b - a) * i) / N);
+        }
+      }
+
+      /* CUES:BEGIN (written by tools/recording_cues.py from deck_quality_1) */
+      const CUES = {"steps":[[0.0,"WaitPart"],[3.475,"Approach"],[4.536,"Descend"],[5.096,"Grip"],[5.446,"Lift"],[5.796,"MoveToBin"],[8.694,"Release"],[9.044,"Retract"],[9.476,"MoveReady"],[12.362,"WaitPart"],[13.741,"Approach"],[14.783,"Descend"],[15.339,"Grip"],[15.689,"Lift"],[16.039,"MoveToBin"],[18.74,"Release"],[19.09,"Retract"],[19.567,"MoveReady"],[22.236,"WaitPart"],[24.49,"Approach"],[25.565,"Descend"],[26.137,"Grip"],[26.487,"Lift"],[26.837,"MoveToBin"],[29.767,"Release"],[30.117,"Retract"],[30.57,"MoveReady"]],"raw":[[0.0,"WaitPart"],[3.455,"StartTracking"],[3.475,"Approach"],[4.536,"Descend"],[5.096,"Grip"],[5.156,"Lift"],[5.715,"MoveToBin"],[8.694,"Release"],[8.894,"Retract"],[9.476,"MoveReady"],[12.362,"WaitPart"],[13.723,"StartTracking"],[13.741,"Approach"],[14.783,"Descend"],[15.339,"Grip"],[15.381,"Lift"],[15.94,"MoveToBin"],[18.74,"Release"],[18.961,"Retract"],[19.567,"MoveReady"],[22.236,"WaitPart"],[24.49,"Approach"],[25.565,"Descend"],[26.137,"Grip"],[26.179,"Lift"],[26.747,"MoveToBin"],[29.767,"Release"],[29.97,"Retract"],[30.57,"MoveReady"]],"vacuum":[[5.116,true],[8.694,false],[15.339,true],[18.74,false],[26.137,true],[29.767,false]],"bins":[[9.015,0,3,4],[19.083,1,7,8],[30.232,0,4,5]],"start":[{"t":0.0,"step":"WaitPart","vacuum":false,"bins":[3,7,12,7,1,0]}]};
+      /* CUES:END */
+
+      // ---- shots: constant-speed pushes on the wides, follow cameras on the action, cuts on motion; cue times
+      // from the recording (hero P = pid 38, ok jar -> TypeB)
+      const at = (n, after) => (CUES.raw.find(([t, m]) => m === n && t >= after) || [NaN])[0];
+      const A = at("Approach", 11.5), D = at("Descend", 11.5), G = at("Grip", 11.5);
+      const Wd = (t) => [1.10 + 0.02 * t, 1020, 575];                              // the wide camera, t in its own time
+      move("fr-c-wide", 0, 4, Wd(0), Wd(4));
+      follow("fr-c-infeed", "fr-infeed", 4, 8, { s: () => 1.12, on: "hero", w: 0.35, at: [760, 640], base: [960, 560], smooth: 0.8 });
+      follow("fr-c-belt", "fr-belt", 8, 11.5, { s: ramp([[8, 1.18], [11.5, 1.24]]), on: "hero", w: 0.8, at: [900, 620], base: [960, 560], smooth: 0.6 });
+      follow("fr-c-pick", "fr-pick", 11.5, 15.5, { s: ramp([[11.5, 1.45], [A, 1.5], [D, 1.62], [G, 1.75], [15.5, 1.76]]),
+        on: "hero", w: 1, at: [880, 470], base: [960, 700] });
+      follow("fr-c-lift", "fr-lift", 15.5, 16.7, { s: ramp([[15.5, 1.1], [16.7, 1.14]]), on: "tcp", w: 0.5, at: [900, 420], base: [1000, 520] });
+      follow("fr-c-transfer", "fr-transfer", 16.7, 18.3, { s: ramp([[16.7, 1.1], [18.3, 1.2]]), on: "hero", w: 0.8, at: [820, 430], base: [960, 540], smooth: 0.5 });
+      follow("fr-c-drop", "fr-drop", 18.3, 20.4, { s: ramp([[18.3, 1.2], [20.4, 1.3]]), on: "hero", w: 0.8, at: [1150, 520], base: [900, 560], smooth: 0.6 });
+      follow("fr-c-cycle2", "fr-cycle2", 20.4, 28, { s: ramp([[20.4, 1.08], [28, 1.16]]), on: "tcp", w: 0.4, at: [1000, 560], base: [1050, 600], smooth: 1.0 });
+      move("fr-c-out", 28, 5, [1.55, 1110, 420], Wd(-0.4), "power2.out");         // pid 39 Release 29.77 in the wide
+      move("fr-c-out", 33, 0.4, Wd(-0.4), Wd(0));
+      move("fr-c-loop", 33, 0.4, Wd(-0.4), Wd(0));
+      tw("#fr-c-loop", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.inOut" }, 33);
+
+      // ---- ePickStep chip: in after the opening wide, out in the pull-out (the loop seam carries no chip) ----
+      const IN = 4.3, OUT = 31.0;
+      const chip = "#fr-step";
+      const vals = gsap.utils.toArray("#fr-step .chip__val > b");
+      const idx = (n) => Math.max(0, vals.findIndex((b) => b.textContent === n));
+      let cur = 0;
+      CUES.steps.forEach(([t, n]) => { if (t <= IN) cur = idx(n); });
+      vals.forEach((b, i) => tw(b, { yPercent: i === cur ? 0 : 100, opacity: i === cur ? 1 : 0 },
+        { yPercent: i === cur ? 0 : 100, opacity: i === cur ? 1 : 0, duration: 0.01 }, 0));
+      tw(chip, { opacity: 0, y: 18, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "expo.out" }, IN);
+      CUES.steps.forEach(([t, n]) => {
+        const k = idx(n);
+        if (t <= IN || t >= OUT || k === cur) return;
+        tw(vals[cur], { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 0, duration: 0.22, ease: "power3.in" }, t);
+        tw(vals[k], { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.42, ease: "expo.out" }, t + 0.06);
+        cur = k;
+      });
+      tw(chip, { opacity: 1, y: 0, scale: 1 }, { opacity: 0, y: -10, scale: 1, duration: 0.35, ease: "power2.in" }, OUT);
+
+      window.__timelines["full-run"] = tl;
+    })();
+  </script>
+</template>

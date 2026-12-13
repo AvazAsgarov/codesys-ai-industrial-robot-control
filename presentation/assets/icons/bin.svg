@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-bin" data-group="plc" data-parts="bin-drop bin-level" role="img" aria-label="Bin">
+  <title>Bin</title>
+  <path class="bin-drop" d="M24 4.5v8.5M20 9.5l4 4 4-4"/>
+  <path class="acc bin-level" stroke="none" style="fill:var(--ic-accent,#D9FF5C);transform-origin:24px 41.8px" d="M11.54 31h24.92l-1.06 9.3a1.9 1.9 0 0 1-1.9 1.5H14.5a1.9 1.9 0 0 1-1.9-1.5z"/>
+  <path d="M6.5 18h35"/>
+  <path d="M10 18l2.6 22.3a2 2 0 0 0 2 1.7h18.8a2 2 0 0 0 2-1.7L38 18"/>
+</svg>

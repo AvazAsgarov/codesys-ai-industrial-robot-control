@@ -1,0 +1,418 @@
+/* 13 HMI: Alarms. What the operator does when an alarm fires, as a storyboard of three cards of Alarms-page
+   crops joined by arrows: 1 the P1 list (the E-stop row lights, the cell aborts), 2 the advice card with the
+   "Advice from" and "THX-02 confidence" cards (the advice, its source and the confidence light), 3 Alarm
+   handling (the operator acknowledges, maintenance clears; the state goes Aborted -> Clearing -> Stopped and
+   the rows go dark).
+   Geometry (stage px): title row 96,72 · board 96..1824 x 196..956: three cards 560 wide, 24 apart
+   (x 96 / 680 / 1264), each: caption 40, then frame 1: window 536 x 600 + foot 50; frame 2: advice 536 x 480
+   + two cards 260 x 170 (16 apart); frame 3: crop 536 x 208 + figure well 376 + foot 50.
+   The arrows sit in the gaps, level with the E-stop row (their top is set by the JS from the crop table).
+   Every crop, lamp, veil, mark and button is placed by 13-hmi-alarms.js from one table (MAP), in px of the
+   1920 x 1080 capture. Classes set by the JS: frame .is-now / .is-later / .is-reached, .is-on on lamps, veils,
+   marks and arrows, .is-lit on the figures and names, .is-done on the pressed buttons. */
+
+/* ---------- title row ---------- */
+[data-slide="13"] .s13-top {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 47px;
+}
+[data-slide="13"] .s13-title { margin: 0; white-space: nowrap; align-self: flex-start; }   /* top 72: the deck baseline */
+[data-slide="13"] .s13-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+[data-slide="13"] .s13-badge { flex: none; }   /* top 88, 47 px after the title: as on 10-12 */
+
+/* ---------- the board: three cards ---------- */
+[data-slide="13"] .s13-board {
+  position: absolute;
+  left: 96px;
+  top: 196px;
+  width: 1728px;
+  height: 760px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 560px);
+  column-gap: 24px;
+}
+[data-slide="13"] .s13-frame {
+  position: relative;
+  box-sizing: border-box;
+  height: 760px;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -26px rgba(12, 12, 13, .5);
+  transition: opacity .45s var(--ease-out);
+}
+/* the current card: a lime ring (its own layer, so only opacity animates) */
+[data-slide="13"] .s13-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px var(--lime), 0 30px 50px -30px rgba(12, 12, 13, .45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s var(--ease-out);
+}
+[data-slide="13"] .s13-frame.is-now::after { opacity: 1; }
+[data-slide="13"] .s13-frame.is-later { opacity: .4; }
+
+/* caption: number + what the operator does */
+[data-slide="13"] .s13-cap {
+  height: 40px;
+  margin: 0 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-slide="13"] .s13-cap h3 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+[data-slide="13"] .s13-num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--slide-bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ink);
+}
+/* reached: the lime fill fades in (a layer under the digit) */
+[data-slide="13"] .s13-num::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--lime);
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .3s var(--ease-out), transform .45s var(--ease-pop);
+}
+[data-slide="13"] .s13-num { isolation: isolate; }
+[data-slide="13"] .s13-frame.is-reached .s13-num::before { opacity: 1; transform: none; }
+
+/* ---------- the windows: one crop each ---------- */
+[data-slide="13"] .s13-win {
+  --ww: 536px;
+  position: relative;
+  flex: none;
+  width: 536px;
+  height: 600px;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: #F2F3F5;
+}
+[data-slide="13"] .s13-win--short { height: 208px; }
+[data-slide="13"] .s13-win--advice { height: 480px; }
+[data-slide="13"] .s13-pair {
+  flex: none;
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+[data-slide="13"] .s13-win--card { --ww: 260px; width: 260px; height: 170px; }
+[data-slide="13"] .s13-win::after {               /* the hairline over the crop */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(12, 12, 13, .12);
+  pointer-events: none;
+}
+/* the full screenshot, scaled so the crop (--cx --cy --cw, percent, from the JS) fills the window width */
+[data-slide="13"] .s13-page {
+  position: absolute;
+  width: calc(var(--ww) * 100 / var(--cw, 100));
+  aspect-ratio: 16 / 9;
+  left: calc(var(--ww) * -1 * var(--cx, 0) / var(--cw, 100));
+  top: calc(var(--ww) * -9 * var(--cy, 0) / (16 * var(--cw, 100)));
+}
+[data-slide="13"] .s13-page > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+/* marks on the screenshot, placed by the JS in percent of the page (= of the screenshot) */
+[data-slide="13"] .s13-page > :is(.s13-mark, .s13-veil, .s13-lamp, .s13-hit) { position: absolute; box-sizing: border-box; }
+
+/* the row being talked about: a lime highlighter stroke (multiply, so the HMI text stays sharp) */
+[data-slide="13"] .s13-mark {
+  z-index: 1;
+  border-radius: 999px;
+  background: var(--lime);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transform: scaleX(.2);
+  transform-origin: 0 50%;
+  transition: opacity .25s ease, transform .55s var(--ease-out);
+  pointer-events: none;
+}
+[data-slide="13"] .s13-mark.is-on { opacity: .85; transform: none; }
+
+/* a dark row: the capture shows the lit state, so a dark row veils its label to the HMI's unlit grey
+   (white at 29 %: #1A232D text -> #5C636A, exactly the unlit rows) and covers its lamp with the unlit lamp
+   below it; lit = the capture itself. The solid veil turns "96 %" into the HMI's "0 %" while there is no advice. */
+[data-slide="13"] .s13-veil {
+  z-index: 1;
+  background: #fff;
+  opacity: .29;
+  transition: opacity .3s ease;
+  pointer-events: none;
+}
+[data-slide="13"] .s13-veil--solid { opacity: 1; transition-duration: .45s; overflow: hidden; }
+[data-slide="13"] .s13-veil--solid > img {      /* the "0" of "0 %" (placed by the JS) */
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+[data-slide="13"] .s13-veil.is-on { opacity: 0; }
+
+/* an HMI lamp: two circles cut from the capture, its own lit lamp (above the highlighter, so it keeps its
+   colour) and the unlit twin from the row below */
+[data-slide="13"] .s13-lamp {
+  z-index: 2;
+  pointer-events: none;
+}
+[data-slide="13"] .s13-lamp > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  transition: opacity .25s ease;
+}
+[data-slide="13"] .s13-lamp > span > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+[data-slide="13"] .s13-lamp__on { opacity: 0; }
+[data-slide="13"] .s13-lamp.is-on .s13-lamp__on { opacity: 1; }
+[data-slide="13"] .s13-lamp.is-on .s13-lamp__off { opacity: 0; }
+[data-slide="13"] .s13-lamp[data-tone="alarm"] { --tone: #D72332; }    /* the capture's lamp colours */
+[data-slide="13"] .s13-lamp[data-tone="accent"] { --tone: #2F5D8A; }
+[data-slide="13"] .s13-lamp > b {                 /* the ping ring (animated by the JS) */
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--tone);
+  opacity: 0;
+}
+
+/* the buttons: live hit areas over the capture's own buttons; a press = a lime flash + a ripple;
+   pressed in this story = a lime check on the corner */
+[data-slide="13"] .s13-hit {
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slide="13"] .s13-hit:hover,
+[data-slide="13"] .s13-hit.is-linked { box-shadow: inset 0 0 0 3px rgba(12, 12, 13, .55); }
+[data-slide="13"] .s13-hit:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+[data-slide="13"] .s13-fx,
+[data-slide="13"] .s13-rip {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+[data-slide="13"] .s13-fx {
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 3px var(--ink);
+  mix-blend-mode: multiply;
+}
+[data-slide="13"] .s13-rip {
+  left: 50%;
+  top: 50%;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(12, 12, 13, .45);
+}
+[data-slide="13"] .s13-ok {
+  position: absolute;
+  right: -13px;
+  top: -13px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230C0C0D' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 8'/%3E%3C/svg%3E") center / 20px no-repeat,
+    var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink), 0 4px 10px -4px rgba(12, 12, 13, .45);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .2s ease, transform .45s var(--ease-pop);
+  pointer-events: none;
+}
+[data-slide="13"] .s13-hit.is-done .s13-ok { opacity: 1; transform: none; }
+
+/* ---------- frame 3: the people who press them ---------- */
+[data-slide="13"] .s13-well {
+  position: relative;
+  flex: none;
+  width: 536px;
+  height: 376px;
+  margin-top: 16px;
+  border-radius: var(--r-md);
+  background: var(--slide-bg);
+}
+[data-slide="13"] .s13-who {
+  position: absolute;
+  bottom: 14px;
+  height: 330px;
+  margin-left: calc(var(--w) / -2);       /* left = the button's centre (set by the JS) */
+  width: var(--w);
+}
+[data-slide="13"] .s13-who--op { --w: 186px; left: var(--bx, 141px); }   /* 330 px high: operator.png 674 x 1200 */
+[data-slide="13"] .s13-who--mt { --w: 259px; left: var(--bx, 394px); }   /* maintenance.png 940 x 1200 */
+[data-slide="13"] .s13-fig {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 97%;
+  opacity: .14;
+  transform: scale(.96);
+  transition: opacity .55s var(--ease-out), transform .8s var(--ease-out);
+}
+[data-slide="13"] .s13-shadow {
+  position: absolute;
+  left: 8%;
+  right: 6%;
+  bottom: 4px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .3), rgba(12, 12, 13, 0));
+  opacity: 0;
+  transform: scaleX(.7);
+  transition: opacity .55s var(--ease-out), transform .8s var(--ease-out);
+}
+[data-slide="13"] .s13-who.is-lit .s13-fig,
+[data-slide="13"] .s13-who.is-lit .s13-shadow { opacity: 1; transform: none; }
+[data-slide="13"] .s13-who.is-lit.is-linked .s13-fig { transform: translateY(-6px); }
+
+/* ---------- the feet: state chip / names ---------- */
+[data-slide="13"] .s13-foot {
+  position: relative;
+  height: 50px;
+  margin: 16px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-slide="13"] .s13-names { display: block; }
+[data-slide="13"] .s13-name {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;               /* left = the button's centre (set by the JS) */
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: .28;
+  transition: opacity .5s var(--ease-out);
+}
+[data-slide="13"] .s13-name--op { left: calc(var(--bx, 141px) - 12px); }   /* the foot starts 12 px right of the window */
+[data-slide="13"] .s13-name--mt { left: calc(var(--bx, 394px) - 12px); }
+[data-slide="13"] .s13-name.is-lit { opacity: 1; }
+
+/* ---------- the arrows between the cards ---------- */
+[data-slide="13"] .s13-arrow {
+  position: absolute;
+  top: calc(196px + 20px + 40px + 14px + var(--ay, 123px));   /* board + padding + caption + gap + the E-stop row (JS) */
+  z-index: 4;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--line-2), 0 8px 18px -10px rgba(12, 12, 13, .5);
+}
+[data-slide="13"] .s13-arrow[data-a="1"] { left: 668px; }
+[data-slide="13"] .s13-arrow[data-a="2"] { left: 1252px; }
+[data-slide="13"] .s13-arrow::before,
+[data-slide="13"] .s13-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+[data-slide="13"] .s13-arrow::before {            /* lit: lime disc with an ink ring */
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .25s ease, transform .45s var(--ease-pop);
+}
+[data-slide="13"] .s13-arrow::after {             /* the chevron */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230C0C0D' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13M13 6.5l5.5 5.5-5.5 5.5'/%3E%3C/svg%3E") center / 26px no-repeat;
+  opacity: .4;
+  transform: translateX(-5px);
+  transition: opacity .25s ease, transform .5s var(--ease-out);
+}
+[data-slide="13"] .s13-arrow.is-on::before { opacity: 1; transform: none; }
+[data-slide="13"] .s13-arrow.is-on::after { opacity: 1; transform: none; }
+
+/* ---------- entrance ---------- */
+[data-slide="13"].is-active .s13-frame { animation: s13a-rise .9s var(--ease-out) calc(.12s + var(--n) * .09s) backwards; }
+[data-slide="13"].is-active .s13-arrow { animation: s13a-pop .6s var(--ease-pop) calc(.5s + var(--n) * .09s) backwards; }
+[data-slide="13"].is-active .s13-who { animation: s13a-up .9s var(--ease-out) calc(.42s + var(--n) * .08s) backwards; }
+[data-slide="13"] .s13-frame[data-f="1"] { --n: 0; }
+[data-slide="13"] .s13-frame[data-f="2"] { --n: 1; }
+[data-slide="13"] .s13-frame[data-f="3"] { --n: 2; }
+[data-slide="13"] .s13-arrow[data-a="1"] { --n: 0; }
+[data-slide="13"] .s13-arrow[data-a="2"] { --n: 1; }
+[data-slide="13"] .s13-who--op { --n: 0; }
+[data-slide="13"] .s13-who--mt { --n: 1; }
+@keyframes s13a-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes s13a-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes s13a-up { from { opacity: 0; transform: translateY(18px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="13"].is-active :is(.s13-frame, .s13-arrow, .s13-who) { animation: none; }
+}

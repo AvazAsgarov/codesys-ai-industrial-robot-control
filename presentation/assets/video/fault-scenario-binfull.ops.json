@@ -1,0 +1,700 @@
+{
+ "fault": "binfull",
+ "kind": "suspend",
+ "cause": {
+  "variable": "GVL_Bridge.axBinFull[0]",
+  "bin": "TypeA",
+  "bad": "TRUE",
+  "good": "FALSE",
+  "how": "bin_capacity 3 in the scenario: the third part placed in the TypeA bin sets the twin's full sensor; Empty full bins (FB_Bin.Empty, audiBinEmptySeq) makes the bridge empty the twin's bin"
+ },
+ "hmi_boxes_measured": {
+  "p1_row": "[160, 165 + 43.6 * i, 300, 44], i = 0 Emergency stop pressed, 1 Safety door open, 2 Twin bridge lost",
+  "p3_row_bin_full": [
+   1344,
+   252,
+   250,
+   44
+  ],
+  "p3_row_following_error_warning": [
+   1344,
+   165,
+   300,
+   44
+  ],
+  "advice_row": "[160, 600 + 43.6 * i, 330, 44], i = 0 Release the emergency stop, 1 Close the safety door, 2 Check the twin bridge, 3 Empty the full bin",
+  "advice_from_thx02": [
+   1050,
+   600,
+   240,
+   44
+  ],
+  "advice_from_rule": [
+   1050,
+   644,
+   240,
+   44
+  ],
+  "thx02_confidence_value": [
+   1040,
+   840,
+   260,
+   80
+  ],
+  "ack": [
+   1350,
+   701,
+   255,
+   67
+  ],
+  "clear": [
+   1619,
+   701,
+   255,
+   67
+  ],
+  "abort": [
+   1350,
+   782,
+   255,
+   67
+  ],
+  "empty": [
+   1619,
+   782,
+   255,
+   67
+  ],
+  "reset": [
+   1272,
+   999,
+   199,
+   67
+  ],
+  "start": [
+   1485,
+   999,
+   199,
+   67
+  ],
+  "stop": [
+   1698,
+   999,
+   199,
+   67
+  ],
+  "rail_overview": [
+   12,
+   99,
+   101,
+   87
+  ],
+  "rail_robot": [
+   12,
+   192,
+   101,
+   87
+  ],
+  "rail_alarms": [
+   12,
+   285,
+   101,
+   87
+  ],
+  "rail_system": [
+   12,
+   378,
+   101,
+   87
+  ],
+  "system_role_operator": [
+   178,
+   197,
+   268,
+   66
+  ],
+  "system_role_maintenance": [
+   449,
+   197,
+   268,
+   66
+  ],
+  "system_role_engineer": [
+   719,
+   197,
+   268,
+   66
+  ],
+  "system_keypad_row": [
+   174,
+   415,
+   817,
+   67
+  ],
+  "system_log_in": [
+   615,
+   632,
+   181,
+   67
+  ],
+  "system_log_out": [
+   810,
+   632,
+   181,
+   67
+  ],
+  "note": "fault_variants.py's placeholder BTN['empty'] = [1346, 782, ...] is the Abort button in the new layout; Empty full bins is the right-hand button of the second row"
+ },
+ "clock": "seconds from the recording's first 20 ms bridge cycle (t = 0 of recordings/fault_<fault>.jsonl/.npz)",
+ "recording": "presentation/tools/twin/recordings/fault_binfull",
+ "scenario": "presentation/tools/twin/scenarios/fault_binfull.yaml",
+ "recovery_s": 11.045,
+ "recovery_note": "eState leaves Execute -> eState back in Execute (OPC UA monitor, 50 ms poll)",
+ "suggested_video_start": 57.905,
+ "steps": [
+  {
+   "event": "execute_first",
+   "t": 6.006,
+   "what": "the cell reaches Execute (Reset + Start over OPC UA by the recorder)"
+  },
+  {
+   "event": "fault",
+   "t": 60.905,
+   "what": "the third Type B part fills its bin: full sensor TRUE"
+  },
+  {
+   "event": "left_execute",
+   "t": 60.905,
+   "what": "eState leaves Execute (OPC UA monitor)"
+  },
+  {
+   "event": "alarms",
+   "t": 62.435,
+   "what": "operator opens the Alarms page"
+  },
+  {
+   "event": "advice",
+   "t": 61.096,
+   "what": "advice written: Empty the full bin (THX-02, 0.993)"
+  },
+  {
+   "event": "fixed",
+   "t": 70.526,
+   "what": "bin emptied: full sensor FALSE"
+  },
+  {
+   "event": "login_maintenance",
+   "t": 67.907,
+   "what": "Log in pressed (Maintenance)"
+  },
+  {
+   "event": "empty",
+   "t": 70.378,
+   "what": "Empty full bins"
+  },
+  {
+   "event": "unsuspend",
+   "t": 70.526,
+   "what": "eState UNSUSPENDING"
+  },
+  {
+   "event": "execute",
+   "t": 71.95,
+   "what": "back in Execute"
+  }
+ ],
+ "fault_variants_E": {
+  "fault": 3.0,
+  "alarms": 4.53,
+  "advice": 3.191,
+  "fixed": 12.621,
+  "empty": 12.473,
+  "unsuspend": 12.621,
+  "execute": 14.045
+ },
+ "fault_variants_E_note": "the same events relative to suggested_video_start (the fault at 3.0 s)",
+ "hmi_captures": [
+  {
+   "n": "0",
+   "file": "assets/shots/fault/binfull/0.png",
+   "t": 57.975
+  },
+  {
+   "n": "1",
+   "file": "assets/shots/fault/binfull/1.png",
+   "t": 63.396
+  },
+  {
+   "n": "2",
+   "file": "assets/shots/fault/binfull/2.png",
+   "t": 71.434
+  },
+  {
+   "n": "3",
+   "file": "assets/shots/fault/binfull/3.png",
+   "t": 73.037
+  }
+ ],
+ "screenshots": [
+  {
+   "name": "0",
+   "file": "assets/shots/fault/binfull/0.png",
+   "t": 57.975,
+   "what": "Overview, Execute, before the fault",
+   "eState": "EXECUTE",
+   "newest_alarm": "FollowingErrorWarn",
+   "advice": "None",
+   "advice_source": null,
+   "advice_confidence": null
+  },
+  {
+   "name": "0a",
+   "file": "assets/shots/fault/binfull/0a.png",
+   "t": 61.656,
+   "what": "Overview right after the fault",
+   "eState": "SUSPENDING",
+   "newest_alarm": "BinFull",
+   "advice": "EmptyBin",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.993
+  },
+  {
+   "name": "1",
+   "file": "assets/shots/fault/binfull/1.png",
+   "t": 63.396,
+   "what": "Alarms page, alarm and advice",
+   "eState": "SUSPENDED",
+   "newest_alarm": "BinFull",
+   "advice": "EmptyBin",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.993
+  },
+  {
+   "name": "1c",
+   "file": "assets/shots/fault/binfull/1c.png",
+   "t": 69.067,
+   "what": "System page, Maintenance logged in",
+   "eState": "SUSPENDED",
+   "newest_alarm": "BinFull",
+   "advice": "EmptyBin",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.993
+  },
+  {
+   "name": "2",
+   "file": "assets/shots/fault/binfull/2.png",
+   "t": 71.434,
+   "what": "Alarms page after Empty full bins",
+   "eState": "UNSUSPENDING",
+   "newest_alarm": "BinFull",
+   "advice": "EmptyBin",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.993
+  },
+  {
+   "name": "3",
+   "file": "assets/shots/fault/binfull/3.png",
+   "t": 73.037,
+   "what": "Overview, back in Execute",
+   "eState": "EXECUTE",
+   "newest_alarm": "BinFull",
+   "advice": "EmptyBin",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.993
+  }
+ ],
+ "clicks": [
+  {
+   "t": -23.974,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": -22.942,
+   "target": "log_out",
+   "x": 900,
+   "y": 665
+  },
+  {
+   "t": -22.014,
+   "target": "rail:overview",
+   "x": 62,
+   "y": 140
+  },
+  {
+   "t": 28.045,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 29.075,
+   "target": "role:Operator",
+   "x": 312,
+   "y": 229
+  },
+  {
+   "t": 29.657,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 30.084,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 30.511,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 30.937,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 31.365,
+   "target": "log_in",
+   "x": 705,
+   "y": 665
+  },
+  {
+   "t": 32.293,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 33.221,
+   "target": "ack_all",
+   "x": 1477,
+   "y": 734
+  },
+  {
+   "t": 34.348,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 35.376,
+   "target": "log_out",
+   "x": 900,
+   "y": 665
+  },
+  {
+   "t": 36.305,
+   "target": "rail:overview",
+   "x": 62,
+   "y": 140
+  },
+  {
+   "t": 62.435,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 64.596,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 65.624,
+   "target": "role:Maintenance",
+   "x": 582,
+   "y": 229
+  },
+  {
+   "t": 66.201,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 66.628,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 67.055,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 67.481,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 67.907,
+   "target": "log_in",
+   "x": 705,
+   "y": 665
+  },
+  {
+   "t": 69.251,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 70.378,
+   "target": "empty_full_bins",
+   "x": 1746,
+   "y": 815
+  },
+  {
+   "t": 71.979,
+   "target": "rail:overview",
+   "x": 62,
+   "y": 140
+  }
+ ],
+ "eState_opcua": [
+  {
+   "t": -31.455,
+   "eState": "STOPPED",
+   "newest_alarm": "BridgeLost"
+  },
+  {
+   "t": 0.069,
+   "eState": "ABORTED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.138,
+   "eState": "STOPPED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.263,
+   "eState": "IDLE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.326,
+   "eState": "STARTING",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 6.006,
+   "eState": "EXECUTE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 60.905,
+   "eState": "SUSPENDING",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 63.102,
+   "eState": "SUSPENDED",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 70.526,
+   "eState": "UNSUSPENDING",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 71.95,
+   "eState": "EXECUTE",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 95.032,
+   "eState": "STOPPING",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 96.426,
+   "eState": "STOPPED",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 115.558,
+   "eState": "ABORTED",
+   "newest_alarm": "FeedbackStale"
+  }
+ ],
+ "eState_recording": [
+  {
+   "t": 0.0,
+   "eState": "STOPPED",
+   "newest_alarm": "BridgeLost"
+  },
+  {
+   "t": 0.043,
+   "eState": "ABORTED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.1016,
+   "eState": "CLEARING",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.1212,
+   "eState": "STOPPED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.2209,
+   "eState": "IDLE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.3211,
+   "eState": "STARTING",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 6.0112,
+   "eState": "EXECUTE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 60.9177,
+   "eState": "SUSPENDING",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 63.0585,
+   "eState": "SUSPENDED",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 70.5382,
+   "eState": "UNSUSPENDING",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 71.9171,
+   "eState": "EXECUTE",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 95.0178,
+   "eState": "STOPPING",
+   "newest_alarm": "BinFull"
+  },
+  {
+   "t": 96.3784,
+   "eState": "STOPPED",
+   "newest_alarm": "BinFull"
+  }
+ ],
+ "recording_gaps": [],
+ "advice": [
+  {
+   "t": 61.096,
+   "advice": "EmptyBin",
+   "text": "Empty the full bin",
+   "for_alarm": "BinFull",
+   "source": "THX-02",
+   "confidence": 0.993
+  }
+ ],
+ "scenario_faults": [],
+ "inputs": [
+  {
+   "t": -31.455,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": false,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 0.069,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": true,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 60.905,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": true,
+   "bin_full": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 70.526,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": true,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

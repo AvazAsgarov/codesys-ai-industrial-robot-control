@@ -1,0 +1,56 @@
+<section class="slide" data-slide="12" data-state="Execute" data-section="HMI" data-steps="3" data-title="HMI: Robot">
+
+  <h2 class="h-display h-m s12-title"><span class="ln"><span style="--d:.05s">Hands on the robot</span></span></h2>
+  <span class="logo-badge s12-badge rv-pop" style="--d:.45s"><img src="assets/logos/codesys.png" alt="CODESYS">WebVisu</span>
+
+  <!-- The rule (FB_HmiView: xJogPermitted := xManual AND xExecute AND xMayMaintain). A met condition carries
+       the lime swatch; step 1 marks Manual mode as the missing one, step 2 meets it (click it to get there). -->
+  <p class="s12-rule rv" style="--d:.2s">Jog needs <span class="s12-nw"><b class="s12-need" data-need="mode" data-goto-step="2">Manual mode</b>,</span>
+    <b class="s12-need is-met" style="--hl-d:.75s">Execute</b><br>and a <b class="s12-need is-met" style="--hl-d:.9s">Maintenance</b> login.</p>
+
+  <!-- The joint the jog moves, measured, as the HMI's joint card shows it (GVL_Bridge.aJointPosFb; the card's
+       marker is the PLC setpoint, aJointPosSp), and the jog speed: 30°/s (JOG_VELOCITY) scaled by the override -->
+  <div class="s12-read rv" style="--d:.3s">
+    <div class="s12-read__col">
+      <span class="label s12-read__j">Joint 2, measured</span>
+      <span class="s12-read__deg">−30°</span>
+    </div>
+    <div class="s12-read__col s12-read__col--v">
+      <span class="label">Jog speed</span>
+      <span class="s12-meter" aria-hidden="true"><i></i></span>
+      <span class="s12-read__v">30°/s × override <b>1.0</b></span>
+    </div>
+  </div>
+
+  <span class="chip is-off chip--tick s12-permit rv" style="--d:.35s" data-val="FALSE">
+    <span class="chip__name">GVL_HmiView.xJogPermitted</span><span class="chip__val">FALSE</span>
+  </span>
+
+  <!-- The arm, side view, drawn by the JS from the robot's kinematics (GVL_CellGeometry: A1 50, D1 400,
+       A2 450, A3 50, D4 450, D6 120 mm), starting at HOME_ACS (0, -30, 60, 0, 60, 0). -->
+  <svg class="s12-arm" viewBox="0 0 724 600" role="img" aria-label="Side view of the six-axis arm; the jog buttons below move its joints">
+    <defs>
+      <radialGradient id="s12-shadow-g">
+        <stop offset="0" stop-color="#0C0C0D" stop-opacity=".28"/>
+        <stop offset="1" stop-color="#0C0C0D" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <ellipse class="s12-shadow" cx="340" cy="592" rx="150" ry="12" fill="url(#s12-shadow-g)"/>
+    <g class="s12-ghost"></g>
+    <path class="s12-sweep"/>
+    <g class="s12-robot"></g>
+  </svg>
+
+  <!-- The Robot page (a strip of assets/hmi/robot.png): jog buttons, robot lamps, speed override. The strip,
+       the buttons, the lamps and the override field are placed by 12-hmi-robot.js from one table (MAP) in
+       percent of the full screenshot, so a new capture only needs that table re-measured. The buttons work
+       live: hold a jog button, press - / +. -->
+  <figure class="s12-pad">
+    <div class="s12-bezel">
+      <div class="s12-crop">
+        <img src="assets/hmi/robot.png"
+             alt="Robot page of the HMI: jog buttons J1 to J6, the Robot lamps Jog locked, Moving, Vacuum on, Twin connected and Following error, and the speed override with - and + buttons">
+      </div>
+    </div>
+  </figure>
+</section>

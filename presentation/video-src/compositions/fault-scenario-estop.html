@@ -1,0 +1,328 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/geist-mono-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #ecebe4;
+    }
+    /* split: HMI 0..HMI_W, gutter 14, robot ..1920 (widths set by tools/fault_variants.py) */
+    .fs-pane {
+      position: absolute;
+      top: 0;
+      height: 1080px;
+      overflow: hidden;
+    }
+    #fses-left {
+      left: 0;
+      width: 1006px;
+      background: #f4f4f4;
+    }
+    #fses-right {
+      left: 1020px;
+      width: 900px;
+      background: #ecebe4;
+    }
+    .fs-cam {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      will-change: transform;
+    }
+    .fs-cam > img,
+    .fs-cam > video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+    }
+    .fs-ring {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .fs-ring rect {
+      fill: #d9ff5c;
+      fill-opacity: 0;
+      stroke: #c8f03a;
+      stroke-width: 4.5;
+    }
+    .fs-alarm {
+      position: absolute;
+      inset: 0;
+    }
+    .fs-alarm.is-alarm {
+      box-shadow: inset 0 0 0 10px #d2263b;
+    }
+    .fs-alarm.is-warn {
+      box-shadow: inset 0 0 0 10px #e3a008;
+    }
+    .fs-ov {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+      padding: 0 9px 0 26px;
+      border-radius: 999px;
+      background: #faf9f5;
+      box-shadow: inset 0 0 0 2.4px rgba(12, 12, 13, 0.26), 0 18px 40px -26px rgba(12, 12, 13, 0.6);
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1;
+      color: #0c0c0d;
+      white-space: nowrap;
+    }
+    .chip__dot {
+      position: relative;
+      flex: none;
+      width: 18px;
+      height: 18px;
+    }
+    .chip__dot > i {
+      position: absolute;
+      inset: 1px;
+    }
+    .chip__dot .d-ok {
+      border-radius: 50%;
+      background: #1f9d57;
+    }
+    .chip__dot .d-alarm {
+      inset: 2px;
+      border-radius: 3px;
+      background: #d2263b;
+      transform: rotate(45deg);
+    }
+    .chip__ns,
+    .chip__eq {
+      color: #5f5e59;
+      font-weight: 400;
+    }
+    .chip__eq {
+      margin-left: -4px;
+    }
+    .chip__val {
+      display: inline-grid;
+      height: 50px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chip__val > b {
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      padding: 0 21px;
+      border-radius: 999px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .chip__val > .v-ok {
+      background: #0c0c0d;
+      color: #d9ff5c;
+    }
+    .chip__dot .d-warn {
+      inset: 1px 0 2px;
+      background: #e3a008;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    .chip__val > .v-warn {
+      background: #e3a008;
+      color: #0c0c0d;
+    }
+    .chip__val > .v-alarm {
+      background: #d2263b;
+      color: #faf9f5;
+    }
+    /* real time since the fault (the film cuts between operator steps) */
+    .fs-clock {
+      position: absolute;
+      right: 72px;
+      top: 72px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      height: 60px;
+      padding: 0 22px;
+      border-radius: 999px;
+      background: #faf9f5;
+      box-shadow: inset 0 0 0 2.4px rgba(12, 12, 13, 0.26), 0 18px 40px -26px rgba(12, 12, 13, 0.6);
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      color: #0c0c0d;
+      white-space: nowrap;
+    }
+    .fs-clock__k {
+      color: #5f5e59;
+      font-size: 21px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    /* 72 px from the pane edges, lower left (the action is in the middle) */
+    #fses-cause {
+      left: 72px;
+      bottom: 72px;
+    }
+    #fses-advice {
+      left: 72px;
+      bottom: 72px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="fault-scenario-estop" data-width="1920" data-height="1080">
+    <!-- ======== left: the operator HMI (live captures, new build) ======== -->
+    <div class="fs-pane" id="fses-left">
+      <div class="fs-cam" data-layout-allow-overflow id="fses-hcam">
+        <img id="fses-h0" class="clip" src="assets/hmi/estop/0.png" alt="" data-start="0.000" data-duration="2.850" data-track-index="0" />
+        <img id="fses-h1" class="clip" src="assets/hmi/estop/0a.png" alt="" data-start="2.850" data-duration="1.226" data-track-index="0" />
+        <img id="fses-h2" class="clip" src="assets/hmi/estop/1.png" alt="" data-start="4.076" data-duration="4.425" data-track-index="0" />
+        <img id="fses-h3" class="clip" src="assets/hmi/estop/1b.png" alt="" data-start="8.501" data-duration="1.600" data-track-index="0" />
+        <img id="fses-h4" class="clip" src="assets/hmi/estop/1b.png" alt="" data-start="10.101" data-duration="0.800" data-track-index="0" />
+        <img id="fses-h5" class="clip" src="assets/hmi/estop/2.png" alt="" data-start="10.901" data-duration="1.200" data-track-index="0" />
+        <img id="fses-h6" class="clip" src="assets/hmi/estop/2.png" alt="" data-start="12.101" data-duration="0.800" data-track-index="0" />
+        <img id="fses-h7" class="clip" src="assets/hmi/estop/3.png" alt="" data-start="12.901" data-duration="1.780" data-track-index="0" />
+        <img id="fses-h8" class="clip" src="assets/hmi/estop/4.png" alt="" data-start="14.681" data-duration="1.778" data-track-index="0" />
+        <img id="fses-h9" class="clip" src="assets/hmi/estop/4a.png" alt="" data-start="16.459" data-duration="0.650" data-track-index="0" />
+        <img id="fses-h10" class="clip" src="assets/hmi/estop/5.png" alt="" data-start="17.109" data-duration="3.100" data-track-index="0" />
+        <!-- the operator's focus: from the alarm to the advice and over the buttons (HMI px) -->
+        <div class="clip" id="fses-ringwrap" data-start="4.376" data-duration="12.683" data-track-index="1">
+          <svg class="fs-ring" viewBox="0 0 1920 1080"><rect id="fses-ring" rx="12" /></svg>
+        </div>
+      </div>
+      <div class="fs-ov clip" id="fses-lov" data-start="5.476" data-duration="4.525" data-track-index="2">
+        <div class="chip" id="fses-advice">
+          <span class="chip__dot"><i class="d-ok"></i></span>
+          <span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>stTriage.eAdvice</span>
+          <span class="chip__eq">=</span>
+          <span class="chip__val"><b class="v-ok">ReleaseEStop</b></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== right: the robot (recorded run) ======== -->
+    <div class="fs-pane" id="fses-right">
+      <div class="fs-cam" data-layout-allow-overflow id="fses-rcam">
+        <video id="fses-r0" class="clip" src="assets/footage/fs-estop.mp4" data-start="0.000" data-duration="10.101" data-media-start="1.500" data-track-index="3" muted playsinline></video>
+        <video id="fses-r1" class="clip" src="assets/footage/fs-estop.mp4" data-start="10.101" data-duration="2.000" data-media-start="17.316" data-track-index="3" muted playsinline></video>
+        <video id="fses-r2" class="clip" src="assets/footage/fs-estop.mp4" data-start="12.101" data-duration="5.008" data-media-start="24.610" data-track-index="3" muted playsinline></video>
+        <video id="fses-r3" class="clip" src="assets/footage/fs-estop.mp4" data-start="17.109" data-duration="3.100" data-media-start="35.387" data-track-index="3" muted playsinline></video>
+      </div>
+      <div class="fs-ov clip" id="fses-borderwrap" data-start="2.450" data-duration="10.901" data-track-index="4">
+        <div class="fs-alarm is-alarm" id="fses-border"></div>
+      </div>
+      <div class="fs-ov clip" id="fses-rov" data-start="2.450" data-duration="7.701" data-track-index="5">
+        <div class="chip" id="fses-cause">
+          <span class="chip__dot"><i class="d-alarm"></i><i class="d-ok"></i></span>
+          <span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>xEStopOk</span>
+          <span class="chip__eq">=</span>
+          <span class="chip__val"><b class="v-alarm">FALSE</b><b class="v-ok">TRUE</b></span>
+        </div>
+      </div>
+      <!-- real time since the fault: the film cuts between operator steps, the clock shows every jump -->
+      <div class="fs-ov clip" id="fses-clockwrap" data-start="0" data-duration="20.209" data-track-index="6">
+        <div class="fs-clock" id="fses-clock"><span class="fs-clock__k">fault</span><span class="fs-clock__v" id="fses-clockv">+0.0 s</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // from the live run (tools/fault_variants.py): video times; segs = [video start, real time since the fault, length]
+      const F = {"dur":20.209,"segs":[[0.0,-2.5,10.100999999999999],[10.101,13.315999999999999,2.0],[12.101,20.61,5.008000000000003],[17.109,31.387,3.1000000000000014]],"cam":{"OV":[1.2,600,450],"P1":[1.6,420,338],"P3":[1.6,1500,338],"ADV":[1.6,430,720],"SRC":[1.6,1180,720],"HND":[1.6,1576,640],"BAR":[1.6,1460,742]},"pans":[[0.0,0,"OV"],[4.076,0,"P1"],[4.926,0.8,"ADV"],[6.026,0.8,"SRC"],[7.901,0.8,"P1"],[10.101,0,"HND"],[12.101,0,"HND"],[13.481,0.8,"BAR"],[17.109,0,"OV"]],"ring":[["in",4.476,[160,165.0,300,44]],["glide",5.376,[160,600.0,330,44]],["glide",6.476,[1040,840,260,80]],["glide",8.001,[160,165.0,300,44]],["set",10.101,[1350,701,255,67]],["tap",10.701],["set",12.101,[1619,701,255,67]],["tap",12.701],["glide",13.881,[1272,999,199,67]],["tap",14.481],["glide",15.709,[1485,999,199,67]],["tap",16.259]],"ringIn":4.376,"ringOut":17.059,"adviceIn":5.526,"adviceOut":9.651,"fault":2.5,"fixed":8.501,"causeOut":9.801,"border":["alarm",2.5,12.801],"resume":16.259,"cuts":[10.101,12.101,17.109]};
+      const X = "#fses";
+      const tl = gsap.timeline({ paused: true });
+      const seen = new Set();
+      function tw(target, from, to, at) {
+        const els = gsap.utils.toArray(target);
+        const first = els.every((e) => !seen.has(e));
+        els.forEach((e) => seen.add(e));
+        tl.fromTo(els, from, Object.assign({ immediateRender: first }, to), at);
+      }
+      function cam(pw, s, cx, cy) {
+        const hx = pw / 2 / s, hy = 540 / s;
+        cx = Math.min(Math.max(cx, hx), 1920 - hx);
+        cy = Math.min(Math.max(cy, hy), 1080 - hy);
+        return { scale: s, x: pw / 2 - s * cx, y: 540 - s * cy, transformOrigin: "0px 0px" };
+      }
+      const H = (c) => cam(1006, ...F.cam[c]);
+      const rect = (r) => ({ attr: { x: r[0], y: r[1], width: r[2], height: r[3] } });
+
+      // ---- HMI camera: cuts at segment starts, eased pans inside a segment ----
+      let last = null;
+      F.pans.forEach(([at, dur, c]) => {
+        tw(X + "-hcam", H(last || c), Object.assign(H(c), { duration: Math.max(dur, 0.01), ease: dur ? "power3.inOut" : "none" }), at);
+        last = c;
+      });
+
+      // ---- the focus ring: glides between the controls, a short fill on each press ----
+      let box = null;
+      F.ring.forEach(([kind, at, b]) => {
+        if (kind === "in") {
+          tw(X + "-ring", Object.assign(rect(b), { opacity: 0, scale: 1.25, svgOrigin: `${b[0] + b[2] / 2} ${b[1] + b[3] / 2}` }),
+            Object.assign(rect(b), { opacity: 1, scale: 1, duration: 0.55, ease: "expo.out" }), at);
+          box = b;
+        } else if (kind === "glide" || kind === "set") {
+          tw(X + "-ring", rect(box), Object.assign(rect(b), kind === "set" ? { duration: 0.01, ease: "none" } : { duration: 0.7, ease: "expo.out" }), at);
+          box = b;
+        } else {
+          tw(X + "-ring", { fillOpacity: 0 }, { fillOpacity: 0.42, duration: 0.1, ease: "power1.out" }, at);
+          tw(X + "-ring", { fillOpacity: 0.42 }, { fillOpacity: 0, duration: 0.45, ease: "power1.in" }, at + 0.1);
+        }
+      });
+
+      // ---- the AI advice, as the bridge writes it ----
+      tw(X + "-advice", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, F.adviceIn);
+      tw(X + "-advice", { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.35, ease: "power2.in" }, F.adviceOut);
+
+      // ---- robot pane: static framing (the footage moves); framed in the alarm / warning colour while down ----
+      const RB = cam(900, 1.0, 960.0, 540);   // the render agent's window, 1:1
+      tw(X + "-rcam", RB, Object.assign({}, RB, { duration: 0.01 }), 0);
+      tw(X + "-border", { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "power2.out" }, F.border[1]);
+      tw(X + "-border", { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.inOut" }, F.border[2]);
+      // the cause, as the PLC sees it: bad on the fault, good once it is removed
+      const c = X + "-cause";
+      tw(c, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, F.fault + 0.05);
+      tw(c + " .v-ok", { yPercent: 100, opacity: 0 }, { yPercent: 100, opacity: 0, duration: 0.01 }, 0);
+      tw(c + " .d-ok", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+      tw(c + " .chip__val > b:first-child", { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 0, duration: 0.3, ease: "power3.in" }, F.fixed);
+      tw(c + " .v-ok", { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "expo.out" }, F.fixed + 0.12);
+      tw(c + " .chip__dot > i:first-child", { opacity: 1 }, { opacity: 0, duration: 0.2 }, F.fixed + 0.1);
+      tw(c + " .d-ok", { opacity: 0 }, { opacity: 1, duration: 0.2 }, F.fixed + 0.1);
+      tw(c, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.35, ease: "power2.in" }, F.causeOut);
+
+      // ---- the real-time clock: video time -> seconds since the fault; it flashes at every cut ----
+      const clock = document.getElementById("fses-clockv"), seg = F.segs;
+      const real = (t) => { let s = seg[0]; seg.forEach((g) => { if (t >= g[0]) s = g; }); return s[1] + (t - s[0]); };
+      const fmt = (r) => (r < 0 ? "\u2212" : "+") + Math.abs(r).toFixed(1) + " s";
+      const pr = { t: 0 };
+      tl.fromTo(pr, { t: 0 }, { t: F.dur, duration: F.dur, ease: "none", immediateRender: true,
+        onUpdate: () => { clock.textContent = fmt(real(pr.t)); } }, 0);
+      F.cuts.forEach((t) => {
+        tw(X + "-clock", { backgroundColor: "#d9ff5c" }, { backgroundColor: "#d9ff5c", duration: 0.01 }, t);
+        tw(X + "-clock", { backgroundColor: "#d9ff5c" }, { backgroundColor: "#faf9f5", duration: 0.6, ease: "power2.out" }, t + 0.25);
+      });
+      tw(X + "-clock", { backgroundColor: "#faf9f5" }, { backgroundColor: "#faf9f5", duration: 0.01 }, 0);
+
+      window.__timelines["fault-scenario-estop"] = tl;
+    })();
+  </script>
+</template>

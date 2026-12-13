@@ -1,0 +1,32 @@
+<section class="slide" data-slide="90" data-state="Execute" data-section="Sample" data-steps="4" data-title="Sample: hotspots">
+  <!-- Reference slide for the engine: stepped hotspots over a screenshot + the side list. -->
+  <div class="panel panel--lime s90-stage rv-wipe">
+    <header class="s90-head">
+      <h2 class="h-display h-m">
+        <span class="ln"><span style="--d:.15s">The sorting <span class="hl" style="--hl-d:.75s">cell</span>.</span></span>
+      </h2>
+      <span class="logo-badge rv-pop" style="--d:.5s"><img src="assets/logos/mujoco.png" alt="MuJoCo">Digital twin</span>
+    </header>
+
+    <div class="hotspots s90-shot rv" style="--d:.3s">
+      <img src="assets/renders/recon/02_hero_cell_3q_from_infeed.png"
+           alt="Render of the sorting cell: camera mast, conveyor with photo-eyes, robot and six bins">
+      <div class="hs" data-step="1" data-pin="tl" style="left:212px;top:226px;width:80px;height:96px"></div>
+      <div class="hs" data-step="2" data-pin="bl" style="left:428px;top:492px;width:86px;height:104px"></div>
+      <div class="hs" data-step="3" style="left:652px;top:150px;width:150px;height:254px"></div>
+      <div class="hs" data-step="4" data-pin="tl" style="left:456px;top:206px;width:296px;height:110px"></div>
+    </div>
+  </div>
+
+  <aside class="panel s90-side rv-wipe" style="--d:.1s">
+    <div class="s90-count h-display" aria-hidden="true"><b>01</b><span>/04</span></div>
+    <ol class="hs-list">
+      <li data-step="1" data-step-mode="highlight" class="rv" style="--d:.45s"><b>Camera</b><p>Sees every part.</p></li>
+      <li data-step="2" data-step-mode="highlight" class="rv" style="--d:.52s"><b>Photo-eye PE-1</b><p>Fires the camera.</p></li>
+      <li data-step="3" data-step-mode="highlight" class="rv" style="--d:.59s"><b>Robot R-1</b><p>Six axes, vacuum grip.</p></li>
+      <li data-step="4" data-step-mode="highlight" class="rv" style="--d:.66s"><b>Six bins</b><p>A, B, C, rework, scrap, quarantine.</p></li>
+    </ol>
+  </aside>
+
+  <p class="sources rv-fade" style="--d:.8s">Render: MuJoCo digital twin (Apache-2.0)</p>
+</section>

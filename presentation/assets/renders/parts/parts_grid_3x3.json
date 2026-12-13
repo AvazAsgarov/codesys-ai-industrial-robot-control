@@ -1,0 +1,20 @@
+{
+  "image": "parts_grid_3x3.png",
+  "size_px": [
+    1800,
+    1800
+  ],
+  "rows_top_to_bottom": [
+    "box",
+    "jar",
+    "can"
+  ],
+  "columns_left_to_right": [
+    "ok",
+    "rework",
+    "scrap"
+  ],
+  "cell_px": 600,
+  "background": "#ECEBE4",
+  "notes": "rework = small stain, scrap = charred burn on the top face; each type is zoomed to fill its row (not to scale); cutouts/*.png are RGBA"
+}

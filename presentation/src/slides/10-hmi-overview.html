@@ -1,0 +1,78 @@
+<section class="slide" data-slide="10" data-state="Execute" data-section="HMI" data-steps="3" data-title="HMI: Overview">
+  <!-- The Overview page of the CODESYS WebVisu (page title "Sorting cell"). Step 1 zooms into the line, step 2
+       frames the bin counters and the OEE, step 3 the mode and the commands. Every crop, hole, dot and live
+       button is placed by 10-hmi-overview.js from one table (MAP, percent of the screenshot), and every value
+       the screenshot shows sits in VALUES there: a new capture only needs that table. -->
+
+  <h2 class="h-display h-m s10-title"><span class="ln"><span style="--d:.05s">The operator’s view</span></span></h2>
+  <span class="logo-badge s10-badge rv-pop" style="--d:.45s"><img src="assets/logos/codesys.png" alt="CODESYS">WebVisu</span>
+
+  <!-- the operator at his panel (mirrored, so he faces the screen) -->
+  <div class="s10-op">
+    <i class="s10-op__shadow" aria-hidden="true"></i>
+    <div class="tilt" data-tilt="2">
+      <img class="s10-op__fig" src="assets/ai/operator.png" alt="Operator at the HMI panel">
+    </div>
+  </div>
+
+  <figure class="s10-device">
+    <div class="s10-screen">
+      <!-- the page; zoomed per step (JS sets the transform from VIEWS) -->
+      <div class="s10-zoomclip">
+      <div class="s10-zoom">
+        <img class="s10-shot" src="assets/hmi/overview.png"
+             alt="CODESYS WebVisu Overview page: machine state, the line from conveyor to bins, six bin counters, efficiency, camera, AI quality, safety, pause and the command bar">
+        <svg class="s10-veil" aria-hidden="true">
+          <defs>
+            <mask id="s10-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+              <rect width="100%" height="100%" fill="#fff"/>
+              <rect class="s10-hole" rx="12" fill="#000"/>
+              <rect class="s10-hole" rx="12" fill="#000"/>
+              <rect class="s10-hole" rx="12" fill="#000"/>
+            </mask>
+          </defs>
+          <rect class="s10-dim" width="100%" height="100%" mask="url(#s10-mask)"/>
+          <rect class="s10-ring" rx="12"/>
+          <rect class="s10-ring" rx="12"/>
+          <rect class="s10-ring" rx="12"/>
+        </svg>
+        <!-- live HMI buttons (step 3): placed from MAP -->
+        <div class="s10-hits" data-no-advance>
+          <button type="button" class="s10-hit" data-cmd="Reset" data-at="reset" tabindex="-1" aria-label="Reset"><i class="s10-fx"></i></button>
+          <button type="button" class="s10-hit" data-cmd="Start" data-at="start" tabindex="-1" aria-label="Start"><i class="s10-fx"></i></button>
+          <button type="button" class="s10-hit" data-cmd="Stop" data-at="stop" tabindex="-1" aria-label="Stop"><i class="s10-fx"></i></button>
+          <button type="button" class="s10-hit" data-cmd="Suspend" data-at="suspend" tabindex="-1" aria-label="Suspend"><i class="s10-fx"></i></button>
+          <button type="button" class="s10-hit" data-cmd="Unsuspend" data-at="unsuspend" tabindex="-1" aria-label="Unsuspend"><i class="s10-fx"></i></button>
+        </div>
+      </div>
+      </div>
+
+      <!-- callouts (slide 17's label style): data-at = the dot in MAP, data-dir = where the card sits,
+           data-len = leader length in px; the JS places each one for its own step's zoom -->
+      <div class="s10-pins">
+        <div class="s10-pin" data-step="1" data-step-mode="highlight" data-at="belt" data-dir="s" data-len="48" style="--i:0">
+          <i class="s10-pin__dot"></i><i class="s10-pin__line"></i>
+          <span class="s10-pin__card"><span class="s10-pin__name"><b>Conveyor</b> running</span><code><span>GVL_HmiView.</span>xBeltRunning =<em data-v="belt"></em></code></span>
+        </div>
+        <div class="s10-pin" data-step="1" data-step-mode="highlight" data-at="robot" data-dir="s" data-len="48" style="--i:1">
+          <i class="s10-pin__dot"></i><i class="s10-pin__line"></i>
+          <span class="s10-pin__card"><span class="s10-pin__name"><b>Robot</b> moving</span><code><span>GVL_HmiView.</span>xRobotMoving =<em data-v="robot"></em></code></span>
+        </div>
+
+        <div class="s10-pin" data-step="2" data-step-mode="highlight" data-at="binA" data-dir="n" data-len="88" style="--i:0">
+          <i class="s10-pin__dot"></i><i class="s10-pin__line"></i>
+          <span class="s10-pin__card"><span class="s10-pin__name"><b>Parts per bin</b></span><code><span>PRG_Main.fbCell.</span>aBins[0].uiCount =<em data-v="bin" data-s10-count></em></code></span>
+        </div>
+        <div class="s10-pin" data-step="2" data-step-mode="highlight" data-at="oeeV" data-dir="e" data-len="84" style="--i:1">
+          <i class="s10-pin__dot"></i><i class="s10-pin__line"></i>
+          <span class="s10-pin__card"><span class="s10-pin__name"><b>OEE</b> availability × performance × quality</span><code><span>GVL_HmiView.</span>rOeePct =<em data-v="oee" data-s10-count></em></code></span>
+        </div>
+
+        <div class="s10-pin" data-step="3" data-step-mode="highlight" data-at="cmdsL" data-dir="w" data-len="40" style="--i:0">
+          <i class="s10-pin__dot"></i><i class="s10-pin__line"></i>
+          <span class="s10-pin__card"><span class="s10-pin__name"><b>Commands</b> PackML state</span><code><span>GVL_HmiView.</span>sState =<em class="s10-state" data-v="state"></em></code></span>
+        </div>
+      </div>
+    </div>
+  </figure>
+</section>

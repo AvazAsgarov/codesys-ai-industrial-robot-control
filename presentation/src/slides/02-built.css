@@ -1,0 +1,135 @@
+/* 02 What we built. Geometry (stage px):
+   left column x 96..612: the headline (two lines, y 72..232), then the parts card (y 264..944);
+   right x 644..1824: the full-run video (1180 x 664, 16:9 uncropped, y 72..736), then the run strip
+   (1180 x 184, y 760..944).
+   The sources line sits under the parts card. */
+
+/* ---------- Headline ---------- */
+[data-slide="02"] .s02-title {
+  position: absolute; left: 96px; top: 72px; width: 540px; margin: 0;
+  white-space: nowrap; color: var(--ink);
+}
+
+/* ---------- Parts and bins ---------- */
+[data-slide="02"] .s02-sort {
+  position: absolute; left: 96px; top: 264px; width: 516px; height: 680px; box-sizing: border-box;
+  padding: 30px 34px 36px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+[data-slide="02"] .s02-parts {
+  display: grid; grid-template-columns: repeat(3, 140px); grid-template-rows: 22px; grid-auto-rows: 140px;
+  gap: 12px; justify-content: space-between;
+}
+[data-slide="02"] .s02-q { align-self: end; justify-self: center; margin: 0; line-height: 1; color: var(--muted); }
+
+/* one part per putty cell, like a sample tray */
+[data-slide="02"] .s02-tile {
+  position: relative; display: grid; place-items: center; box-sizing: border-box;
+  border-radius: var(--r-md); background: var(--slide-bg);
+  transition: background-color .25s ease, opacity .25s ease, transform .35s var(--ease-out);
+}
+[data-slide="02"] .s02-tile img {
+  display: block; width: auto; height: auto; max-width: 106px; max-height: 106px;
+  filter: drop-shadow(0 6px 6px rgba(12, 12, 13, .16));
+  pointer-events: none;
+}
+/* the bin letter: shown while the part (or its bin) is hovered */
+[data-slide="02"] .s02-tag {
+  position: absolute; top: 10px; right: 10px;
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--ink); color: var(--lime);
+  font-family: var(--f-display); font-weight: 800; font-size: 21px; line-height: 1; letter-spacing: -.02em;
+  opacity: 0; transform: scale(.4);
+  transition: opacity .2s ease, transform .35s var(--ease-pop);
+  pointer-events: none;
+}
+[data-slide="02"] .s02-tile.is-linked { background: var(--lime); transform: translateY(-4px); }
+[data-slide="02"] .s02-tile.is-linked .s02-tag { opacity: 1; transform: none; }
+
+/* the sort wires between the trays and the bins (slide 08's tree, in miniature) */
+[data-slide="02"] .s02-wires {
+  position: absolute; left: 0; top: 508px; width: 516px; height: 80px; overflow: visible;
+  pointer-events: none;
+}
+[data-slide="02"] .s02-wires path {
+  fill: none; stroke: color-mix(in srgb, var(--ink) 26%, var(--paper)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  transition: stroke .25s ease;
+}
+[data-slide="02"] .s02-wires circle { fill: color-mix(in srgb, var(--ink) 26%, var(--paper)); }   /* opaque: shared stems do not darken */
+[data-slide="02"] .s02-wires path.is-linked { stroke: var(--ink); }
+
+/* the six bins: the deck's bin glyph, letters only */
+[data-slide="02"] .s02-bins { display: flex; justify-content: space-between; }
+[data-slide="02"] .s02-bins .bin-glyph {
+  --bin-w: 68px;
+  transition: opacity .25s ease, transform .35s var(--ease-out);
+}
+[data-slide="02"] .s02-bins .bin-glyph.is-linked { transform: translateY(-6px); }
+[data-slide="02"] .s02-bins .bin-glyph.is-linked::after { background: var(--lime); }
+
+/* hovering one thing dims the parts and bins it is not linked to */
+[data-slide="02"]:has(.is-linked) .s02-tile:not(.is-linked),
+[data-slide="02"]:has(.is-linked) .s02-bins .bin-glyph:not(.is-linked) { opacity: .38; }
+
+/* ---------- Video ---------- */
+[data-slide="02"] .s02-video {
+  position: absolute; left: 644px; top: 72px; width: 1180px; height: 664px; margin: 0;
+}
+[data-slide="02"] .s02-video .vid { object-position: 50% 50%; }
+
+/* ---------- The 20-minute run: number, words, one dot per part ---------- */
+[data-slide="02"] .s02-run {
+  position: absolute; left: 644px; top: 760px; width: 1180px; height: 184px; box-sizing: border-box;
+  padding: 0 40px 0 38px;
+  display: flex; align-items: center; gap: 30px;
+}
+[data-slide="02"] .s02-num {
+  font-family: var(--f-display); font-weight: 800; font-variation-settings: 'opsz' 96, 'wdth' 100;
+  font-size: 144px; line-height: .8; letter-spacing: -.045em;
+  margin-top: 4px;
+}
+[data-slide="02"] .s02-run__text { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+[data-slide="02"] .s02-cap {
+  margin: 0; font-size: 26px; font-weight: 600; line-height: 1.15; color: var(--ink); white-space: nowrap;
+}
+[data-slide="02"] .s02-zero {
+  display: inline-flex; align-items: center; gap: 10px; height: 38px; margin: 0; padding: 0 16px 0 14px;
+  border-radius: 999px; background: var(--ink); color: var(--lime);
+  font-family: var(--f-mono); font-weight: 500; font-size: 16px; letter-spacing: var(--ls-label); text-transform: uppercase;
+  white-space: nowrap;
+}
+[data-slide="02"] .s02-zero::before {
+  content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--lime);
+}
+
+[data-slide="02"] .s02-dots { margin-left: auto; display: flex; flex-direction: column; gap: 10px; }
+[data-slide="02"] .s02-row {
+  display: flex; align-items: center; gap: 12px;
+  transition: opacity .25s ease;
+}
+[data-slide="02"] .s02-row > b {
+  width: 16px; font-family: var(--f-mono); font-weight: 500; font-size: 17px; line-height: 1;
+  color: var(--ink-2); text-align: center;
+}
+[data-slide="02"] .s02-row > span { display: flex; gap: 4px; }
+[data-slide="02"] .s02-row i {
+  display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--ink);
+  transition: opacity .3s ease, transform .4s var(--ease-pop);
+}
+/* while the number rolls, the dots wait as faint marks and pop in one by one (02-built.js) */
+[data-slide="02"] .s02-dots.is-counting i { opacity: .16; transform: scale(.55); }
+[data-slide="02"] .s02-dots.is-counting i.is-lit { opacity: 1; transform: none; }
+[data-slide="02"] .s02-dots:has(.is-linked) .s02-row:not(.is-linked) { opacity: .3; }
+
+/* ---------- Entrances: the parts pop in one by one, then the bins ---------- */
+[data-slide="02"].is-active .s02-tile {
+  animation: s02-pop .62s var(--ease-pop) calc(.5s + var(--i) * .085s) backwards;
+}
+[data-slide="02"].is-active .s02-q { animation: deck-fade .6s ease .45s backwards; }
+[data-slide="02"].is-active .s02-wires { animation: deck-fade .5s ease 1.2s backwards; }
+[data-slide="02"].is-active .s02-bins .bin-glyph {
+  animation: s02-drop .6s var(--ease-out) calc(1.25s + var(--j) * .06s) backwards;
+}
+[data-slide="02"].is-active .s02-zero { animation: s02-pop .6s var(--ease-pop) 2.55s backwards; }
+@keyframes s02-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes s02-drop { from { opacity: 0; transform: translateY(-18px); } }

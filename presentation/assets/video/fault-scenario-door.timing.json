@@ -1,0 +1,181 @@
+{
+  "video": "assets/video/fault-scenario-door.mp4",
+  "duration_s": 20.192,
+  "kind": "abort",
+  "events": [
+    {
+      "t": 2.5,
+      "event": "fault",
+      "t_real": 0.0
+    },
+    {
+      "t": 4.057,
+      "event": "alarms",
+      "t_real": 1.557
+    },
+    {
+      "t": 2.741,
+      "event": "advice",
+      "t_real": 0.241
+    },
+    {
+      "t": 8.499,
+      "event": "fixed",
+      "t_real": 5.999
+    },
+    {
+      "t": 10.699,
+      "event": "ack",
+      "t_real": 13.935
+    },
+    {
+      "t": 12.699,
+      "event": "clear",
+      "t_real": 21.235
+    },
+    {
+      "t": 14.515,
+      "event": "reset",
+      "t_real": 23.051
+    },
+    {
+      "t": 16.242,
+      "event": "start",
+      "t_real": 24.778
+    },
+    {
+      "t": 17.192,
+      "event": "execute",
+      "t_real": 31.473
+    }
+  ],
+  "eState": [
+    [
+      0.0,
+      "EXECUTE",
+      "ok"
+    ],
+    [
+      2.543,
+      "ABORTING",
+      "alarm"
+    ],
+    [
+      2.741,
+      "ABORTED",
+      "alarm"
+    ],
+    [
+      12.826,
+      "CLEARING",
+      "off"
+    ],
+    [
+      12.848,
+      "STOPPED",
+      "off"
+    ],
+    [
+      14.625,
+      "RESETTING",
+      "off"
+    ],
+    [
+      14.647,
+      "IDLE",
+      "off"
+    ],
+    [
+      16.446,
+      "STARTING",
+      "off"
+    ],
+    [
+      17.18,
+      "EXECUTE",
+      "ok"
+    ]
+  ],
+  "hmi_captures": [
+    {
+      "n": "0",
+      "from": 0.0,
+      "to": 2.85
+    },
+    {
+      "n": "0a",
+      "from": 2.85,
+      "to": 4.057
+    },
+    {
+      "n": "1",
+      "from": 4.057,
+      "to": 8.499
+    },
+    {
+      "n": "1b",
+      "from": 8.499,
+      "to": 10.899
+    },
+    {
+      "n": "2",
+      "from": 10.899,
+      "to": 12.899
+    },
+    {
+      "n": "3",
+      "from": 12.899,
+      "to": 14.715
+    },
+    {
+      "n": "4",
+      "from": 14.715,
+      "to": 16.442
+    },
+    {
+      "n": "4a",
+      "from": 16.442,
+      "to": 17.092
+    },
+    {
+      "n": "5",
+      "from": 17.092,
+      "to": 20.192
+    }
+  ],
+  "segments": [
+    {
+      "video_from": 0.0,
+      "video_to": 10.099,
+      "real_from": -2.5,
+      "real_to": 7.599
+    },
+    {
+      "video_from": 10.099,
+      "video_to": 12.099,
+      "real_from": 13.335,
+      "real_to": 15.335
+    },
+    {
+      "video_from": 12.099,
+      "video_to": 17.092,
+      "real_from": 20.635,
+      "real_to": 25.628
+    },
+    {
+      "video_from": 17.092,
+      "video_to": 20.192,
+      "real_from": 31.373,
+      "real_to": 34.473
+    }
+  ],
+  "recovery_s": 31.423,
+  "advice": {
+    "enum": "CloseDoor",
+    "text": "Close the safety door",
+    "source": "THX-02",
+    "confidence": 0.9928
+  },
+  "status": "live run on the new HMI build",
+  "note": "real time inside each segment, cuts between operator steps (real_from/real_to: seconds since the fault); the film's clock shows the real time. Source: presentation/tools/twin/recordings/fault_door"
+}

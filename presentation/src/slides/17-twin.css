@@ -1,0 +1,269 @@
+/* Slide 17: the digital twin. Grid: image 96..1376 x 192..912 (1280 x 720; each render at --s or 2/3, never upscaled),
+   bridge panel 1408..1824 x 72..912. Steps crossfade the camera angle with a slight push-in; the current view's
+   pins pop in one by one. The bridge numbers count up on entry; one dot loops setpoints -> feedback. */
+
+/* ---------- current step, derived from the engine's .is-on on the views ---------- */
+[data-slide="17"] { --cur: 0; --tab-w: 124px; }
+[data-slide="17"]:has(.t17-view[data-step="1"].is-on) { --cur: 1; }
+[data-slide="17"]:has(.t17-view[data-step="2"].is-on) { --cur: 2; }
+[data-slide="17"]:has(.t17-view[data-step="3"].is-on) { --cur: 3; }
+
+/* ---------- title row ---------- */
+[data-slide="17"] .t17-head {
+  position: absolute; left: 96px; top: 72px; width: 1280px; height: 88px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+[data-slide="17"] .t17-title { font-size: 88px; white-space: nowrap; margin: 0; align-self: flex-start; }   /* top 72: the deck baseline */
+
+[data-slide="17"] .t17-tabs {
+  position: relative; display: flex; padding: 6px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+}
+[data-slide="17"] .t17-tabs__pill {
+  position: absolute; left: 6px; top: 6px; width: var(--tab-w); height: 48px;
+  border-radius: 999px; background: var(--lime);
+  transform: translateX(calc(var(--cur) * var(--tab-w)));
+  transition: transform .6s var(--ease-snap);
+}
+[data-slide="17"] .t17-tab {
+  position: relative; z-index: 1; width: var(--tab-w); height: 48px;
+  display: grid; place-items: center;
+  font: 500 17px/1 var(--f-mono); letter-spacing: var(--ls-label); text-transform: uppercase;
+  color: var(--muted); transition: color .3s var(--ease-out); cursor: pointer;
+}
+[data-slide="17"] .t17-tab:hover { color: var(--ink); }
+[data-slide="17"]:not(:has(.t17-view.is-on)) .t17-tab[data-t="0"],
+[data-slide="17"]:has(.t17-view[data-step="1"].is-on):not(:has(.t17-view[data-step="2"].is-on)) .t17-tab[data-t="1"],
+[data-slide="17"]:has(.t17-view[data-step="2"].is-on):not(:has(.t17-view[data-step="3"].is-on)) .t17-tab[data-t="2"],
+[data-slide="17"]:has(.t17-view[data-step="3"].is-on) .t17-tab[data-t="3"] { color: var(--ink); }
+
+/* ---------- image stage ---------- */
+[data-slide="17"] .t17-stage {
+  position: absolute; left: 96px; top: 192px; width: 1280px; height: 720px;
+  border-radius: var(--r-lg); overflow: hidden; isolation: isolate;
+  background: #B4AFA2;           /* the renders' warm concrete floor, until they paint */
+  box-shadow: 0 2px 4px rgba(12,12,13,.06), 0 24px 48px -24px rgba(12,12,13,.35);
+}
+[data-slide="17"] .t17-stage::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 5;
+  box-shadow: inset 0 0 0 1px rgba(12,12,13,.10); pointer-events: none;
+}
+/* No ink veil: the re-rendered warm concrete floor (about rgb 180 175 162) already sets the frame off the putty.
+   A view arrives with a crossfade and a slight push-in (scale 1 -> 1.03; its pins ride along, so they stay on
+   their objects); going back it fades out while easing back. View 0 pushes in with the entrance. The `scale`
+   property leaves `transform` free; the end state (1.03) is the authored one, so ?static is the same frame. */
+[data-slide="17"] .t17-view {
+  position: absolute; inset: 0; margin: 0; opacity: 1; transform: none; isolation: isolate;
+  scale: 1.03; transform-origin: var(--o, 50% 50%);
+}
+[data-slide="17"] .t17-view[data-step] {
+  opacity: 0; transform: none; scale: 1;
+  transition: opacity .7s var(--ease-out), scale 2.6s cubic-bezier(.22, .6, .3, 1);
+}
+[data-slide="17"] .t17-view[data-step].is-on { opacity: 1; scale: 1.03; }
+[data-slide="17"].is-active .t17-view:not([data-step]) { animation: t17-push 2.6s cubic-bezier(.22, .6, .3, 1) backwards; }
+@keyframes t17-push { from { scale: 1; } }
+[data-slide="17"] .t17-view img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* close views show their 1920x1080 render at --s (1 = 1:1, never upscaled); --tx/--ty pick the window */
+[data-slide="17"] .t17-view--close img {
+  width: calc(1920px * var(--s, 1)); height: calc(1080px * var(--s, 1)); max-width: none; max-height: none;
+  transform: translate(var(--tx), var(--ty));
+}
+
+/* ---------- hotspots ---------- */
+[data-slide="17"] .t17-hs {
+  position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; z-index: 2;
+  opacity: 0; transition: opacity .2s linear;
+}
+[data-slide="17"] .t17-hs { --r: 16px; }
+[data-slide="17"] .t17-hs__dot {
+  position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1);
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2); box-sizing: border-box; border-radius: 50%;
+  border: 5px solid var(--lime); z-index: 2;
+  box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink), 0 4px 12px rgba(12,12,13,.30);
+}
+[data-slide="17"] .t17-hs__dot::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%;
+  border: 2px solid var(--lime); opacity: 0;
+}
+[data-slide="17"] .t17-hs__line { position: absolute; background: var(--ink); }
+[data-slide="17"] .t17-hs__card {
+  position: absolute; white-space: nowrap;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 11px 16px 12px; border-radius: 14px; background: var(--paper);
+  box-shadow: 0 1px 2px rgba(12,12,13,.10), 0 12px 28px rgba(12,12,13,.20);
+}
+[data-slide="17"] .t17-hs__name { font: 400 24px/1.1 var(--f-text); letter-spacing: -.01em; color: var(--ink-2); }
+[data-slide="17"] .t17-hs__name b { font-weight: 650; color: var(--ink); margin-right: 3px; }
+[data-slide="17"] .t17-hs__card code {
+  display: flex; align-items: center; gap: 9px;
+  font: 500 18px/1 var(--f-mono); color: var(--muted);
+}
+[data-slide="17"] .t17-hs__card em {
+  font-style: normal; color: var(--lime); background: var(--ink);
+  border-radius: 999px; padding: 4px 10px;
+}
+
+/* north / south: vertical leader, card left- (default) or right-aligned (--r) to the dot */
+[data-slide="17"] .t17-hs--n .t17-hs__line { left: -1px; width: 2px; bottom: var(--r); height: var(--len); transform-origin: 50% 100%; }
+[data-slide="17"] .t17-hs--n .t17-hs__card { bottom: calc(var(--len) + var(--r)); left: -22px; }
+[data-slide="17"] .t17-hs--s .t17-hs__line { left: -1px; width: 2px; top: var(--r); height: var(--len); transform-origin: 50% 0; }
+[data-slide="17"] .t17-hs--s .t17-hs__card { top: calc(var(--len) + var(--r)); left: -22px; }
+[data-slide="17"] .t17-hs--r .t17-hs__card { left: auto; right: -22px; }
+/* east / west: horizontal leader, card centred on the dot */
+[data-slide="17"] .t17-hs--e .t17-hs__line { top: -1px; height: 2px; left: var(--r); width: var(--len); transform-origin: 0 50%; }
+[data-slide="17"] .t17-hs--e .t17-hs__card { left: calc(var(--len) + var(--r)); top: 0; translate: 0 -50%; }
+[data-slide="17"] .t17-hs--w .t17-hs__line { top: -1px; height: 2px; right: var(--r); width: var(--len); transform-origin: 100% 50%; }
+[data-slide="17"] .t17-hs--w .t17-hs__card { right: calc(var(--len) + var(--r)); top: 0; translate: 0 -50%; }
+
+/* the current view = shown, with no later view shown */
+/* Pins pop in one by one once the crossfade is mostly in: dot (pop), leader, card; --t = this pin's start */
+[data-slide="17"] .t17-view:is(:not([data-step]), .is-on):not(:has(~ .t17-view.is-on)) .t17-hs { opacity: 1; }
+[data-slide="17"] .t17-hs { --t: calc(.55s + var(--i) * .38s); }
+[data-slide="17"].is-active .t17-view:is(:not([data-step]), .is-on):not(:has(~ .t17-view.is-on)) .t17-hs__dot {
+  animation: t17-dot .5s var(--ease-pop) var(--t) backwards;
+}
+[data-slide="17"].is-active .t17-view:is(:not([data-step]), .is-on):not(:has(~ .t17-view.is-on)) .t17-hs__dot::after {
+  animation: t17-ring 2.4s var(--ease-out) calc(var(--t) + .5s) infinite;
+}
+[data-slide="17"].is-active .t17-view:is(:not([data-step]), .is-on):not(:has(~ .t17-view.is-on)) :is(.t17-hs--n, .t17-hs--s) .t17-hs__line {
+  animation: t17-grow-y .32s var(--ease-out) calc(var(--t) + .14s) backwards;
+}
+[data-slide="17"].is-active .t17-view:is(:not([data-step]), .is-on):not(:has(~ .t17-view.is-on)) :is(.t17-hs--e, .t17-hs--w) .t17-hs__line {
+  animation: t17-grow-x .32s var(--ease-out) calc(var(--t) + .14s) backwards;
+}
+[data-slide="17"].is-active .t17-view:is(:not([data-step]), .is-on):not(:has(~ .t17-view.is-on)) .t17-hs__card {
+  animation: t17-card .5s var(--ease-pop) calc(var(--t) + .3s) backwards;
+}
+[data-slide="17"] .t17-hs--e .t17-hs__card { transform-origin: 0 50%; }
+[data-slide="17"] .t17-hs--w .t17-hs__card { transform-origin: 100% 50%; }
+[data-slide="17"] .t17-hs--n .t17-hs__card { transform-origin: 22px 100%; }
+[data-slide="17"] .t17-hs--n.t17-hs--r .t17-hs__card { transform-origin: calc(100% - 22px) 100%; }
+[data-slide="17"] .t17-hs__card { transition: scale .25s var(--ease-out); }
+[data-slide="17"] .t17-hs:hover .t17-hs__card { scale: 1.04; }
+
+@keyframes t17-dot    { from { transform: scale(0); opacity: 0; } }
+@keyframes t17-ring   { 0% { transform: scale(.85); opacity: .9; } 70%, 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes t17-grow-y { from { transform: scaleY(0); } }
+@keyframes t17-grow-x { from { transform: scaleX(0); } }
+@keyframes t17-card   { from { opacity: 0; transform: scale(.86); } }
+
+/* ---------- bridge panel ---------- */
+[data-slide="17"] .t17-bridge {
+  position: absolute; left: 1408px; top: 72px; width: 416px; height: 840px; box-sizing: border-box;
+  padding: 40px; border-radius: var(--r-lg); background: var(--ink); color: var(--paper);
+  display: flex; flex-direction: column;
+  box-shadow: 0 24px 48px -24px rgba(12,12,13,.45);
+}
+[data-slide="17"] .t17-node {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 18px 22px 20px; border-radius: var(--r-md);
+  border: 1.5px solid rgba(250,249,245,.18); background: rgba(250,249,245,.04);
+}
+[data-slide="17"] .t17-node__name { font: 600 30px/1.05 var(--f-text); letter-spacing: -.01em; }
+[data-slide="17"] .t17-node__logo { display: block; height: 40px; width: auto; border-radius: 6px; }
+[data-slide="17"] .t17-node__sub {
+  font: 500 16px/1 var(--f-mono); letter-spacing: var(--ls-label); text-transform: uppercase;
+  color: rgba(250,249,245,.62);
+}
+
+[data-slide="17"] .t17-link { position: relative; height: 232px; }
+[data-slide="17"] .t17-wire { position: absolute; top: 0; bottom: 0; width: 2px; }
+[data-slide="17"] .t17-wire--down { left: 40px; }
+[data-slide="17"] .t17-wire--up { right: 40px; }
+[data-slide="17"] .t17-wire__track { position: absolute; inset: 0 0 10px; background: rgba(250,249,245,.30); }
+[data-slide="17"] .t17-wire--up .t17-wire__track { inset: 10px 0 0; }
+[data-slide="17"] .t17-wire__track::after {
+  content: ""; position: absolute; left: -6px; width: 0; height: 0;
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+}
+[data-slide="17"] .t17-wire--down .t17-wire__track::after { top: 100%; border-top: 10px solid rgba(250,249,245,.55); }
+[data-slide="17"] .t17-wire--up .t17-wire__track::after { bottom: 100%; border-bottom: 10px solid rgba(250,249,245,.55); }
+[data-slide="17"] .t17-wire { overflow: visible; }
+[data-slide="17"] .t17-link { overflow: hidden; }
+
+/* One dot loops the cycle (slowed to 2.8 s): down the setpoints wire into the twin, which flashes, then up the
+   feedback wire into the PLC, which flashes. The path is the wires' rectangle (x 41 and 295, y 0..232; legs end
+   at 23.87 / 50 / 73.87 % of 972 px); it hides while it crosses a node. ?static: mid-way down the setpoints. */
+[data-slide="17"] .t17-loop {
+  position: absolute; left: 0; top: 0; z-index: 1; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 3px rgba(217,255,92,.18), 0 0 14px rgba(217,255,92,.55);
+  offset-path: path("M41 0 V232 H295 V0 Z"); offset-rotate: 0deg; offset-distance: 12%;
+  pointer-events: none;
+}
+[data-slide="17"].is-active .t17-loop { animation: t17-loop 2.8s linear infinite; }
+@keyframes t17-loop {
+  0%   { offset-distance: 0%;     opacity: 0; }
+  5%   { opacity: 1; }
+  40%  { offset-distance: 23.87%; opacity: 1; }
+  43%  { opacity: 0; }
+  50%  { offset-distance: 50%;    opacity: 0; }
+  55%  { opacity: 1; }
+  90%  { offset-distance: 73.87%; opacity: 1; }
+  93%  { opacity: 0; }
+  100% { offset-distance: 100%;   opacity: 0; }
+}
+[data-slide="17"] .t17-node { position: relative; }
+[data-slide="17"] .t17-node::after {
+  content: ""; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none;
+  border: 2px solid var(--lime); box-shadow: 0 0 18px rgba(217,255,92,.25); opacity: 0;
+}
+[data-slide="17"].is-active .t17-node--twin::after { animation: t17-flash-twin 2.8s linear infinite; }
+[data-slide="17"].is-active .t17-node:not(.t17-node--twin)::after { animation: t17-flash-plc 2.8s linear infinite; }
+@keyframes t17-flash-twin { 0%, 39% { opacity: 0; } 42% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes t17-flash-plc  { 0% { opacity: .7; } 8%, 89% { opacity: 0; } 92% { opacity: 1; } 100% { opacity: .7; } }
+[data-slide="17"] .t17-wire__lbl {
+  position: absolute; top: 50%; width: 18px;
+  font: 500 16px/18px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+  color: rgba(250,249,245,.62); writing-mode: vertical-rl;
+}
+[data-slide="17"] .t17-wire--down .t17-wire__lbl { right: 18px; translate: 0 -50%; }
+[data-slide="17"] .t17-wire--up .t17-wire__lbl { left: 18px; translate: 0 -50%; rotate: 180deg; }
+
+[data-slide="17"] .t17-cycle {
+  position: absolute; left: 64px; right: 64px; top: 50%; translate: 0 -50%;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+/* the odometer's window is 1lh + .4em by default: at this tight line-height a rolling digit would reach the
+   caption, so the window is cut to 1lh + .24em (the digits still clear its faded edges) */
+[data-slide="17"] .t17-cycle__num .roll { --roll-h: calc(1lh + .24em); }
+[data-slide="17"] .t17-cycle__num .roll__col { margin-block: -.12em; }
+[data-slide="17"] .t17-cycle__num {
+  font: 800 112px/.85 var(--f-display); letter-spacing: -.04em; color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+[data-slide="17"] .t17-cycle__num small { font-size: 36px; letter-spacing: -.01em; margin-left: 6px; }
+[data-slide="17"] .t17-cycle__cap {
+  font: 500 16px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(250,249,245,.62);
+}
+
+[data-slide="17"] .t17-live { align-self: flex-start; margin-top: 20px; }
+[data-slide="17"] .t17-live .chip__val { min-width: 6.6ch; justify-items: end; }
+
+[data-slide="17"] .t17-stats {
+  margin-top: auto; padding-top: 28px; border-top: 1px solid rgba(250,249,245,.16);
+  display: flex; flex-direction: column; gap: 26px;
+}
+[data-slide="17"] .t17-stat { display: flex; flex-direction: column; gap: 8px; }
+[data-slide="17"] .t17-stat__num {
+  font: 800 64px/.9 var(--f-display); letter-spacing: -.035em; color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+[data-slide="17"] .t17-stat__num small {
+  font: 600 28px/1 var(--f-text); letter-spacing: 0; color: rgba(250,249,245,.72); margin: 0 2px 0 6px;
+}
+[data-slide="17"] .t17-stat__sep { font-weight: 400; color: rgba(250,249,245,.32); margin: 0 12px 0 8px; }
+[data-slide="17"] .t17-stat__cap { font: 400 22px/1.25 var(--f-text); color: rgba(250,249,245,.66); }
+
+/* ---------- entrance ---------- */
+[data-slide="17"].is-active .t17-stage { animation: t17-rise .9s var(--ease-out) backwards; }
+[data-slide="17"].is-active .t17-bridge { animation: t17-rise .9s var(--ease-out) .08s backwards; }
+[data-slide="17"].is-active .t17-head { animation: t17-fade .7s var(--ease-out) backwards; }
+@keyframes t17-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes t17-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="17"].is-active .t17-loop,
+  [data-slide="17"].is-active .t17-node::after,
+  [data-slide="17"].is-active .t17-hs__dot::after { animation: none; }
+}

@@ -1,0 +1,25 @@
+/* 91 Sample: lane flow. Headline + two live chips on top, three lanes below. */
+
+[data-slide="91"] .s91-head {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    top: 72px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+[data-slide="91"] .s91-chips {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    padding-top: 4px;
+}
+[data-slide="91"] .s91-lanes {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    top: 236px;
+    --lane-h: 224px;
+}

@@ -1,0 +1,385 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/geist-mono-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #2b2b2d;
+    }
+    .ce-cam {
+      position: absolute;
+      inset: 0;
+      will-change: transform;
+    }
+    .ce-cam > video,
+    .ce-cam > img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+    }
+    /* detector geometry, in px of the 2560 x 1440 camera frame (rides with the camera) */
+    .ce-geo {
+      position: absolute;
+      inset: 0;
+    }
+    .ce-geo svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .ce-dim {
+      fill: #0c0c0d;
+      fill-opacity: 0.45;
+    }
+    .ce-marks {
+      filter: drop-shadow(0 0 3px rgba(12, 12, 13, 0.6));
+    }
+    .ce-mask {
+      fill: #d9ff5c;
+      fill-opacity: 0.3;
+    }
+    .ce-maskline {
+      fill: none;
+      stroke: #d9ff5c;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+    }
+    .ce-box path {
+      fill: none;
+      stroke: #faf9f5;
+      stroke-linecap: square;
+    }
+    .ce-yaw {
+      fill: none;
+      stroke: #faf9f5;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+    }
+    .ce-head {
+      fill: #faf9f5;
+    }
+    .ce-pick {
+      fill: none;
+      stroke: #faf9f5;
+    }
+    .ce-pickdot {
+      fill: #d9ff5c;
+    }
+    /* screen-space labels, centred on the part (the square crop keeps x 378..1542) */
+    .ce-ov {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .ce-at {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
+    .ce-c {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+    .ce-c.is-above {
+      transform: translate(-50%, -100%);
+    }
+    .ce-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: #d9ff5c;
+      color: #0c0c0d;
+      font-family: "Geist Mono", monospace;
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+    }
+    .ce-pill em {
+      font-style: normal;
+      font-weight: 500;
+    }
+    .ce-pose {
+      display: inline-flex;
+      align-items: center;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: rgba(12, 12, 13, 0.78);
+      color: #faf9f5;
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+    }
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+      padding: 0 9px 0 26px;
+      border-radius: 999px;
+      background: #faf9f5;
+      box-shadow: inset 0 0 0 2.4px rgba(12, 12, 13, 0.26), 0 18px 40px -26px rgba(12, 12, 13, 0.6);
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1;
+      color: #0c0c0d;
+      white-space: nowrap;
+    }
+    .chip__dot {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1f9d57;
+    }
+    .chip.is-warn .chip__dot {
+      width: 20px;
+      height: 18px;
+      border-radius: 0;
+      background: #e3a008;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    }
+    .chip.is-alarm .chip__dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: #d2263b;
+      transform: rotate(45deg);
+    }
+    .chip__ns,
+    .chip__eq {
+      color: #5f5e59;
+      font-weight: 400;
+    }
+    .chip__eq {
+      margin-left: -4px;
+    }
+    .chip__val {
+      display: inline-grid;
+      place-items: center;
+      height: 50px;
+      padding: 0 21px;
+      border-radius: 999px;
+      background: #0c0c0d;
+      color: #d9ff5c;
+      letter-spacing: 0.02em;
+    }
+    .chip.is-warn .chip__val {
+      background: #e3a008;
+      color: #0c0c0d;
+    }
+    .chip.is-alarm .chip__val {
+      background: #d2263b;
+      color: #faf9f5;
+    }
+  </style>
+
+  <div id="root" data-composition-id="camera-eye" data-width="1920" data-height="1080">
+    <!-- ===== part 1: ok box (0 - 8.0 s): rides in, capture at 1.6 s ===== -->
+    <div class="ce-cam" data-layout-allow-overflow id="ce-c-ok" style="z-index: 1">
+      <video id="ce-ok" class="clip" src="assets/footage/ce-ok.mp4" data-start="0" data-duration="1.6"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <img id="ce-ok-cap" class="clip" src="assets/stills/ai/cam_clean_ok_box_2x.png" alt=""
+        data-start="1.6" data-duration="6.4" data-track-index="0" />
+      <div class="ce-geo clip" id="ce-ok-geo" data-start="1.6" data-duration="6.4" data-track-index="1">
+        <svg viewBox="0 0 2560 1440">
+          <path class="ce-dim" id="ce-ok-dim" fill-rule="evenodd" />
+          <g class="ce-marks">
+            <path class="ce-mask" id="ce-ok-mask" />
+            <path class="ce-maskline" id="ce-ok-maskline" pathLength="1" />
+            <g class="ce-box" id="ce-ok-box"><path /><path /><path /><path /></g>
+            <path class="ce-yaw" id="ce-ok-yaw" pathLength="1" />
+            <path class="ce-head" id="ce-ok-head" />
+            <circle class="ce-pick" id="ce-ok-pick" />
+            <circle class="ce-pickdot" id="ce-ok-dot" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="ce-ov clip" id="ce-ok-ov" data-start="1.6" data-duration="6.4" data-track-index="2" style="z-index: 31">
+      <div class="ce-at" id="ce-ok-a1"><div class="ce-c is-above"><span class="ce-pill" id="ce-ok-cls"></span></div></div>
+      <div class="ce-at" id="ce-ok-a2"><div class="ce-c"><span class="ce-pose" id="ce-ok-pose"></span></div></div>
+      <div class="ce-at" id="ce-ok-a3"><div class="ce-c"><div class="chip" id="ce-ok-verdict"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>stDecision.eQuality</span><span class="chip__eq">=</span><span class="chip__val"></span></div></div></div>
+    </div>
+
+    <!-- ===== part 2: rework jar (8.0 - 14.4 s): starts on its capture frame ===== -->
+    <div class="ce-cam" data-layout-allow-overflow id="ce-c-rework" style="z-index: 2">
+      <img id="ce-rework-cap" class="clip" src="assets/stills/ai/cam_clean_rework_jar_2x.png" alt=""
+        data-start="8" data-duration="6.4" data-track-index="0" />
+      <div class="ce-geo clip" id="ce-rework-geo" data-start="8" data-duration="6.4" data-track-index="1">
+        <svg viewBox="0 0 2560 1440">
+          <path class="ce-dim" id="ce-rework-dim" fill-rule="evenodd" />
+          <g class="ce-marks">
+            <path class="ce-mask" id="ce-rework-mask" />
+            <path class="ce-maskline" id="ce-rework-maskline" pathLength="1" />
+            <g class="ce-box" id="ce-rework-box"><path /><path /><path /><path /></g>
+            <path class="ce-yaw" id="ce-rework-yaw" pathLength="1" />
+            <path class="ce-head" id="ce-rework-head" />
+            <circle class="ce-pick" id="ce-rework-pick" />
+            <circle class="ce-pickdot" id="ce-rework-dot" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="ce-ov clip" id="ce-rework-ov" data-start="8" data-duration="6.4" data-track-index="2" style="z-index: 32">
+      <div class="ce-at" id="ce-rework-a1"><div class="ce-c is-above"><span class="ce-pill" id="ce-rework-cls"></span></div></div>
+      <div class="ce-at" id="ce-rework-a2"><div class="ce-c"><span class="ce-pose" id="ce-rework-pose"></span></div></div>
+      <div class="ce-at" id="ce-rework-a3"><div class="ce-c"><div class="chip" id="ce-rework-verdict"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>stDecision.eQuality</span><span class="chip__eq">=</span><span class="chip__val"></span></div></div></div>
+    </div>
+
+    <!-- ===== part 3: scrap can (14.4 - 20.8 s): starts on its capture frame ===== -->
+    <div class="ce-cam" data-layout-allow-overflow id="ce-c-scrap" style="z-index: 3">
+      <img id="ce-scrap-cap" class="clip" src="assets/stills/ai/cam_clean_scrap_can_2x.png" alt=""
+        data-start="14.4" data-duration="6.4" data-track-index="0" />
+      <div class="ce-geo clip" id="ce-scrap-geo" data-start="14.4" data-duration="6.4" data-track-index="1">
+        <svg viewBox="0 0 2560 1440">
+          <path class="ce-dim" id="ce-scrap-dim" fill-rule="evenodd" />
+          <g class="ce-marks">
+            <path class="ce-mask" id="ce-scrap-mask" />
+            <path class="ce-maskline" id="ce-scrap-maskline" pathLength="1" />
+            <g class="ce-box" id="ce-scrap-box"><path /><path /><path /><path /></g>
+            <path class="ce-yaw" id="ce-scrap-yaw" pathLength="1" />
+            <path class="ce-head" id="ce-scrap-head" />
+            <circle class="ce-pick" id="ce-scrap-pick" />
+            <circle class="ce-pickdot" id="ce-scrap-dot" />
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="ce-ov clip" id="ce-scrap-ov" data-start="14.4" data-duration="6.4" data-track-index="2" style="z-index: 33">
+      <div class="ce-at" id="ce-scrap-a1"><div class="ce-c is-above"><span class="ce-pill" id="ce-scrap-cls"></span></div></div>
+      <div class="ce-at" id="ce-scrap-a2"><div class="ce-c"><span class="ce-pose" id="ce-scrap-pose"></span></div></div>
+      <div class="ce-at" id="ce-scrap-a3"><div class="ce-c"><div class="chip" id="ce-scrap-verdict"><i class="chip__dot"></i><span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>stDecision.eQuality</span><span class="chip__eq">=</span><span class="chip__val"></span></div></div></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      /* AI_DATA:BEGIN (written by tools/sync_assets.py) */
+      const AI = {"ok":{"part":"ok_box","label":"probiotic_box","verdict":"Ok","cls":0,"conf":0.97,"mask":[[1277,660],[1260,660],[1251,664],[1224,668],[1223,670],[1216,670],[1215,672],[1194,676],[1193,678],[1156,684],[1155,686],[1136,690],[1135,692],[1112,694],[1105,698],[1090,700],[1079,706],[1044,710],[1037,714],[1030,714],[1025,718],[1016,718],[1006,722],[1006,747],[1008,748],[1008,755],[1012,760],[1016,785],[1022,796],[1024,815],[1030,828],[1032,843],[1034,844],[1038,863],[1040,864],[1040,871],[1046,884],[1048,907],[1054,916],[1056,931],[1062,942],[1062,949],[1064,950],[1064,957],[1070,970],[1072,983],[1078,990],[1078,993],[1090,1003],[1099,1005],[1112,1013],[1133,1013],[1142,1007],[1155,1005],[1158,1001],[1163,1001],[1170,997],[1177,997],[1190,989],[1217,981],[1226,975],[1239,973],[1248,967],[1259,965],[1264,961],[1277,959],[1292,951],[1299,951],[1310,945],[1327,941],[1347,929],[1347,914],[1341,899],[1339,880],[1335,873],[1333,856],[1331,855],[1331,848],[1325,833],[1325,824],[1323,823],[1323,814],[1317,799],[1315,782],[1309,769],[1309,762],[1303,747],[1299,724],[1293,711],[1293,702],[1291,701],[1291,692],[1285,677],[1285,670]],"box":[1006,659,1348,1015],"pick":[1203,837],"yaw_tip":[1336,794],"pose":{"x":240.73646283665244,"y":-45.76214875038954,"theta_deg":15.25},"pid":11,"window":[678,80,1958,1360],"crop":[971,623,413,429],"crop_match":1.0},"rework":{"part":"rework_jar","label":"vitamin_jar","verdict":"Rework","cls":1,"conf":0.94,"mask":[[1361,636],[1355,631],[1353,626],[1350,626],[1341,618],[1332,616],[1313,606],[1272,606],[1271,608],[1242,608],[1241,610],[1234,610],[1218,618],[1202,634],[1198,642],[1198,687],[1220,711],[1223,711],[1230,717],[1311,717],[1318,711],[1341,701],[1359,685],[1365,673],[1365,644]],"box":[1198,605,1366,716],"pick":[1323,658],"yaw_tip":[1458,660],"pose":{"x":280.4226687659982,"y":23.39221292573177,"theta_deg":0.0},"pid":12,"window":[678,80,1958,1360],"crop":[1180,593,204,136],"crop_match":1.0},"scrap":{"part":"scrap_can","label":"coffee_can","verdict":"Scrap","cls":2,"conf":0.89,"mask":[[1168,746],[1168,751],[1164,756],[1164,811],[1192,839],[1212,849],[1247,853],[1248,855],[1265,855],[1266,857],[1273,857],[1278,861],[1285,861],[1294,865],[1325,865],[1326,863],[1333,863],[1355,851],[1373,829],[1373,824],[1381,809],[1381,800],[1383,799],[1383,764],[1381,763],[1379,750],[1373,743],[1371,736],[1347,712],[1342,712],[1333,706],[1210,706],[1207,710],[1196,714],[1176,734],[1176,737]],"box":[1164,705,1384,865],"pick":[1320,785],"yaw_tip":[1320,942],"pose":{"x":277.4113066824075,"y":-25.23229820401491,"theta_deg":-90.0},"pid":40,"window":[678,80,1958,1360],"crop":[1141,689,267,194],"crop_match":1.0}};
+      /* AI_DATA:END */
+      const W = 1920, H = 1080, K = 0.75;        // camera frame px (2560 x 1440) -> stage px
+      const CLS = ["BOX", "JAR", "CAN"];
+      const LEVEL = { Ok: "is-ok", Rework: "is-warn", Scrap: "is-alarm" };
+      const S = 1.5;                              // hold zoom, capped: the clips are 2560 x 1440
+      // [part, part start, capture offset]: part 1 rides in (its clip), parts 2 and 3 start on their capture frame
+      const PARTS = [["ok", 0, 1.6], ["rework", 8.0, 0], ["scrap", 14.4, 0]];
+      const tl = gsap.timeline({ paused: true });
+      const seen = new Set();
+      function tw(target, from, to, at) {
+        const els = gsap.utils.toArray(target);
+        const first = els.every((e) => !seen.has(e));
+        els.forEach((e) => seen.add(e));
+        tl.fromTo(els, from, Object.assign({ immediateRender: first }, to), at);
+      }
+      function cam(s, cx, cy) {
+        const hx = W / 2 / s, hy = H / 2 / s;
+        cx = Math.min(Math.max(cx, hx), W - hx);
+        cy = Math.min(Math.max(cy, hy), H - hy);
+        return { scale: s, x: W / 2 - s * cx, y: H / 2 - s * cy, transformOrigin: "0px 0px" };
+      }
+      const $ = (id) => document.getElementById(id);
+      const pathOf = (pts) => "M" + pts.map((p) => p[0] + " " + p[1]).join("L") + "Z";
+      const put = (el, x, y) => { el.style.left = x + "px"; el.style.top = y + "px"; };
+
+      PARTS.forEach(([q, o, cOff]) => {
+        const a = AI[q];
+        if (!a) return;
+        const c = o + cOff;                        // the capture moment
+        const [bx0, by0, bx1, by1] = a.box;
+        const [px, py] = a.pick;
+        const hold = cam(S, ((bx0 + bx1) / 2) * K, ((by0 + by1) / 2) * K);   // the part in the middle of the frame
+        const scr = (p) => [hold.x + hold.scale * K * p[0], hold.y + hold.scale * K * p[1]];
+        const u = 1 / (K * S);                      // one screen px in frame px at the hold
+
+        // ---- geometry (frame px) ----
+        const [w0, w1, w2, w3] = a.window;
+        $(`ce-${q}-dim`).setAttribute("d", `M-400 -400H2960V1840H-400Z M${w0} ${w1}V${w3}H${w2}V${w1}Z`);
+        $(`ce-${q}-mask`).setAttribute("d", pathOf(a.mask));
+        $(`ce-${q}-maskline`).setAttribute("d", pathOf(a.mask));
+        $(`ce-${q}-maskline`).style.strokeWidth = 3 * u;
+        const L = 26 * u, g = 8 * u;
+        const X0 = bx0 - g, Y0 = by0 - g, X1 = bx1 + g, Y1 = by1 + g;
+        const corners = [`M${X0} ${Y0 + L}V${Y0}H${X0 + L}`, `M${X1 - L} ${Y0}H${X1}V${Y0 + L}`,
+          `M${X1} ${Y1 - L}V${Y1}H${X1 - L}`, `M${X0 + L} ${Y1}H${X0}V${Y1 - L}`];
+        $(`ce-${q}-box`).querySelectorAll("path").forEach((p, i) => { p.setAttribute("d", corners[i]); p.style.strokeWidth = 3.4 * u; });
+        const [tx, ty] = a.yaw_tip;
+        const ang = Math.atan2(ty - py, tx - px), hl = 22 * u, hw = 13 * u;
+        const bxp = tx - Math.cos(ang) * hl, byp = ty - Math.sin(ang) * hl;
+        $(`ce-${q}-yaw`).setAttribute("d", `M${px} ${py}L${bxp} ${byp}`);
+        $(`ce-${q}-yaw`).style.strokeWidth = 4 * u;
+        $(`ce-${q}-head`).setAttribute("d",
+          `M${tx} ${ty}L${bxp - Math.sin(ang) * hw} ${byp + Math.cos(ang) * hw}L${bxp + Math.sin(ang) * hw} ${byp - Math.cos(ang) * hw}Z`);
+        [["pick", 17, 3.4], ["dot", 6, 0]].forEach(([n, r, w]) => {
+          const el = $(`ce-${q}-${n}`);
+          el.setAttribute("cx", px); el.setAttribute("cy", py); el.setAttribute("r", r * u);
+          if (w) el.style.strokeWidth = w * u;
+        });
+
+        // ---- labels, centred on the part ----
+        const top = scr([(X0 + X1) / 2, Y0]), bot = scr([(X0 + X1) / 2, Y1]);
+        put($(`ce-${q}-a1`), top[0], top[1] - 16);
+        // the pose label sits under the box, or under the yaw arrow's tip when the arrow points below the box (|θ| ≈ 90°)
+        const tipS = scr(a.yaw_tip), under = Math.max(bot[1] + 18, tipS[1] + 16);
+        put($(`ce-${q}-a2`), bot[0], under);
+        put($(`ce-${q}-a3`), bot[0], under + 46 + 16);
+        $(`ce-${q}-cls`).innerHTML = `${CLS[a.cls]} <em>${a.conf.toFixed(2)}</em>`;
+        const f = (v) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+        // the pose as the PLC received it (GVL_Bridge.stVision: x, y, theta; FB_PickSequence uses theta for every part)
+        $(`ce-${q}-pose`).textContent = `x ${f(a.pose.x)}  y ${f(a.pose.y)} mm  θ ${f(a.pose.theta_deg)}°`;
+        const v = $(`ce-${q}-verdict`);
+        v.classList.add(LEVEL[a.verdict] || "is-ok");
+        v.querySelector(".chip__val").textContent = a.verdict;
+
+        // ---- timeline ----
+        const id = (s) => `#ce-${q}-${s}`;
+        // arrive: the cut lands slightly wide and settles (continues the previous pull-out)
+        tw(`#ce-c-${q}`, cam(1.06, 960, 540), Object.assign(cam(1.0, 960, 540), { duration: 0.7, ease: "expo.out" }), o);
+        // capture: everything outside the detector window dims, the camera pushes onto the part
+        tw(id("dim"), { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power2.out" }, c + 0.05);
+        tw(`#ce-c-${q}`, cam(1.0, 960, 540), Object.assign({}, hold, { duration: 1.0, ease: "power3.inOut" }), c + 0.4);
+        // YOLOE: mask, box, class + confidence
+        tw(id("mask"), { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, c + 1.25);
+        tw(id("maskline"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, c + 1.2);
+        tw(id("box"), { opacity: 0, scale: 1.12, svgOrigin: `${(bx0 + bx1) / 2} ${(by0 + by1) / 2}` },
+          { opacity: 1, scale: 1, duration: 0.55, ease: "expo.out" }, c + 1.6);
+        tw(id("cls"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, c + 1.7);
+        // pick point and yaw: the pose the PLC receives
+        tw(id("pick"), { scale: 0, svgOrigin: `${px} ${py}` }, { scale: 1, duration: 0.45, ease: "back.out(1.6)" }, c + 2.2);
+        tw(id("dot"), { scale: 0, svgOrigin: `${px} ${py}` }, { scale: 1, duration: 0.35, ease: "expo.out" }, c + 2.25);
+        tw(id("yaw"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, c + 2.35);
+        tw(id("head"), { opacity: 0 }, { opacity: 1, duration: 0.2 }, c + 2.7);
+        tw(id("pose"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, c + 2.45);
+        // THX-02 judges the crop: the fill clears so the stain or burn shows, then the verdict
+        tw(id("mask"), { opacity: 1 }, { opacity: 0, duration: 0.5, ease: "power1.inOut" }, c + 2.7);
+        tw(id("verdict"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, c + 3.3);
+        // leave: overlays clear, the camera pulls out into the cut
+        tw([id("maskline"), id("box"), id("pick"), id("dot"), id("yaw"), id("head"), id("dim"), id("cls"), id("pose"), id("verdict")],
+          { opacity: 1 }, { opacity: 0, duration: 0.25, ease: "power1.in" }, c + 5.85);
+        tw(`#ce-c-${q}`, hold, Object.assign(cam(1.18, px * K, py * K), { duration: 0.5, ease: "power3.in" }), c + 5.9);
+      });
+
+      window.__timelines["camera-eye"] = tl;
+    })();
+  </script>
+</template>

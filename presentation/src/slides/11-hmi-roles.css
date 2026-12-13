@@ -1,0 +1,462 @@
+/* 11 HMI: Roles. A rights ladder: the floor is the base rung (everyone), each role adds one slab that runs on
+   under every higher role, so a column read from the top down lists all of that role's rights. The role
+   figures stand on their own step. On the left, the System page login (a crop of assets/hmi/system.png).
+   Geometry (stage px): title 96,72 · login panel 96..616 x 196..922 · floor 96..1824 x 932..996 ·
+   stairs 640..1824 x 176..922: slabs 76 high, 10 apart (tops at 846 / 760 / 674), columns 290 / 420 / 474.
+   Figures share one scale (560 px for the 1200 px renders); each stands 4 px into its slab's top edge.
+   Steps: step k first logs role k in on the keypad crop (JS: selector press, four key taps, dots, Log in),
+   then role k lights (slab fill, keys, figure, name) through .s11-role.is-lit, set by the JS. */
+
+[data-slide="11"] .s11-title {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  margin: 0;
+  white-space: nowrap;
+}
+[data-slide="11"] .s11-title .ln { padding-bottom: .18em; margin-bottom: -.18em; }
+[data-slide="11"] .s11-badge { position: absolute; left: 724px; top: 88px; }
+
+/* ---------- keys: the HMI buttons a role may press ---------- */
+[data-slide="11"] .s11-key {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--slide-bg);
+  box-shadow: inset 0 0 0 1px rgba(12, 12, 13, .06), inset 0 -2px 0 rgba(12, 12, 13, .07);
+  font-family: var(--f-text);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -.005em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- the floor: the base rung ---------- */
+[data-slide="11"] .s11-floor {
+  position: absolute;
+  left: 96px;
+  top: 932px;
+  width: 1728px;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 28px 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -26px rgba(12, 12, 13, .5);
+}
+[data-slide="11"] .s11-floor__who {
+  margin-right: 12px;
+  font-family: var(--f-mono);
+  font-size: var(--fs-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+[data-slide="11"] .s11-floor .s11-key { height: 44px; }
+[data-slide="11"] .s11-st {
+  margin: 0 0 0 auto;
+  font-family: var(--f-mono);
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+[data-slide="11"] .s11-st code { font-family: inherit; font-weight: 500; color: var(--ink); }
+
+/* ---------- the stairs ---------- */
+[data-slide="11"] .s11-stairs {
+  position: absolute;
+  left: 640px;
+  top: 176px;
+  width: 1184px;
+  height: 746px;
+}
+
+/* per role: the slab's left edge and top (stairs px), the figure's box, the name's offset to the column */
+[data-slide="11"] .s11-role--op { --sx: 0px;   --sy: 670px; }
+[data-slide="11"] .s11-role--mt { --sx: 290px; --sy: 584px; }
+[data-slide="11"] .s11-role--en { --sx: 710px; --sy: 498px; }
+[data-slide="11"] .s11-role--op .s11-who { left: -12px; top: 130px; width: 314px; }
+[data-slide="11"] .s11-role--mt .s11-who { left: 281px; top: 44px;  width: 439px; }
+[data-slide="11"] .s11-role--en .s11-who { left: 730px; top: -42px; width: 435px; }
+[data-slide="11"] .s11-role--op .s11-name { left: 12px; }
+[data-slide="11"] .s11-role--mt .s11-name { left: 9px; }
+[data-slide="11"] .s11-role--en .s11-name { left: -20px; }
+
+[data-slide="11"] .s11-slab {
+  position: absolute;
+  left: var(--sx);
+  right: 0;
+  top: var(--sy);
+  height: 76px;
+  box-sizing: border-box;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--r-md);
+}
+/* two layers, so a step only fades opacity: the paper fill (lit) and the dashed outline (not yet) */
+[data-slide="11"] .s11-slab::before,
+[data-slide="11"] .s11-slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: opacity .55s var(--ease-out);
+}
+[data-slide="11"] .s11-slab::before {
+  background: var(--paper);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -26px rgba(12, 12, 13, .5);
+  opacity: 0;
+}
+[data-slide="11"] .s11-slab::after {
+  box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .16);
+  background:
+    repeating-linear-gradient(135deg, rgba(12, 12, 13, .035) 0 10px, transparent 10px 20px);
+}
+[data-slide="11"] .s11-role.is-lit .s11-slab::before { opacity: 1; }
+[data-slide="11"] .s11-role.is-lit .s11-slab::after { opacity: 0; }
+
+/* the "+": what this role adds. Lit: lime disc, ink cross. Not yet: an outlined disc on top that fades out. */
+[data-slide="11"] .s11-plus {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 16px 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 3px 16px no-repeat,
+    var(--lime);
+  box-shadow: inset 0 0 0 1.5px rgba(12, 12, 13, .12);
+}
+[data-slide="11"] .s11-plus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    linear-gradient(rgba(12, 12, 13, .35), rgba(12, 12, 13, .35)) center / 16px 3px no-repeat,
+    linear-gradient(rgba(12, 12, 13, .35), rgba(12, 12, 13, .35)) center / 3px 16px no-repeat,
+    var(--slide-bg);
+  box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .22);
+  transition: opacity .4s var(--ease-out);
+}
+[data-slide="11"] .s11-role.is-lit .s11-plus::after { opacity: 0; }
+
+/* keys appear one by one when the role lights */
+[data-slide="11"] .s11-slab .s11-key {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity .35s var(--ease-out) calc(.18s + var(--i, 0) * .06s),
+    transform .6s var(--ease-snap) calc(.18s + var(--i, 0) * .06s);
+}
+[data-slide="11"] .s11-role.is-lit .s11-slab .s11-key { opacity: 1; transform: none; }
+
+/* the figure, its contact shadow and its name */
+[data-slide="11"] .s11-who {
+  position: absolute;
+  z-index: 2;
+  height: 560px;
+}
+/* the engine's .tilt (at most 3 degrees here) on a wrapper, so the figure keeps its own transform; it pivots on
+   the feet, which stay on the slab, and the contact shadow does not lean */
+[data-slide="11"] .s11-tilt {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 97%;
+}
+[data-slide="11"] .s11-fig {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: 50% 100%;
+  transform-origin: 50% 97%;
+  opacity: .13;
+  transform: scale(.97);
+  transition: opacity .6s var(--ease-out), transform .8s var(--ease-out);
+}
+[data-slide="11"] .s11-shadow {
+  position: absolute;
+  left: 6%;
+  right: 4%;
+  bottom: 8px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .32), rgba(12, 12, 13, 0));
+  opacity: 0;
+  transform: scaleX(.7);
+  transition: opacity .6s var(--ease-out), transform .8s var(--ease-out);
+}
+[data-slide="11"] .s11-name {
+  position: absolute;
+  top: -34px;
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: .28;
+  transition: opacity .5s var(--ease-out);
+}
+[data-slide="11"] .s11-role.is-lit .s11-fig { opacity: 1; transform: none; }
+[data-slide="11"] .s11-role.is-lit .s11-shadow { opacity: 1; transform: none; }
+[data-slide="11"] .s11-role.is-lit .s11-name { opacity: 1; }
+[data-slide="11"] .s11-role:not(.is-lit) .s11-who { pointer-events: none; }
+
+/* hover a role: its rights stay (its slab, the lower slabs, the floor), everything else steps back */
+[data-slide="11"] .s11-role .s11-who { cursor: default; }
+[data-slide="11"] .s11-role.is-lit .s11-who:hover .s11-fig { transform: translateY(-6px); }
+[data-slide="11"] .s11-role > * { transition: opacity .35s var(--ease-out); }
+[data-slide="11"] .s11-stairs:has(.s11-role--op.is-lit .s11-who:hover) :is(.s11-role--mt, .s11-role--en) > *,
+[data-slide="11"] .s11-stairs:has(.s11-role--mt.is-lit .s11-who:hover) .s11-role--en > *,
+[data-slide="11"] .s11-stairs:has(.s11-role--mt.is-lit .s11-who:hover) .s11-role--op > .s11-who,
+[data-slide="11"] .s11-stairs:has(.s11-role--en.is-lit .s11-who:hover) :is(.s11-role--op, .s11-role--mt) > .s11-who {
+  opacity: .2;
+}
+
+/* ---------- the login panel ---------- */
+[data-slide="11"] .s11-pad {
+  position: absolute;
+  left: 96px;
+  top: 196px;
+  width: 520px;
+  height: 726px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 24px 28px 26px;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+}
+[data-slide="11"] .s11-pad__head { display: block; line-height: 24px; }
+
+[data-slide="11"] .s11-bezel {
+  margin-top: 16px;
+  padding: 8px;
+  border-radius: 26px;           /* the screen's 18 + the 8 px bezel */
+  background: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(250, 249, 245, .10), 0 2px 4px rgba(12, 12, 13, .08), 0 30px 50px -32px rgba(12, 12, 13, .55);
+}
+/* the crop: --cx/--cy/--cw/--ch are the crop rectangle in percent of the full screenshot (16:9), set by the
+   JS from MAP.crop */
+[data-slide="11"] .s11-crop {
+  --crop-w: 448px;
+  position: relative;
+  width: var(--crop-w);
+  height: calc(var(--crop-w) * var(--ch) * 9 / (var(--cw) * 16));
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: #F2F3F5;
+}
+[data-slide="11"] .s11-crop > img {
+  position: absolute;
+  left: calc(-100% * var(--cx) / var(--cw));
+  top: calc(-100% * var(--cy) / var(--ch));
+  width: calc(100% * 100 / var(--cw));
+  height: calc(100% * 100 / var(--ch));
+  max-width: none;
+  max-height: none;
+  display: block;
+}
+/* the second capture, clipped by the JS to the Operator pill: shown while another role is selected */
+[data-slide="11"] .s11-crop > .s11-alt { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+[data-slide="11"] .s11-crop > .s11-alt.is-on { opacity: 1; }
+/* marks on the screenshot, placed by the JS in percent of the crop (from MAP) */
+[data-slide="11"] :is(.s11-sel, .s11-pin, .s11-hit, .s11-dots) { position: absolute; box-sizing: border-box; }
+
+/* the role on the selector: lime under the label, an ink ring */
+[data-slide="11"] .s11-sel {
+  border-radius: 999px;
+  background: rgba(217, 255, 92, .55);
+  box-shadow: 0 0 0 2.5px var(--ink);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+[data-slide="11"] .s11-sel.is-sel { opacity: 1; }
+
+[data-slide="11"] .s11-pin,
+[data-slide="11"] .s11-how b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink);
+}
+[data-slide="11"] .s11-pin { z-index: 3; margin: -19px 0 0 -19px; pointer-events: none; }   /* just outside the control's top-left corner */
+
+/* live hit areas over the real controls; a press = a short lime flash that shrinks back, plus a ripple */
+[data-slide="11"] .s11-hit {
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-slide="11"] .s11-hit[data-t="role"] { border-radius: 999px; }
+[data-slide="11"] .s11-hit:hover { box-shadow: inset 0 0 0 2px rgba(12, 12, 13, .38); }
+[data-slide="11"] .s11-hit:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+[data-slide="11"] .s11-fx,
+[data-slide="11"] .s11-rip {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+[data-slide="11"] .s11-fx {
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--lime);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  mix-blend-mode: multiply;
+}
+[data-slide="11"] .s11-rip {
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(12, 12, 13, .45);
+}
+
+/* the "PIN digits typed" value, drawn over as four dots (the count only, never the digits) */
+[data-slide="11"] .s11-dots {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #fff;
+  pointer-events: none;
+}
+[data-slide="11"] .s11-dots i {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #3A3B40;
+  transition: opacity .15s ease;
+}
+[data-slide="11"] .s11-dots i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #2B2B2D;
+  transform: scale(0);
+  transition: transform .22s var(--ease-snap);
+}
+[data-slide="11"] .s11-dots[data-n="1"] i:nth-child(-n+1)::after,
+[data-slide="11"] .s11-dots[data-n="2"] i:nth-child(-n+2)::after,
+[data-slide="11"] .s11-dots[data-n="3"] i:nth-child(-n+3)::after,
+[data-slide="11"] .s11-dots[data-n="4"] i::after { transform: none; }
+[data-slide="11"] .s11-wrong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-text);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--alarm);
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+[data-slide="11"] .s11-dots.is-wrong i { opacity: 0; }
+[data-slide="11"] .s11-dots.is-wrong .s11-wrong { opacity: 1; }
+
+[data-slide="11"] .s11-how {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 4px 0;
+  padding: 0;
+  list-style: none;
+}
+[data-slide="11"] .s11-how li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--f-text);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--ink);
+}
+[data-slide="11"] .s11-how b { width: 32px; height: 32px; font-size: 17px; }
+[data-slide="11"] .s11-how li + li::before {
+  content: "";
+  width: 36px;
+  height: 2px;
+  margin-right: 6px;
+  border-radius: 1px;
+  background: var(--line-2);
+}
+
+[data-slide="11"] .s11-pad__foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+[data-slide="11"] .s11-auto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 4px;
+}
+[data-slide="11"] .s11-auto .ic { color: var(--ink); }
+
+/* ---------- entrance ---------- */
+[data-slide="11"].is-active .s11-pad { animation: s11-rise .9s var(--ease-out) .12s backwards; }
+[data-slide="11"].is-active .s11-floor { animation: s11-rise .9s var(--ease-out) .2s backwards; }
+[data-slide="11"].is-active .s11-slab { animation: s11-fade .7s var(--ease-out) calc(.3s + var(--n) * .08s) backwards; }
+[data-slide="11"].is-active .s11-who { animation: s11-up .9s var(--ease-out) calc(.36s + var(--n) * .08s) backwards; }
+[data-slide="11"] .s11-role--op { --n: 0; }
+[data-slide="11"] .s11-role--mt { --n: 1; }
+[data-slide="11"] .s11-role--en { --n: 2; }
+@keyframes s11-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes s11-fade { from { opacity: 0; } }
+@keyframes s11-up { from { opacity: 0; transform: translateY(20px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="11"].is-active :is(.s11-pad, .s11-floor, .s11-slab, .s11-who) { animation: none; }
+}

@@ -1,0 +1,905 @@
+{
+ "fault": "estop",
+ "kind": "abort",
+ "cause": {
+  "variable": "GVL_Bridge.xEStopOk",
+  "bad": "FALSE",
+  "good": "TRUE",
+  "how": "scenario fault estop at 58.5 s for 6.0 s (the e2e tests' mechanism: the twin runner's FaultTimeline)"
+ },
+ "hmi_boxes_measured": {
+  "p1_row": "[160, 165 + 43.6 * i, 300, 44], i = 0 Emergency stop pressed, 1 Safety door open, 2 Twin bridge lost",
+  "p3_row_bin_full": [
+   1344,
+   252,
+   250,
+   44
+  ],
+  "p3_row_following_error_warning": [
+   1344,
+   165,
+   300,
+   44
+  ],
+  "advice_row": "[160, 600 + 43.6 * i, 330, 44], i = 0 Release the emergency stop, 1 Close the safety door, 2 Check the twin bridge, 3 Empty the full bin",
+  "advice_from_thx02": [
+   1050,
+   600,
+   240,
+   44
+  ],
+  "advice_from_rule": [
+   1050,
+   644,
+   240,
+   44
+  ],
+  "thx02_confidence_value": [
+   1040,
+   840,
+   260,
+   80
+  ],
+  "ack": [
+   1350,
+   701,
+   255,
+   67
+  ],
+  "clear": [
+   1619,
+   701,
+   255,
+   67
+  ],
+  "abort": [
+   1350,
+   782,
+   255,
+   67
+  ],
+  "empty": [
+   1619,
+   782,
+   255,
+   67
+  ],
+  "reset": [
+   1272,
+   999,
+   199,
+   67
+  ],
+  "start": [
+   1485,
+   999,
+   199,
+   67
+  ],
+  "stop": [
+   1698,
+   999,
+   199,
+   67
+  ],
+  "rail_overview": [
+   12,
+   99,
+   101,
+   87
+  ],
+  "rail_robot": [
+   12,
+   192,
+   101,
+   87
+  ],
+  "rail_alarms": [
+   12,
+   285,
+   101,
+   87
+  ],
+  "rail_system": [
+   12,
+   378,
+   101,
+   87
+  ],
+  "system_role_operator": [
+   178,
+   197,
+   268,
+   66
+  ],
+  "system_role_maintenance": [
+   449,
+   197,
+   268,
+   66
+  ],
+  "system_role_engineer": [
+   719,
+   197,
+   268,
+   66
+  ],
+  "system_keypad_row": [
+   174,
+   415,
+   817,
+   67
+  ],
+  "system_log_in": [
+   615,
+   632,
+   181,
+   67
+  ],
+  "system_log_out": [
+   810,
+   632,
+   181,
+   67
+  ],
+  "note": "fault_variants.py's placeholder BTN['empty'] = [1346, 782, ...] is the Abort button in the new layout; Empty full bins is the right-hand button of the second row"
+ },
+ "clock": "seconds from the recording's first 20 ms bridge cycle (t = 0 of recordings/fault_<fault>.jsonl/.npz)",
+ "recording": "presentation/tools/twin/recordings/fault_estop",
+ "scenario": "presentation/tools/twin/scenarios/fault_estop.yaml",
+ "recovery_s": 31.435,
+ "recovery_note": "eState leaves Execute -> eState back in Execute (OPC UA monitor, 50 ms poll)",
+ "suggested_video_start": 55.5,
+ "steps": [
+  {
+   "event": "execute_first",
+   "t": 4.733,
+   "what": "the cell reaches Execute (Reset + Start over OPC UA by the recorder)"
+  },
+  {
+   "event": "fault",
+   "t": 58.5,
+   "what": "fault injected by the scenario"
+  },
+  {
+   "event": "left_execute",
+   "t": 58.552,
+   "what": "eState leaves Execute (OPC UA monitor)"
+  },
+  {
+   "event": "alarms",
+   "t": 60.076,
+   "what": "operator opens the Alarms page"
+  },
+  {
+   "event": "advice",
+   "t": 58.742,
+   "what": "advice written: Release the emergency stop (THX-02, 0.9707)"
+  },
+  {
+   "event": "fixed",
+   "t": 64.501,
+   "what": "the cause removed (scenario: E-stop released / door closed / bridge back)"
+  },
+  {
+   "event": "login_operator",
+   "t": 69.96,
+   "what": "Log in pressed (Operator, PIN typed before)"
+  },
+  {
+   "event": "ack",
+   "t": 72.416,
+   "what": "Acknowledge all"
+  },
+  {
+   "event": "login_maintenance",
+   "t": 77.249,
+   "what": "Log in pressed (Maintenance)"
+  },
+  {
+   "event": "clear",
+   "t": 79.71,
+   "what": "Clear"
+  },
+  {
+   "event": "reset",
+   "t": 81.49,
+   "what": "Reset"
+  },
+  {
+   "event": "start",
+   "t": 83.268,
+   "what": "Start"
+  },
+  {
+   "event": "execute",
+   "t": 89.987,
+   "what": "back in Execute"
+  }
+ ],
+ "fault_variants_E": {
+  "fault": 3.0,
+  "alarms": 4.576,
+  "advice": 3.242,
+  "fixed": 9.001,
+  "ack": 16.916,
+  "clear": 24.21,
+  "reset": 25.99,
+  "start": 27.768,
+  "execute": 34.487
+ },
+ "fault_variants_E_note": "the same events relative to suggested_video_start (the fault at 3.0 s)",
+ "hmi_captures": [
+  {
+   "n": "0",
+   "file": "assets/shots/fault/estop/0.png",
+   "t": 57.334
+  },
+  {
+   "n": "1",
+   "file": "assets/shots/fault/estop/1.png",
+   "t": 61.038
+  },
+  {
+   "n": "2",
+   "file": "assets/shots/fault/estop/2.png",
+   "t": 73.766
+  },
+  {
+   "n": "3",
+   "file": "assets/shots/fault/estop/3.png",
+   "t": 80.724
+  },
+  {
+   "n": "4",
+   "file": "assets/shots/fault/estop/4.png",
+   "t": 82.503
+  },
+  {
+   "n": "5",
+   "file": "assets/shots/fault/estop/5.png",
+   "t": 90.835
+  }
+ ],
+ "screenshots": [
+  {
+   "name": "0",
+   "file": "assets/shots/fault/estop/0.png",
+   "t": 57.334,
+   "what": "Overview, Execute, before the fault",
+   "eState": "EXECUTE",
+   "newest_alarm": "FollowingErrorWarn",
+   "advice": "None",
+   "advice_source": null,
+   "advice_confidence": null
+  },
+  {
+   "name": "0a",
+   "file": "assets/shots/fault/estop/0a.png",
+   "t": 59.303,
+   "what": "Overview right after the fault",
+   "eState": "ABORTED",
+   "newest_alarm": "EStop",
+   "advice": "ReleaseEStop",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.9707
+  },
+  {
+   "name": "1",
+   "file": "assets/shots/fault/estop/1.png",
+   "t": 61.038,
+   "what": "Alarms page, alarm and advice",
+   "eState": "ABORTED",
+   "newest_alarm": "EStop",
+   "advice": "ReleaseEStop",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.9707
+  },
+  {
+   "name": "1b",
+   "file": "assets/shots/fault/estop/1b.png",
+   "t": 65.461,
+   "what": "Alarms page, the cause removed",
+   "eState": "ABORTED",
+   "newest_alarm": "EStop",
+   "advice": "ReleaseEStop",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.9707
+  },
+  {
+   "name": "1c",
+   "file": "assets/shots/fault/estop/1c.png",
+   "t": 71.12,
+   "what": "System page, Operator logged in",
+   "eState": "ABORTED",
+   "newest_alarm": "EStop",
+   "advice": "ReleaseEStop",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.9707
+  },
+  {
+   "name": "2",
+   "file": "assets/shots/fault/estop/2.png",
+   "t": 73.766,
+   "what": "Alarms page after Acknowledge all",
+   "eState": "ABORTED",
+   "newest_alarm": "EStop",
+   "advice": "ReleaseEStop",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.9707
+  },
+  {
+   "name": "2a",
+   "file": "assets/shots/fault/estop/2a.png",
+   "t": 78.403,
+   "what": "System page, Maintenance logged in",
+   "eState": "ABORTED",
+   "newest_alarm": "EStop",
+   "advice": "ReleaseEStop",
+   "advice_source": "THX-02",
+   "advice_confidence": 0.9707
+  },
+  {
+   "name": "3",
+   "file": "assets/shots/fault/estop/3.png",
+   "t": 80.724,
+   "what": "Alarms page after Clear: Stopped",
+   "eState": "STOPPED",
+   "newest_alarm": "EStop",
+   "advice": "None",
+   "advice_source": null,
+   "advice_confidence": null
+  },
+  {
+   "name": "4",
+   "file": "assets/shots/fault/estop/4.png",
+   "t": 82.503,
+   "what": "Alarms page after Reset: Idle",
+   "eState": "IDLE",
+   "newest_alarm": "EStop",
+   "advice": "None",
+   "advice_source": null,
+   "advice_confidence": null
+  },
+  {
+   "name": "4a",
+   "file": "assets/shots/fault/estop/4a.png",
+   "t": 84.045,
+   "what": "Alarms page after Start: Starting",
+   "eState": "STARTING",
+   "newest_alarm": "EStop",
+   "advice": "None",
+   "advice_source": null,
+   "advice_confidence": null
+  },
+  {
+   "name": "5",
+   "file": "assets/shots/fault/estop/5.png",
+   "t": 90.835,
+   "what": "Overview, back in Execute",
+   "eState": "EXECUTE",
+   "newest_alarm": "EStop",
+   "advice": "None",
+   "advice_source": null,
+   "advice_confidence": null
+  }
+ ],
+ "clicks": [
+  {
+   "t": -8.995,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": -7.963,
+   "target": "log_out",
+   "x": 900,
+   "y": 665
+  },
+  {
+   "t": -7.035,
+   "target": "rail:overview",
+   "x": 62,
+   "y": 140
+  },
+  {
+   "t": 28.03,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 29.059,
+   "target": "role:Operator",
+   "x": 312,
+   "y": 229
+  },
+  {
+   "t": 29.64,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 30.069,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 30.497,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 30.924,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 31.352,
+   "target": "log_in",
+   "x": 705,
+   "y": 665
+  },
+  {
+   "t": 32.28,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 33.209,
+   "target": "ack_all",
+   "x": 1477,
+   "y": 734
+  },
+  {
+   "t": 34.338,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 35.367,
+   "target": "log_out",
+   "x": 900,
+   "y": 665
+  },
+  {
+   "t": 36.296,
+   "target": "rail:overview",
+   "x": 62,
+   "y": 140
+  },
+  {
+   "t": 60.076,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 66.645,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 67.675,
+   "target": "role:Operator",
+   "x": 312,
+   "y": 229
+  },
+  {
+   "t": 68.251,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 68.679,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 69.106,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 69.533,
+   "target": "pin",
+   "x": 205,
+   "y": 447
+  },
+  {
+   "t": 69.96,
+   "target": "log_in",
+   "x": 705,
+   "y": 665
+  },
+  {
+   "t": 71.29,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 72.416,
+   "target": "ack_all",
+   "x": 1477,
+   "y": 734
+  },
+  {
+   "t": 73.936,
+   "target": "rail:system",
+   "x": 62,
+   "y": 420
+  },
+  {
+   "t": 74.963,
+   "target": "role:Maintenance",
+   "x": 582,
+   "y": 229
+  },
+  {
+   "t": 75.54,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 75.966,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 76.395,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 76.822,
+   "target": "pin",
+   "x": 280,
+   "y": 447
+  },
+  {
+   "t": 77.249,
+   "target": "log_in",
+   "x": 705,
+   "y": 665
+  },
+  {
+   "t": 78.582,
+   "target": "rail:alarms",
+   "x": 62,
+   "y": 328
+  },
+  {
+   "t": 79.71,
+   "target": "clear",
+   "x": 1746,
+   "y": 734
+  },
+  {
+   "t": 81.49,
+   "target": "reset",
+   "x": 1371,
+   "y": 1031
+  },
+  {
+   "t": 83.268,
+   "target": "start",
+   "x": 1584,
+   "y": 1031
+  },
+  {
+   "t": 84.229,
+   "target": "rail:overview",
+   "x": 62,
+   "y": 140
+  }
+ ],
+ "eState_opcua": [
+  {
+   "t": -15.58,
+   "eState": "STOPPED",
+   "newest_alarm": "BridgeLost"
+  },
+  {
+   "t": 0.083,
+   "eState": "ABORTED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.094,
+   "eState": "STOPPED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.22,
+   "eState": "IDLE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.346,
+   "eState": "STARTING",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 4.733,
+   "eState": "EXECUTE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 58.552,
+   "eState": "ABORTING",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 58.742,
+   "eState": "ABORTED",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 79.882,
+   "eState": "STOPPED",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 81.657,
+   "eState": "IDLE",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 83.499,
+   "eState": "STARTING",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 89.987,
+   "eState": "EXECUTE",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 133.567,
+   "eState": "STOPPING",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 139.254,
+   "eState": "STOPPED",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 154.019,
+   "eState": "ABORTED",
+   "newest_alarm": "FeedbackStale"
+  }
+ ],
+ "eState_recording": [
+  {
+   "t": 0.0,
+   "eState": "STOPPED",
+   "newest_alarm": "BridgeLost"
+  },
+  {
+   "t": 0.0426,
+   "eState": "ABORTED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.0641,
+   "eState": "CLEARING",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.119,
+   "eState": "STOPPED",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.3087,
+   "eState": "IDLE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 3.3635,
+   "eState": "STARTING",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 4.7362,
+   "eState": "EXECUTE",
+   "newest_alarm": "FollowingErrorFault"
+  },
+  {
+   "t": 58.5446,
+   "eState": "ABORTING",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 58.7432,
+   "eState": "ABORTED",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 79.8432,
+   "eState": "STOPPED",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 81.6431,
+   "eState": "IDLE",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 83.4441,
+   "eState": "STARTING",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 89.9632,
+   "eState": "EXECUTE",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 133.5244,
+   "eState": "STOPPING",
+   "newest_alarm": "EStop"
+  },
+  {
+   "t": 139.2229,
+   "eState": "STOPPED",
+   "newest_alarm": "EStop"
+  }
+ ],
+ "recording_gaps": [
+  [
+   3.373,
+   3.654
+  ]
+ ],
+ "advice": [
+  {
+   "t": 0.334,
+   "advice": "CheckRobot",
+   "text": "Check the robot",
+   "for_alarm": "FollowingErrorFault",
+   "source": "THX-02",
+   "confidence": 0.9893
+  },
+  {
+   "t": 58.742,
+   "advice": "ReleaseEStop",
+   "text": "Release the emergency stop",
+   "for_alarm": "EStop",
+   "source": "THX-02",
+   "confidence": 0.9707
+  }
+ ],
+ "scenario_faults": [
+  {
+   "t": 58.5002,
+   "cycle": 2861,
+   "kind": "fault",
+   "fault": {
+    "at_s": 58.5,
+    "kind": "estop",
+    "duration_s": 6.0,
+    "target": null
+   },
+   "start": true
+  },
+  {
+   "t": 64.5012,
+   "cycle": 3161,
+   "kind": "fault",
+   "fault": {
+    "at_s": 58.5,
+    "kind": "estop",
+    "duration_s": 6.0,
+    "target": null
+   },
+   "start": false
+  }
+ ],
+ "inputs": [
+  {
+   "t": -15.58,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": false,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 0.02,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": true,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 58.552,
+   "estop_ok": false,
+   "door_closed": true,
+   "twin_active": true,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 64.522,
+   "estop_ok": true,
+   "door_closed": true,
+   "twin_active": true,
+   "bin_full": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "bin_empty_seq": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+/* 90 Sample: hotspots. Lime stage with the screenshot (left), paper list (right). */
+
+[data-slide="90"] .s90-stage {
+    position: absolute;
+    left: 96px;
+    top: 72px;
+    width: 1280px;
+    height: 876px;
+}
+[data-slide="90"] .s90-head {
+    position: absolute;
+    left: 48px;
+    right: 36px;
+    top: 42px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+/* 16:9 screenshot box; the .hs boxes are px inside this 1216 x 684 box */
+[data-slide="90"] .s90-shot {
+    position: absolute;
+    left: 32px;
+    bottom: 32px;
+    width: 1216px;
+    height: 684px;
+}
+
+[data-slide="90"] .s90-side {
+    position: absolute;
+    left: 1392px;
+    top: 72px;
+    width: 432px;
+    height: 876px;
+    display: flex;
+    flex-direction: column;
+    padding: 34px 22px 22px;
+}
+[data-slide="90"] .s90-count {
+    display: flex;
+    align-items: flex-start;
+    height: 150px;
+    padding: 0 14px;
+    overflow: hidden;
+    transition: opacity .4s ease;
+}
+[data-slide="90"] .s90-count b {
+    display: inline-block;
+    font-weight: 800;
+    font-size: 168px;
+    line-height: .86;
+    letter-spacing: -.045em;
+    font-variant-numeric: tabular-nums;
+}
+[data-slide="90"] .s90-count span {
+    margin: 10px 0 0 10px;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--muted);
+}
+[data-slide="90"] .s90-count.is-idle { opacity: .22; }
+[data-slide="90"] .hs-list { margin-top: auto; }

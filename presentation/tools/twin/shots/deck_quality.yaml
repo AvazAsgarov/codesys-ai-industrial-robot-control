@@ -1,0 +1,17 @@
+# p6_quality with seed 142: early parts box/ok, can/scrap, jar/rework, box/scrap, can/ok, ... (deck videos)
+name: deck_quality
+seed: 142
+duration_s: 480
+bin_capacity: 30
+spawn:
+  pitch_mm: 1000
+  jitter_mm: 100
+  mix:
+  - 1
+  - 1
+  - 1
+  y_offset_mm: 50
+  theta_deg: 30
+  defects:
+    rework: 0.15
+    scrap: 0.15

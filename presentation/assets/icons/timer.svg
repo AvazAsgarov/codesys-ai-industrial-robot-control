@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-timer" data-group="plc" data-parts="timer-pie timer-hand" role="img" aria-label="Timer / cycle">
+  <title>Timer / cycle</title>
+  <circle class="timer-pie" cx="24" cy="27" r="5.5" stroke-width="11" stroke-linecap="butt" transform="rotate(-90 24 27)" stroke-dasharray="34.56 34.56" stroke-dashoffset="23.04" style="stroke:var(--ic-accent,#D9FF5C)"/>
+  <path d="M19.5 5h9M24 5v5.5"/>
+  <path d="M36.45 14.55L38.28 12.72"/>
+  <circle cx="24" cy="27" r="15.5"/>
+  <path d="M24 15L24 13.4M36 27L37.6 27M24 39L24 40.6M12 27L10.4 27"/>
+  <path class="timer-hand" style="transform-origin:24px 27px" d="M24 27L32.66 32"/>
+  <circle cx="24" cy="27" r="2" fill="currentColor" stroke="none"/>
+</svg>

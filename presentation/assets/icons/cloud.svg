@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-cloud" data-group="other" data-parts="cloud-body api-left api-right" role="img" aria-label="Cloud / API">
+  <title>Cloud / API</title>
+  <g class="cloud-body">
+    <path class="acc" style="fill:var(--ic-accent,#D9FF5C)" d="M14.5 38.5h20a8 8 0 0 0 1.2-15.9A12 12 0 0 0 13 20.8a9 9 0 0 0 1.5 17.7z"/>
+    <path class="api-left" d="M20 26.5l-3.5 3.5 3.5 3.5"/>
+    <path class="api-right" d="M28 26.5l3.5 3.5-3.5 3.5"/>
+    <path d="M25.3 25.5l-2.6 9"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "name": "softmotion_follow",
+  "description": "SoftMotion close-up: follows the cup (TCP) through track, grip, lift and drop. High enough to look at part tops rather than the printed sides.",
+  "time": {"t0": null, "t1": null},
+  "fps": 30, "width": 1920, "height": 1080, "ss": 2,
+  "camera": {
+    "type": "follow", "target": "tcp", "offset": [0.0, 0.0, -0.07],
+    "distance": 0.8, "azimuth": 112.0, "azimuth_to": 126.0, "elevation": -34.0,
+    "dead_zone_m": 0.04, "smooth_s": 0.6, "ease": "cosine"
+  }
+}

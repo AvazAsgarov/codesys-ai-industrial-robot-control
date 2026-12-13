@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-test-pass" data-group="plc" data-parts="bubble tick" role="img" aria-label="Test pass">
+  <title>Test pass</title>
+  <path class="acc" stroke="none" style="fill:var(--ic-accent,#D9FF5C)" d="M14.6 27h18.8l4.8 8.6a4 4 0 0 1-3.5 5.9H13.3a4 4 0 0 1-3.5-5.9z"/>
+  <path d="M18.5 5h11M20.5 5v11.5L9.8 35.6a4 4 0 0 0 3.5 5.9h21.4a4 4 0 0 0 3.5-5.9L27.5 16.5V5"/>
+  <path d="M14.6 27h18.8"/>
+  <g class="bubbles">
+    <circle class="bubble" cx="22.5" cy="22" r="1.3" fill="currentColor" stroke="none" style="--i:0"/>
+    <circle class="bubble" cx="25.5" cy="17" r="1" fill="currentColor" stroke="none" style="--i:1"/>
+    <circle class="bubble" cx="23" cy="11.5" r=".8" fill="currentColor" stroke="none" style="--i:2"/>
+  </g>
+  <path class="tick" pathLength="1" d="M18.5 34.3l3.5 3.5 7-7"/>
+</svg>

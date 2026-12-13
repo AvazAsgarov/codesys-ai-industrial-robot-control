@@ -1,0 +1,543 @@
+/* ==========================================================================
+   STAGE + RUNTIME STATES + DECK CHROME
+   1. viewport-base.css from frontend-slides (fixed 16:9 stage), in full
+   2. base element styles
+   3. runtime classes the engine sets (.is-active, .is-on, html.static ...)
+   4. deck chrome: PackML rail, counter, laser, blank, overview, jump, help
+   ========================================================================== */
+
+/* ===========================================
+   1. FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   Slides are authored at 1920x1080 and scaled as a whole.
+   =========================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas. JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage. Content is laid out at 1920x1080, never reflowed.
+   Visibility is switched with visibility/opacity/pointer-events, never display. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.is-active,
+.slide.is-leaving {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds. Scoped to media placed directly on a slide, so
+   absolutely positioned crops and icons deeper inside a slide keep their authored size. */
+.slide > img,
+.slide > video,
+.slide > canvas,
+.slide > svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-chrome {
+        display: none !important;
+    }
+}
+
+/* 7. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* ===========================================
+   2. BASE
+   =========================================== */
+body {
+    font-family: var(--f-text);
+    font-size: var(--fs-body);
+    line-height: 1.3;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+}
+h1, h2, h3, h4, h5, h6, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img, video { display: block; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--lime); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+
+/* Paper grain on the putty (static tile, painted once). Override with your own background if needed. */
+.slide {
+    background-color: var(--slide-bg);
+    background-image: var(--grain);
+}
+
+/* ===========================================
+   3. RUNTIME STATES
+   =========================================== */
+
+/* Slide change (engine.js, Web Animations): the incoming slide slides in by --slide-shift and fades up
+   over the outgoing one, which drifts the other way and fades out. The current slide, the one leaving
+   and the primed neighbours each keep one compositor layer (will-change: opacity), so no slide is
+   re-rastered when a transition starts or ends. */
+.slide.is-active { z-index: 2; will-change: opacity; }
+.slide.is-active.is-leaving { z-index: 1; pointer-events: none; }
+/* Primed neighbour: on screen at opacity 0 behind everything, rastered ahead, entrance paused on its first
+   frame. Nothing in it can be hovered, focused or clicked (the engine also sets inert). */
+.slide.is-primed {
+    visibility: visible;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+    will-change: opacity;
+}
+/* Warm-up (engine.js): one slide at a time is drawn at opacity 0 behind the current one so the GPU rasters
+   it once; it never shows and takes no input. */
+.slide.is-warming {
+    visibility: visible;
+    opacity: 0 !important;
+    z-index: 0;
+    pointer-events: none;
+    will-change: opacity;
+}
+.slide.is-primed *,
+.slide.is-primed *::before,
+.slide.is-primed *::after,
+.slide.is-warming *,
+.slide.is-warming *::before,
+.slide.is-warming *::after { animation-play-state: paused !important; }
+
+/* Click-steps. [data-step="k"] is hidden until step k, then .is-on (both directions).
+   .is-current marks the element(s) of the latest step. --step-d staggers several elements of one step. */
+[data-step] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+        opacity .5s var(--ease-out) var(--step-d, 0s),
+        transform .7s var(--ease-out) var(--step-d, 0s);
+}
+[data-step].is-on { opacity: 1; transform: none; }
+/* a step that is not shown yet cannot be hovered or clicked */
+[data-step]:not(.is-on):not([data-step-mode="highlight"]) { pointer-events: none; }
+
+/* Highlight mode: always visible; style .is-on / .is-current yourself (components below do). */
+[data-step][data-step-mode="highlight"] { opacity: 1; transform: none; }
+
+/* Reveal variants for steps: data-reveal="fade" | "pop" | "left" | "wipe" */
+[data-step][data-reveal="fade"] { transform: none; }
+[data-step][data-reveal="pop"] {
+    transform: scale(.82);
+    transition: opacity .35s ease var(--step-d, 0s), transform .6s var(--ease-pop) var(--step-d, 0s);
+}
+[data-step][data-reveal="left"] { transform: translateX(-28px); }
+/* (clip-path wipe; safe with the entrances because they use fill-mode backwards, never both/forwards) */
+[data-step][data-reveal="wipe"] {
+    opacity: 1; transform: none;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path .8s var(--ease-out) var(--step-d, 0s);
+}
+[data-step][data-reveal="wipe"].is-on { clip-path: inset(0 0 0 0); }
+[data-step].is-on[data-reveal] { opacity: 1; transform: none; }
+
+/* Static capture (?static): no motion at all, every animation shows its final keyframe. */
+html.static *,
+html.static *::before,
+html.static *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+}
+
+/* Overview: freeze looping animations in the thumbnails. */
+html.is-overview .slide *,
+html.is-overview .slide *::before,
+html.is-overview .slide *::after { animation-play-state: paused !important; }
+
+/* Laser on: hide the system cursor everywhere. */
+html.is-laser, html.is-laser * { cursor: none !important; }
+
+/* ===========================================
+   4. DECK CHROME
+   =========================================== */
+
+/* ---------- 4.1 PackML rail + counter (inside the stage, bottom 84 px) ---------- */
+.deck-rail {
+    position: absolute;
+    left: var(--safe-x);
+    right: var(--safe-x);
+    bottom: 0;
+    height: var(--rail-h);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    font-family: var(--f-mono);
+    font-size: var(--fs-micro);
+    font-weight: 500;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    transition: opacity .4s ease;
+}
+.deck-rail.is-hidden { opacity: 0; }
+
+/* the state chain */
+.rail-chain {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    padding: 0 4px;
+    border-radius: var(--r-pill);
+    transition: background-color .4s ease, box-shadow .4s ease;
+}
+.rail-state {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 34px;
+    padding: 0 13px;
+    white-space: nowrap;
+    color: var(--muted);
+    opacity: .62;
+    transition: color .35s ease, opacity .35s ease;
+}
+.rail-state::before {                     /* the state marker: ring = future, dot = visited */
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    transition: background-color .35s ease, box-shadow .35s ease;
+}
+.rail-state.is-past { color: var(--ink-2); opacity: .78; }
+.rail-state.is-past::before { background: currentColor; }
+.rail-state.is-now { color: var(--ink); opacity: 1; }
+.rail-state.is-now::before { background: var(--ink); box-shadow: none; }
+.rail-sec { display: inline-flex; gap: 9px; }
+.rail-sec::before { content: '\00B7'; opacity: .55; }
+.rail-link {                               /* connector between states */
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 14px;
+    height: 1.5px;
+    background: var(--line-2);
+    transition: background-color .35s ease;
+}
+.rail-link.is-past { background: rgba(12, 12, 13, .5); }
+
+/* The lime pill: three transform-only parts (left cap, body, right cap) so it can glide AND
+   change width without animating layout. The engine sets --x and --w. */
+.rail-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 34px;
+    z-index: 0;
+    transform: translateX(var(--x, 0px));
+    transition: transform .7s var(--ease-snap), opacity .3s ease;
+    opacity: 0;
+}
+.rail-pill.is-on { opacity: 1; }
+.rail-pill i {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 34px;
+    background: var(--lime);
+    transition: transform .7s var(--ease-snap);
+}
+.rail-pill .cap-l { width: 17px; border-radius: 17px 0 0 17px; }
+.rail-pill .cap-r { width: 17px; border-radius: 0 17px 17px 0; transform: translateX(calc(var(--w, 34px) - 17px)); }
+.rail-pill .body {
+    left: 16px;
+    width: 100px;
+    transform-origin: 0 0;
+    transform: scaleX(var(--sx, 0));   /* (--w - 32px) / 100px, set by the engine */
+}
+.rail-pill.no-anim, .rail-pill.no-anim i { transition: none; }
+
+/* right end: step ticks + counter */
+.rail-end {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    height: 34px;
+    padding: 0 4px 0 0;
+    border-radius: var(--r-pill);
+    transition: background-color .4s ease, box-shadow .4s ease;
+}
+.rail-steps { display: flex; align-items: center; gap: 6px; }
+.rail-steps i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--line-2);
+    transition: background-color .3s ease, box-shadow .3s ease;
+}
+.rail-steps i.is-on { background: var(--ink); box-shadow: none; }
+.rail-count { display: flex; align-items: baseline; gap: 8px; letter-spacing: .06em; }
+.rail-count b { font-weight: 500; font-size: 18px; color: var(--ink); }
+.rail-count span { color: var(--muted); }
+
+/* Over full-bleed media (data-chrome="float" on the slide): paper capsules keep it legible. */
+.deck-rail.is-float .rail-chain,
+.deck-rail.is-float .rail-end {
+    background: rgba(250, 249, 245, .9);
+    box-shadow: 0 10px 30px -18px rgba(12, 12, 13, .5);
+}
+.deck-rail.is-float .rail-end { padding: 0 18px; }
+
+/* ---------- 4.2 Laser spotlight (viewport overlay, follows the mouse) ---------- */
+.deck-laser {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9000;
+    width: var(--laser-size, 4000px);
+    height: var(--laser-size, 4000px);
+    margin: calc(var(--laser-size, 4000px) / -2) 0 0 calc(var(--laser-size, 4000px) / -2);
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 50%,
+        rgba(12, 12, 13, 0) 0,
+        rgba(12, 12, 13, 0) var(--laser-r, 120px),
+        rgba(12, 12, 13, .34) calc(var(--laser-r, 120px) * 1.75));
+    transition: opacity .3s ease;
+    will-change: transform;
+}
+.deck-laser-dot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9001;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 0 2.5px var(--ink), 0 0 22px 6px rgba(217, 255, 92, .55);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s ease;
+    will-change: transform;
+}
+html.is-laser .deck-laser,
+html.is-laser .deck-laser-dot { opacity: 1; }
+
+/* ---------- 4.3 Blank screens: B = black, W = putty ---------- */
+.deck-blank {
+    position: fixed;
+    inset: 0;
+    z-index: 9500;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s ease;
+}
+.deck-blank.is-white { background: var(--slide-bg); }
+.deck-blank.is-on { opacity: 1; pointer-events: auto; cursor: none; }
+
+/* ---------- 4.4 Overview grid (O) ---------- */
+.deck-stage.is-overview { background: var(--stage-bg); }
+.deck-stage.is-overview .slide {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: none;
+    transform-origin: 0 0;
+    border-radius: 26px;
+    box-shadow: 0 0 0 3px var(--line), 0 40px 80px -40px rgba(12, 12, 13, .45);
+    animation: none;
+    transition: transform .55s var(--ease-out), box-shadow .3s ease;
+}
+.deck-stage.is-overview .slide.is-picked { box-shadow: 0 0 0 16px var(--lime), 0 0 0 19px var(--ink); }
+.deck-stage.is-overview .deck-rail { opacity: 0; }
+.deck-ov {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: none;
+}
+.deck-stage.is-overview .deck-ov { display: block; }
+.deck-ov button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+.deck-ov span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    top: calc(100% + 8px);
+    font-family: var(--f-mono);
+    font-size: 15px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+}
+.deck-ov span b { color: var(--ink); font-weight: 500; margin-right: 8px; }
+
+/* ---------- 4.5 Warm-up progress: only in the overview and next to the key help ---------- */
+.deck-warm {
+    position: absolute;
+    right: var(--safe-x);
+    bottom: 96px;
+    z-index: 71;
+    display: none;
+    font-family: var(--f-mono);
+    font-size: 15px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    pointer-events: none;
+}
+.deck-stage.is-overview .deck-warm { display: block; }
+.deck-help.is-on ~ .deck-warm { display: block; bottom: 76px; }
+
+/* ---------- 4.6 Jump-to-slide buffer + key help (inside the stage) ---------- */
+.deck-jump {
+    position: absolute;
+    left: 50%;
+    bottom: 112px;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 56px;
+    padding: 0 26px 0 22px;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 22px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    transform: translate(-50%, 12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .35s var(--ease-out);
+}
+.deck-jump.is-on { opacity: 1; transform: translate(-50%, 0); }
+.deck-jump b { color: var(--lime); font-weight: 500; }
+.deck-jump b::after { content: ''; display: inline-block; width: 2px; height: 22px; margin-left: 4px; vertical-align: -3px; background: var(--lime); animation: deck-caret 1s steps(1) infinite; }
+@keyframes deck-caret { 50% { opacity: 0; } }
+
+.deck-help {
+    position: absolute;
+    right: var(--safe-x);
+    bottom: 112px;
+    z-index: 70;
+    width: 520px;
+    padding: 30px 34px 32px;
+    border-radius: var(--r-lg);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 17px;
+    letter-spacing: .04em;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .35s var(--ease-out);
+}
+.deck-help.is-on { opacity: 1; transform: none; }
+.deck-help dl { display: grid; grid-template-columns: 170px 1fr; row-gap: 12px; }
+.deck-help dt { color: var(--lime); text-transform: uppercase; }
+.deck-help dd { color: var(--on-ink); }

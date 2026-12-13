@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-bell" data-group="safety" data-parts="bell bell-clapper bell-waves" role="img" aria-label="Alarm bell">
+  <title>Alarm bell</title>
+  <g class="bell-waves">
+    <path d="M8.5 16a16 16 0 0 1 4-7.5" style="--dx:-1.5px"/>
+    <path d="M39.5 16a16 16 0 0 0-4-7.5" style="--dx:1.5px"/>
+  </g>
+  <g class="bell" style="transform-origin:24px 7.5px">
+    <path class="acc" style="fill:var(--ic-accent,#D9FF5C)" d="M13 32V21.5a11 11 0 0 1 22 0V32l3.5 4.5h-29z"/>
+    <path d="M24 7.5v3"/>
+    <path class="bell-clapper" d="M20.5 40a3.5 3.5 0 0 0 7 0"/>
+  </g>
+</svg>

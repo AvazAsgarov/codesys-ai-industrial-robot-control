@@ -1,0 +1,200 @@
+/* 18 Scenarios: the recorded proof. One recording per fault drives the recovery strip and the eState chip.
+   Layout (stage px): headline row 72..160; video 96..1296 x 188..863 (16:9); recovery strip 96..1296 x 879..988;
+   fault list 1328..1824 x 188..988. */
+
+/* ---------- headline row ---------- */
+[data-slide="18"] .s18-head {
+  position: absolute; left: 96px; right: 96px; top: 72px; height: 84px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+[data-slide="18"] .s18-title { font-size: 88px; white-space: nowrap; margin: 0; align-self: flex-start; }   /* top 72: the deck baseline */
+[data-slide="18"] .s18-chip .chip__val { min-width: 13.2ch; justify-items: center; }
+
+/* ---------- the recordings (stacked; the latest one switched on covers the others) ---------- */
+[data-slide="18"] .s18-video {
+  position: absolute; left: 96px; top: 188px; width: 1200px; height: 675px; margin: 0;
+  background: #D5D9DE;
+}
+[data-slide="18"] .s18-video .s18-vid { object-fit: cover; transition: opacity .45s var(--ease-out); }
+[data-slide="18"] .s18-video .s18-vid[data-step] { transform: none; }
+[data-slide="18"] .s18-video .s18-vid.ken { --ken-origin: 50% 60%; }
+/* "operator on the HMI": shown only while a real recording plays (posters carry no caption) */
+[data-slide="18"] .s18-cap {
+  left: auto; right: 22px; bottom: auto; top: 22px;
+  opacity: 0; transition: opacity .35s var(--ease-out);
+}
+/* the real fault films carry their own "fault +t" clock in this corner, so the caption stays hidden */
+[data-slide="18"] .s18-video.is-live .s18-cap { opacity: 0; }
+
+/* ---------- recovery strip ---------- */
+[data-slide="18"] .s18-strip { position: absolute; left: 96px; top: 879px; width: 1200px; height: 109px; }
+
+[data-slide="18"] .sv {
+  position: absolute; inset: 0; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  transition: opacity .4s var(--ease-out);
+}
+/* Abort: room for the advice (it runs on under Acknowledge) and for "Execute · operator 31 s" at the end */
+[data-slide="18"] .sv[data-kind="abort"] { grid-template-columns: 160px 230px 210px 135px 135px 1fr; }
+[data-slide="18"] .s18-strip .sv[data-step] { transform: none; }
+[data-slide="18"] .s18-strip .sv:has(~ .sv.is-on) { opacity: 0; }
+
+/* one step: name above the line, its dot on the line, the state it leads to (or the advice) below */
+[data-slide="18"] .st { position: relative; height: 109px; --seg: var(--muted); --core: var(--ink); --state: var(--muted); }
+[data-slide="18"] .st[data-seg="alarm"] { --seg: var(--alarm); }
+[data-slide="18"] .st[data-seg="warn"]  { --seg: var(--warn); }
+[data-slide="18"] .st[data-seg="off"]   { --seg: #8C8A82; }
+[data-slide="18"] .st[data-seg="ok"]    { --seg: var(--run); }
+[data-slide="18"] .st--alarm { --core: var(--alarm); --state: var(--alarm); }
+[data-slide="18"] .st--warn  { --core: var(--warn); --state: #9A6B00; }
+[data-slide="18"] .st--ai    { --core: var(--lime); }
+[data-slide="18"] .st--run   { --core: var(--run); --state: var(--run); }
+
+[data-slide="18"] .st__name {
+  position: absolute; left: 0; top: 2px; line-height: 20px;
+  font-family: var(--f-mono); font-weight: 500; font-size: 16px; letter-spacing: var(--ls-label); text-transform: uppercase;
+  color: var(--ink-2); white-space: nowrap;
+}
+[data-slide="18"] .st__line {
+  position: absolute; left: 10px; right: -10px; top: 37px; height: 6px; border-radius: 3px;
+  background: rgba(12,12,13,.08); overflow: hidden;
+}
+[data-slide="18"] .st:last-child .st__line { right: 0; }
+[data-slide="18"] .st__line > i {
+  position: absolute; inset: 0; background: var(--seg); transform-origin: 0 50%;
+}
+[data-slide="18"] .st__dot {
+  position: absolute; left: 0; top: 30px; width: 20px; height: 20px; border-radius: 50%;
+  box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink);
+}
+[data-slide="18"] .st__dot::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--core);
+  transition: transform .45s var(--ease-snap);
+}
+[data-slide="18"] .st--ai .st__dot::after { inset: 1px; }
+[data-slide="18"] .st__dot::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid var(--core); opacity: 0;
+}
+[data-slide="18"] .st__state {
+  position: absolute; left: 0; top: 66px; line-height: 20px;
+  font-family: var(--f-mono); font-weight: 500; font-size: 16px; letter-spacing: var(--ls-label); text-transform: uppercase;
+  color: var(--state); white-space: nowrap;
+}
+[data-slide="18"] .st__text {
+  position: absolute; left: 0; top: 60px; line-height: 30px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 24px; font-weight: 500; color: var(--ink); white-space: nowrap;
+}
+[data-slide="18"] .st__qual { font-size: 20px; font-weight: 400; color: var(--muted); margin-left: -2px; }
+/* the live run's own time (an operator walks the HMI), next to the automated test's times on the right */
+[data-slide="18"] .st__op { color: var(--ink-2); }
+[data-slide="18"] .st__op b { font-weight: 600; }
+[data-slide="18"] .st__ok {
+  width: 30px; height: 30px; flex: none; color: var(--ink); --ic-accent: var(--lime);
+  transition: opacity .3s var(--ease-out), transform .45s var(--ease-snap);
+}
+[data-slide="18"] .st__name, [data-slide="18"] .st__state, [data-slide="18"] .st__text {
+  transition: opacity .3s var(--ease-out);
+}
+
+/* driven by a playing recording (.is-live): steps not reached yet are dim, the current one pulses */
+[data-slide="18"] .sv.is-live .st:not(.is-lit) .st__name,
+[data-slide="18"] .sv.is-live .st:not(.is-lit) .st__state,
+[data-slide="18"] .sv.is-live .st:not(.is-lit) .st__text { opacity: .28; }
+[data-slide="18"] .sv.is-live .st:not(.is-lit) .st__dot { border-color: rgba(12,12,13,.3); }
+[data-slide="18"] .sv.is-live .st:not(.is-lit) .st__dot::after { transform: scale(0); }
+[data-slide="18"] .sv.is-live .st.is-now .st__dot::before { animation: s18-ring 1.3s var(--ease-out) infinite; }
+[data-slide="18"] .sv.is-live .st--ai:not(.is-done) .st__ok { opacity: 0; transform: scale(.3); }
+
+/* the playhead (the moving part), placed by JS along the line; only while a recording plays */
+[data-slide="18"] .s18-playhead {
+  position: absolute; left: -9px; top: 31px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--lime); box-shadow: 0 0 0 3px var(--ink); opacity: 0; pointer-events: none;
+}
+
+/* ---------- fault list ---------- */
+[data-slide="18"] .s18-faults {
+  position: absolute; left: 1328px; top: 188px; width: 496px; height: 800px;
+  display: flex; flex-direction: column;
+}
+[data-slide="18"] .s18-faults__head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 0 4px; height: 24px; flex: none;
+}
+[data-slide="18"] .s18-faults__head .label { font-size: 16px; letter-spacing: var(--ls-label); }
+[data-slide="18"] .s18-list {
+  flex: 1; list-style: none; margin: 14px 0 0; padding: 0;
+  display: grid; grid-template-rows: repeat(4, 1fr); gap: 14px;
+}
+
+[data-slide="18"] .fault {
+  --cur: 0; --ic-col: var(--ink); --ic-acc: var(--paper); --meta-col: var(--muted);
+  position: relative; isolation: isolate; box-sizing: border-box;
+  display: grid; grid-template-columns: 72px 1fr auto; align-items: center; column-gap: 24px;
+  padding: 0 30px 0 22px; border-radius: var(--r-md); background: var(--paper); cursor: pointer;
+}
+[data-slide="18"] .fault::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--lime); opacity: var(--cur); transition: opacity .35s var(--ease-out);
+}
+[data-slide="18"] .fault::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--line); opacity: 0; transition: opacity .25s ease;
+}
+[data-slide="18"] .fault:hover::after { opacity: 1; }
+/* the shown fault: step 0 at rest, else the engine's current step */
+[data-slide="18"][data-at="0"] .fault--0,
+[data-slide="18"] .fault.is-current {
+  --cur: 1; --ic-col: var(--paper); --ic-acc: var(--lime); --meta-col: var(--ink-2);
+}
+
+[data-slide="18"] .fault__tile {
+  position: relative; isolation: isolate; width: 72px; height: 72px; border-radius: 18px;
+  display: grid; place-items: center; background: var(--slide-bg);
+}
+[data-slide="18"] .fault__tile::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--ink); opacity: var(--cur); transition: opacity .35s var(--ease-out);
+}
+[data-slide="18"] .fault__tile .ic { width: 48px; height: 48px; color: var(--ic-col); --ic-accent: var(--ic-acc); }
+[data-slide="18"] .fault__body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+[data-slide="18"] .fault__name {
+  font-family: var(--f-display); font-weight: 800; font-size: 40px; line-height: 1;
+  letter-spacing: -.025em; color: var(--ink); white-space: nowrap;
+}
+[data-slide="18"] .fault__meta {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--f-mono); font-weight: 500; font-size: 16px; letter-spacing: var(--ls-label); text-transform: uppercase;
+  color: var(--meta-col); line-height: 1;
+}
+[data-slide="18"] .pdot { flex: none; display: block; }
+[data-slide="18"] .pdot--alarm { width: 9px; height: 9px; margin: 0 1px; border-radius: 1.5px; background: var(--alarm); transform: rotate(45deg); }
+[data-slide="18"] .pdot--warn { width: 13px; height: 12px; background: var(--warn); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+[data-slide="18"] .fault__time {
+  display: flex; align-items: baseline;
+  font-family: var(--f-display); font-weight: 800; line-height: 1; color: var(--ink); white-space: nowrap;
+}
+[data-slide="18"] .fault__num { font-size: 88px; letter-spacing: -.035em; line-height: .9; }
+[data-slide="18"] .fault__time small { font-size: 32px; letter-spacing: 0; margin-left: 6px; }
+
+/* ---------- entrance ---------- */
+[data-slide="18"].is-active .s18-title  { animation: s18-rise .9s var(--ease-out) .05s backwards; }
+[data-slide="18"].is-active .s18-chip   { animation: s18-fade .6s var(--ease-out) .4s backwards; }
+[data-slide="18"].is-active .s18-video  { animation: s18-rise .9s var(--ease-out) .12s backwards; }
+[data-slide="18"].is-active .s18-strip  { animation: s18-fade .7s var(--ease-out) .45s backwards; }
+[data-slide="18"].is-active .s18-faults__head { animation: s18-fade .6s var(--ease-out) .25s backwards; }
+[data-slide="18"].is-active .fault { animation: s18-slide .7s var(--ease-out) backwards; }
+[data-slide="18"].is-active .fault--0 { animation-delay: .28s; }
+[data-slide="18"].is-active .fault--1 { animation-delay: .35s; }
+[data-slide="18"].is-active .fault--2 { animation-delay: .42s; }
+[data-slide="18"].is-active .fault--3 { animation-delay: .49s; }
+
+@keyframes s18-rise  { from { opacity: 0; transform: translateY(28px); } }
+@keyframes s18-fade  { from { opacity: 0; } }
+@keyframes s18-slide { from { opacity: 0; transform: translateX(36px); } }
+@keyframes s18-ring  { from { opacity: .75; transform: scale(1); } to { opacity: 0; transform: scale(2.3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide="18"] .sv.is-live .st.is-now .st__dot::before { animation: none; }
+}

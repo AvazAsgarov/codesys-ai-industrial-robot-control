@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ic ic-photo-eye" data-group="line" data-parts="beam lamp" role="img" aria-label="Photo-eye">
+  <title>Photo-eye</title>
+  <path d="M4 41.5h40M9 33v8.5M39 33v8.5"/>
+  <rect x="4" y="14" width="10" height="19" rx="3"/>
+  <rect x="34" y="14" width="10" height="19" rx="3"/>
+  <path d="M14 20.5a3 3 0 0 1 0 6M34 20.5a3 3 0 0 0 0 6"/>
+  <circle cx="9" cy="19" r="1.4" fill="currentColor" stroke="none"/>
+  <circle class="acc lamp" style="fill:var(--ic-accent,#D9FF5C)" cx="39" cy="19.5" r="2"/>
+  <path class="beam" d="M19.5 23.5h9" stroke-dasharray="0 3"/>
+</svg>

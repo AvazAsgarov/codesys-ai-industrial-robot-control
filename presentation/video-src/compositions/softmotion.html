@@ -1,0 +1,317 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Geist Mono";
+      src: url("assets/fonts/geist-mono-latin.woff2") format("woff2");
+      font-weight: 100 900;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #ecebe4;
+    }
+    .sm-cam {
+      position: absolute;
+      inset: 0;
+      will-change: transform, opacity;
+    }
+    .sm-cam > video {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+    }
+    .sm-ov {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    /* PCS_1: the tracking frame MC_TrackConveyorBelt attaches to the part (drawn in image space) */
+    .sm-lock {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .sm-lock {
+      filter: drop-shadow(0 0 3px rgba(12, 12, 13, 0.55));
+    }
+    .sm-lock path {
+      fill: none;
+      stroke: #d9ff5c;
+      stroke-width: 6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .sm-tag {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: #d9ff5c;
+      color: #0c0c0d;
+      font-family: "Geist Mono", monospace;
+      font-weight: 600;
+      font-size: 28px;
+      letter-spacing: 0.06em;
+    }
+    .chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      height: 68px;
+      padding: 0 9px 0 26px;
+      border-radius: 999px;
+      background: #faf9f5;
+      box-shadow: inset 0 0 0 2.4px rgba(12, 12, 13, 0.26), 0 18px 40px -26px rgba(12, 12, 13, 0.6);
+      font-family: "Geist Mono", monospace;
+      font-weight: 500;
+      font-size: 28px;
+      line-height: 1;
+      color: #0c0c0d;
+      white-space: nowrap;
+    }
+    .chip__dot {
+      position: relative;
+      flex: none;
+      width: 16px;
+      height: 16px;
+    }
+    .chip__dot > i {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+    }
+    .chip__dot .d-ok {
+      background: #1f9d57;
+    }
+    .chip__dot .d-off {
+      box-shadow: inset 0 0 0 2.6px #5f5e59;
+    }
+    .chip__ns,
+    .chip__eq {
+      color: #5f5e59;
+      font-weight: 400;
+    }
+    .chip__eq {
+      margin-left: -4px;
+    }
+    .chip__val {
+      display: inline-grid;
+      height: 50px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chip__val > b {
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      padding: 0 21px;
+      border-radius: 999px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+    .chip__val > .v-ok {
+      background: #0c0c0d;
+      color: #d9ff5c;
+    }
+    .chip__val > .v-off {
+      background: rgba(12, 12, 13, 0.08);
+      color: #2b2b2d;
+    }
+    /* slide 07 shows this film at about 0.5x: the chip is 1.25x the other films' chips */
+    .sm-chipwrap {
+      position: absolute;
+      right: 72px;
+      bottom: 72px;
+      transform: scale(1.25);
+      transform-origin: 100% 100%;
+    }
+    #sm-vac {
+      position: relative;
+    }
+  </style>
+
+  <div id="root" data-composition-id="softmotion" data-width="1920" data-height="1080">
+    <div class="sm-cam" data-layout-allow-overflow id="sm-c-pick" style="z-index: 1">
+      <video id="sm-pick" class="clip" src="assets/footage/sm-pick.mp4" data-start="0" data-duration="5.35"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+      <!-- PCS_1 lock on the part, in image coordinates so it rides with the camera -->
+      <div class="sm-ov clip" id="sm-lockwrap" data-start="3.5" data-duration="1.85" data-track-index="1">
+        <svg class="sm-lock" id="sm-lock" viewBox="0 0 1920 1080">
+          <g id="sm-lock-g">
+            <path d="M852 518 v-34 h34" />
+            <path d="M1034 484 h34 v34" />
+            <path d="M1068 744 v34 h-34" />
+            <path d="M886 778 h-34 v-34" />
+          </g>
+        </svg>
+        <span class="sm-tag" id="sm-pcs" style="left: 852px; top: 422px">PCS_1</span>
+      </div>
+    </div>
+    <div class="sm-cam" data-layout-allow-overflow id="sm-c-lift" style="z-index: 2">
+      <video id="sm-lift" class="clip" src="assets/footage/sm-lift.mp4" data-start="5.35" data-duration="1.25"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="sm-cam" data-layout-allow-overflow id="sm-c-move" style="z-index: 3">
+      <video id="sm-move" class="clip" src="assets/footage/sm-move.mp4" data-start="6.6" data-duration="1.5"
+        data-media-start="1.3" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="sm-cam" data-layout-allow-overflow id="sm-c-release" style="z-index: 4">
+      <video id="sm-release" class="clip" src="assets/footage/sm-release.mp4" data-start="8.1" data-duration="1.7"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+    <div class="sm-cam" data-layout-allow-overflow id="sm-c-return" style="z-index: 5">
+      <video id="sm-return" class="clip" src="assets/footage/sm-return.mp4" data-start="9.8" data-duration="2.2"
+        data-media-start="1" data-track-index="0" muted playsinline></video>
+    </div>
+
+    <!-- loop seam: the head of sm-pick (0.3 s of its handle) dissolves in -->
+    <div class="sm-cam" data-layout-allow-overflow id="sm-c-loop" style="z-index: 6">
+      <video id="sm-loop" data-loop-period="12" class="clip" src="assets/footage/sm-pick.mp4" data-start="11.7" data-duration="0.3"
+        data-media-start="0.7" data-track-index="1" muted playsinline></video>
+    </div>
+
+    <!-- vacuum switch of the cup, from the recording: FALSE on the approach, TRUE from the grip to the release -->
+    <div class="sm-ov clip" id="sm-ov" data-start="3.8" data-duration="5.4" data-track-index="2" style="z-index: 20">
+      <div class="sm-chipwrap"><div class="chip" id="sm-vac">
+        <span class="chip__dot"><i class="d-ok"></i><i class="d-off"></i></span>
+        <span class="chip__name"><span class="chip__ns">GVL_Bridge.</span>xVacuumOk</span>
+        <span class="chip__eq">=</span>
+        <span class="chip__val"><b class="v-off">FALSE</b><b class="v-ok">TRUE</b><b class="v-off">FALSE</b></span>
+      </div></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const W = 1920, H = 1080;
+      /* CUES:BEGIN (written by tools/recording_cues.py from deck_quality_1) */
+      const CUES = {"steps":[[0.0,"MoveReady"],[0.7,"WaitPart"],[3.601,"Approach"],[4.641,"Descend"],[5.204,"Grip"],[5.554,"Lift"],[5.904,"MoveToBin"],[8.421,"Release"],[8.771,"Retract"],[9.22,"MoveReady"],[11.7,"WaitPart"]],"raw":[[0.0,"MoveReady"],[0.7,"WaitPart"],[3.601,"Approach"],[4.641,"Descend"],[5.204,"Grip"],[5.241,"Lift"],[5.802,"MoveToBin"],[8.421,"Release"],[8.642,"Retract"],[9.22,"MoveReady"],[11.7,"WaitPart"]],"vacuum":[[5.204,true],[8.441,false]],"bins":[[8.661,2,2,3]],"start":[{"t":0.0,"step":"MoveReady","vacuum":false,"bins":[0,0,2,1,0,0]}]};
+      /* CUES:END */
+      const at = (n) => (CUES.raw.find(([t, m]) => m === n && t >= 0) || [NaN])[0];
+      const C = { Approach: at("Approach"), Descend: at("Descend"), Grip: at("Grip"), Release: at("Release") };
+      const vOn = CUES.vacuum.find(([t, v]) => v && t >= 0)[0];
+      const vOff = CUES.vacuum.find(([t, v]) => !v && t > vOn)[0];
+      const tl = gsap.timeline({ paused: true });
+      const seen = new Set();
+      function tw(target, from, to, at) {
+        const els = gsap.utils.toArray(target);
+        const first = els.every((e) => !seen.has(e));
+        els.forEach((e) => seen.add(e));
+        tl.fromTo(els, from, Object.assign({ immediateRender: first }, to), at);
+      }
+      function cam(s, cx, cy) {
+        const hx = W / 2 / s, hy = H / 2 / s;
+        cx = Math.min(Math.max(cx, hx), W - hx);
+        cy = Math.min(Math.max(cy, hy), H - hy);
+        return { scale: s, x: W / 2 - s * cx, y: H / 2 - s * cy, transformOrigin: "0px 0px" };
+      }
+      function move(id, at, dur, a, b, ease) {
+        tw("#" + id, cam(...a), Object.assign(cam(...b), { duration: dur, ease: ease || "none" }), at);
+      }
+      /* TRACKS:BEGIN (written by tools/sync_assets.py from clip.json) */
+      const TRACKS = {"sm-pick":{"t0":-1.0,"dt":0.1,"hero":[[936,666],[946,668],[952,668],[956,669],[959,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[959,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[961,670],[959,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,674],[958,684],[958,696],[950,714],[962,724],[957,684],[939,626],[910,608],[868,626],[822,640],[853,661],[950,680],[1049,684],[1194,682]],"tcp":[[4459,-52],[5010,-99],[5736,-165],[6783,-265],[8274,-413],[10538,-646],[14510,-1066],[22835,-1970],[49224,-4888],0,0,0,0,0,0,[15614,-2114],[8202,-977],[7192,-826],[6977,-802],[6670,-762],[6382,-724],[6112,-688],[5862,-654],[5626,-622],[5405,-593],[5196,-565],[5000,-538],[4814,-514],[4638,-490],[4471,-468],[4313,-447],[4163,-427],[4021,-408],[3886,-390],[3758,-372],[3635,-356],[3518,-340],[3406,-326],[3299,-312],[3196,-298],[3098,-284],[3004,-272],[2914,-260],[2827,-248],[2744,-237],[2663,-226],[2585,-216],[2502,-203],[2332,-152],[2066,-55],[1773,63],[1530,166],[1328,256],[1164,334],[1040,398],[978,430],[964,438],[964,436],[962,460],[964,540],[964,634],[961,687],[952,698],[950,716],[958,722],[950,682],[934,624],[904,606],[862,624],[816,638],[846,659],[944,678],[1043,684],[1190,682]]},"sm-lift":{"t0":4.35,"dt":0.1,"hero":[[869,588],[888,580],[904,568],[920,555],[936,540],[948,523],[957,506],[964,492],[968,484],[963,475],[959,470],[958,436],[934,370],[898,321],[852,322],[798,342],[770,354],[808,356],[856,357],[902,359],[951,361],[996,362],[1041,364],[1091,364],[1114,365],[1146,364],[1164,364],[1174,362],[1169,361],[1156,359]],"tcp":[[964,349],[917,380],[909,383],[924,368],[938,354],[949,378],[960,436],[970,486],[965,486],[961,476],[958,470],[952,435],[929,370],[894,320],[848,321],[794,342],[764,353],[802,354],[851,356],[897,358],[948,360],[995,361],[1041,362],[1093,362],[1118,363],[1150,362],[1169,362],[1178,361],[1172,360],[1158,358]]},"sm-move":{"t0":5.3,"dt":0.1,"hero":[[946,435],[952,434],[966,412],[985,384],[1006,371],[1028,373],[1044,373],[1014,357],[962,340],[920,328],[875,320],[830,316],[790,315],[748,317],[710,322],[674,329],[641,339],[611,352],[590,365],[574,380],[564,398],[563,416],[574,434],[594,451],[627,467],[674,482],[730,491],[799,497],[876,498],[954,492],[1016,482],[1012,471],[986,495],[964,513],[946,502],[931,500],[917,498],[904,496]],"tcp":[[946,435],[954,434],[968,412],[987,384],[1008,370],[1030,373],[1047,373],[1016,356],[964,339],[922,328],[877,320],[830,315],[790,314],[747,316],[710,321],[673,328],[639,339],[610,351],[587,365],[572,380],[563,398],[563,416],[574,434],[596,452],[628,467],[676,482],[733,490],[802,496],[878,496],[956,490],[1017,479],[1012,470],[988,462],[968,457],[950,453],[934,440],[919,410],[905,374]]},"sm-release":{"t0":7.1,"dt":0.1,"hero":[[706,112],[648,123],[593,136],[543,152],[504,170],[475,191],[460,215],[466,243],[496,271],[560,301],[659,328],[792,352],[930,365],[963,367],[955,430],[951,479],[952,466],[951,467],[951,467],[951,465],[951,466],[951,466],[951,465],[951,466],[952,466],[952,466],[951,466],[951,465],[951,466],[951,466],[951,468],[951,465],[951,464],[951,466],[951,466],[951,466],[951,465]],"tcp":[[704,112],[646,122],[592,136],[542,152],[503,170],[475,191],[462,215],[469,242],[500,271],[565,299],[664,327],[796,349],[933,362],[966,364],[960,363],[960,363],[960,362],[960,340],[960,275],[960,190],[960,137],[960,128],[952,130],[833,127],[668,116],[550,100],[478,84],[437,68],[426,52],[437,37],[465,25],[505,14],[556,4],[611,-3],[672,-9],[739,-14],[806,-16]]},"sm-return":{"t0":8.8,"dt":0.1,"hero":[[935,666],[946,668],[953,668],[956,669],[959,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[960,670],[962,670],[964,670],[970,671],[978,672]],"tcp":[[2459,187],[2456,148],[2450,101],[2440,74],[2424,70],[2414,72],[2486,72],[2640,70],[2812,62],[3005,52],[3234,37],[3513,16],[3841,-12],[4242,-50],[4732,-98],[5388,-166],[6208,-258],[7332,-389],[8964,-588],[11228,-879],[14610,-1337],[19498,-2043],[24888,-2913],[26960,-3446],[21918,-2972],[14492,-2008],[8887,-1194],[5652,-685],[4014,-409],[3733,-365],[3646,-356],[3530,-340],[3418,-326],[3311,-312],[3208,-298],[3110,-284],[3016,-272],[2926,-260],[2844,-249],[2768,-239],[2703,-230],[2649,-223]]}};
+      /* TRACKS:END */
+      // ---- follow camera (shared by full-run, softmotion, defect-sorting; kept in sync by hand) ----
+      // the hero part or the TCP from the clip.json sidecar (TRACKS), smoothed, held at a screen point
+      function trackAt(shot, key, t, half) {
+        const T = TRACKS[shot];
+        if (!T) return null;
+        let sx = 0, sy = 0, n = 0, best = null, bd = 1e9;
+        T[key].forEach((p, i) => {
+          const d = Math.abs(T.t0 + i * T.dt - t);
+          if (!p) return;
+          if (d <= half) { sx += p[0]; sy += p[1]; n++; }
+          if (d < bd) { bd = d; best = p; }
+        });
+        return n ? [sx / n, sy / n] : best;
+      }
+      function ramp(keys) {                 // [[t, scale], ...] -> scale(t), eased in-out between keys
+        return (t) => {
+          if (t <= keys[0][0]) return keys[0][1];
+          for (let i = 1; i < keys.length; i++) {
+            if (t > keys[i][0]) continue;
+            const [t0, a] = keys[i - 1], [t1, b] = keys[i], u = (t - t0) / Math.max(1e-6, t1 - t0);
+            return a + (b - a) * (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+          }
+          return keys[keys.length - 1][1];
+        };
+      }
+      // c = { s: scale(t), on: "hero" | "tcp" | null, fixed: [x, y] instead of a track, w: follow weight,
+      //       at: [x, y] screen point for the tracked point, base: [cx, cy],
+      //       smooth: half window (s), shift: clip time offset (loop-in layers) }
+      function follow(id, shot, a, b, c) {
+        const N = Math.max(2, Math.round((b - a) / 0.2)), st = [];
+        for (let i = 0; i <= N; i++) {
+          const t = a + ((b - a) * i) / N, s = c.s(t);
+          let [cx, cy] = c.base;
+          const p = c.fixed || (c.on ? trackAt(shot, c.on, t + (c.shift || 0), c.smooth || 0.4) : null);
+          if (p) {
+            cx += c.w * (p[0] - (c.at[0] - W / 2) / s - cx);
+            cy += c.w * (p[1] - (c.at[1] - H / 2) / s - cy);
+          }
+          st.push(cam(s, cx, cy));
+        }
+        for (let i = 0; i < N; i++) {
+          tw("#" + id, st[i], Object.assign({}, st[i + 1], { duration: (b - a) / N, ease: "none" }), a + ((b - a) * i) / N);
+        }
+      }
+
+      // ---- the cycle: the camera holds the part, pushes on Approach and Descend (cue times from the log) ----
+      // the follow-part camera keeps the part still in frame: its top at clip px (960, 670) is held at screen (880, 470)
+      const PICK = { fixed: [960, 670], w: 1, at: [880, 470], base: [960, 700] };
+      follow("sm-c-pick", "sm-pick", 0, 5.35, Object.assign({ s: ramp([[0, 1.45], [C.Approach, 1.5], [C.Descend, 1.62], [C.Grip, 1.75], [5.35, 1.76]]) }, PICK));
+      follow("sm-c-lift", "sm-lift", 5.35, 6.6, { s: ramp([[5.35, 1.1], [6.6, 1.14]]), on: "tcp", w: 0.5, at: [900, 420], base: [1000, 520] });
+      follow("sm-c-move", "sm-move", 6.6, 8.1, { s: ramp([[6.6, 1.1], [8.1, 1.2]]), on: "hero", w: 0.8, at: [820, 430], base: [960, 540], smooth: 0.5 });
+      follow("sm-c-release", "sm-release", 8.1, 9.8, { s: ramp([[8.1, 1.06], [9.8, 1.14]]), on: "hero", w: 0.6, at: [880, 560], base: [900, 560], smooth: 0.6 });
+      // the next part: the same framing as the opening, so the loop meets itself; the loop-in shows sm-pick 12 s earlier
+      follow("sm-c-return", "sm-return", 9.8, 12, Object.assign({ s: () => 1.45 }, PICK));
+      follow("sm-c-loop", "sm-pick", 11.7, 12, Object.assign({ s: () => 1.45, shift: -12 }, PICK));
+      tw("#sm-c-loop", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.inOut" }, 11.7);
+
+      // ---- PCS_1 lock: around the part (sidecar), on when tracking starts (with Approach), tightens on Descend ----
+      const can = trackAt("sm-pick", "hero", C.Approach, 0.2) || [960, 520];
+      const LC = [can[0], can[1] + 115], LH = [100, 140];
+      const lk = [`M${LC[0] - LH[0]} ${LC[1] - LH[1] + 34}v-34h34`, `M${LC[0] + LH[0] - 34} ${LC[1] - LH[1]}h34v34`,
+        `M${LC[0] + LH[0]} ${LC[1] + LH[1] - 34}v34h-34`, `M${LC[0] - LH[0] + 34} ${LC[1] + LH[1]}h-34v-34`];
+      document.querySelectorAll("#sm-lock-g path").forEach((p, i) => p.setAttribute("d", lk[i]));
+      const tag = document.getElementById("sm-pcs");
+      tag.style.left = LC[0] - LH[0] + "px"; tag.style.top = LC[1] - LH[1] - 62 + "px";
+      tw("#sm-lock-g", { scale: 1.35, opacity: 0, svgOrigin: `${LC[0]} ${LC[1]}` },
+        { scale: 1, opacity: 1, duration: 0.55, ease: "expo.out" }, C.Approach);
+      tw("#sm-pcs", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, C.Approach + 0.15);
+      tw("#sm-lock-g", { scale: 1, opacity: 1, svgOrigin: `${LC[0]} ${LC[1]}` },
+        { scale: 0.92, opacity: 1, duration: 0.5, ease: "power2.inOut" }, C.Descend);
+
+      // ---- xVacuumOk: FALSE on the approach, TRUE at the grip, FALSE at the release, then out ----
+      const vac = "#sm-vac", vb = gsap.utils.toArray("#sm-vac .chip__val > b");
+      tw(vb[1], { yPercent: 100, opacity: 0 }, { yPercent: 100, opacity: 0, duration: 0.01 }, 0);
+      tw(vb[2], { yPercent: 100, opacity: 0 }, { yPercent: 100, opacity: 0, duration: 0.01 }, 0);
+      tw("#sm-vac .d-ok", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+      tw(vac, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out" }, C.Approach + 0.3);
+      function roll(a, b, t) {
+        tw(vb[a], { yPercent: 0, opacity: 1 }, { yPercent: -100, opacity: 0, duration: 0.22, ease: "power3.in" }, t);
+        tw(vb[b], { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, t + 0.06);
+      }
+      roll(0, 1, vOn);
+      tw("#sm-vac .d-off", { opacity: 1 }, { opacity: 0, duration: 0.15 }, vOn);
+      tw("#sm-vac .d-ok", { opacity: 0 }, { opacity: 1, duration: 0.15 }, vOn);
+      roll(1, 2, vOff);
+      tw("#sm-vac .d-ok", { opacity: 1 }, { opacity: 0, duration: 0.15 }, vOff);
+      tw("#sm-vac .d-off", { opacity: 0 }, { opacity: 1, duration: 0.15 }, vOff);
+      tw(vac, { opacity: 1, y: 0 }, { opacity: 0, y: -10, duration: 0.35, ease: "power2.in" }, vOff + 0.5);
+
+      window.__timelines["softmotion"] = tl;
+    })();
+  </script>
+</template>

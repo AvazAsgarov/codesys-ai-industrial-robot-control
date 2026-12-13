@@ -1,0 +1,272 @@
+/* Slide 08 · Which bin? The presenter picks a part; it rides F_SelectBin's three questions into its bin.
+   Geometry (stage px): picker 96-800 x 196-640; spine x 880; question centres y 240 / 400 / 560; the type
+   bus y 668; bins (engine .bin-glyph, 240 wide) at y 712-938, centres A 216 B 480 C 744 R 1176 S 1440 Q 1704.
+   Layers: wires 1 < bin mouths 2 < picker 3 < questions, answers 4 < parts 5 < bin fronts 6 < film 7.
+   Only transforms and opacity animate; lime fills are opacity layers. */
+
+[data-slide="08"] {
+  --s08-wire: #BDBBB4;
+}
+
+/* ---------- title + the answer to it ---------- */
+[data-slide="08"] .s08-title {
+  position: absolute; left: 96px; top: 72px; margin: 0; white-space: nowrap;
+}
+[data-slide="08"] .s08-target {
+  position: absolute; right: 96px; top: 98px; z-index: 8;
+  transform: scale(1.25); transform-origin: 100% 50%;
+  transition: transform .7s var(--ease-out), opacity .35s ease;
+}
+/* step 6: the film shows its own eTargetBin chip, and the lit bin and the counts say it too: this one steps
+   back (it is under the film's top-right corner) */
+[data-slide="08"][data-at="6"] .s08-target { opacity: 0; transform: translateY(-8px) scale(1.25); pointer-events: none; }
+[data-slide="08"] .s08-target .chip__val { min-width: 7.2em; justify-content: center; text-align: center; }
+
+/* ---------- the picker ---------- */
+[data-slide="08"] .s08-pick {
+  position: absolute; left: 96px; top: 196px; width: 704px; height: 444px; z-index: 3;
+  box-sizing: border-box; border-radius: var(--r-lg); background: var(--paper); overflow: visible;
+}
+[data-slide="08"] .s08-cols,
+[data-slide="08"] .s08-mods__set::before {
+  font-family: var(--f-mono); font-size: 16px; line-height: 20px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted);
+}
+[data-slide="08"] .s08-cols {
+  position: absolute; left: 26px; top: 26px; width: 362px;
+  display: grid; grid-template-columns: repeat(3, 114px); column-gap: 10px; text-align: center;
+}
+[data-slide="08"] .s08-grid {
+  position: absolute; left: 26px; top: 56px;
+  display: grid; grid-template-columns: repeat(3, 114px); grid-auto-rows: 114px; gap: 10px;
+}
+[data-slide="08"] .s08-cell {
+  position: relative; isolation: isolate; width: 114px; height: 114px; padding: 0; border: 0; margin: 0;
+  border-radius: var(--r-md); background: var(--slide-bg); cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform .35s var(--ease-out);
+}
+/* lime when picked: an opacity layer under the part; a contact shadow instead of a drop-shadow filter */
+[data-slide="08"] .s08-cell::before,
+[data-slide="08"] .s08-cell::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+}
+[data-slide="08"] .s08-cell::before {
+  inset: 0; border-radius: inherit; background: var(--lime); box-shadow: inset 0 0 0 2.5px var(--ink);
+  opacity: 0; transition: opacity .25s ease;
+}
+[data-slide="08"] .s08-cell::after {
+  left: 22px; right: 22px; bottom: 9px; height: 14px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .26), rgba(12, 12, 13, 0));
+}
+[data-slide="08"] .s08-cell img {
+  position: absolute; inset: 0; margin: auto; display: block;
+  width: auto; height: auto; max-width: 92px; max-height: 92px;
+}
+[data-slide="08"] .s08-cell:hover { transform: translateY(-4px); }
+[data-slide="08"] .s08-cell.is-sel::before { opacity: 1; }
+[data-slide="08"] .s08-cell:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+[data-slide="08"] .s08-mods {
+  position: absolute; left: 416px; top: 26px; width: 262px; height: 392px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+[data-slide="08"] .s08-mods__set { display: flex; flex-direction: column; gap: 8px; }
+[data-slide="08"] .s08-mods__set::before { content: attr(aria-label); display: block; height: 20px; margin-bottom: 2px; }
+[data-slide="08"] .s08-mod {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 14px;
+  height: 62px; padding: 0 18px; border: 0; margin: 0; border-radius: 999px; cursor: pointer;
+  background: var(--slide-bg); box-shadow: inset 0 0 0 1.5px var(--line);
+  font-family: var(--f-text); font-size: 24px; font-weight: 600; letter-spacing: -.01em; color: var(--ink);
+  white-space: nowrap; text-align: left;
+}
+[data-slide="08"] .s08-mod::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--lime); box-shadow: inset 0 0 0 2.5px var(--ink);
+  opacity: 0; transition: opacity .25s ease;
+}
+[data-slide="08"] .s08-mod i {
+  position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--muted);
+}
+[data-slide="08"] .s08-mod i::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ink);
+  transform: scale(0); transition: transform .3s var(--ease-snap);
+}
+[data-slide="08"] .s08-mod.is-on::before { opacity: 1; }
+[data-slide="08"] .s08-mod.is-on i { box-shadow: inset 0 0 0 2px var(--ink); }
+[data-slide="08"] .s08-mod.is-on i::after { transform: scale(1); }
+[data-slide="08"] .s08-mod:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* the video covers the tree on step 6: the picker rests */
+[data-slide="08"][data-at="6"] .s08-cell,
+[data-slide="08"][data-at="6"] .s08-mod { pointer-events: none; }
+
+/* ---------- wires ---------- */
+[data-slide="08"] .s08-wires {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 1;
+  overflow: visible; pointer-events: none;
+}
+[data-slide="08"] .s08-wires path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+[data-slide="08"] .s08-idle path { stroke: var(--s08-wire); stroke-width: 2.5; }
+[data-slide="08"] .s08-lit { opacity: 0; transition: opacity .35s linear; }
+[data-slide="08"] .s08-lit.is-on { opacity: 1; }
+[data-slide="08"] .s08-lit .u { stroke: var(--lime); stroke-width: 16; }
+[data-slide="08"] .s08-lit .k { stroke: var(--ink); stroke-width: 3.5; }
+
+/* ---------- the three questions ---------- */
+[data-slide="08"] .s08-node {
+  position: absolute; left: 836px; height: 88px; z-index: 4; isolation: isolate;
+  display: flex; align-items: center; gap: 20px; box-sizing: border-box; padding: 0 36px 0 8px;
+  border-radius: 44px; background: var(--paper); box-shadow: inset 0 0 0 2.5px var(--ink);
+  white-space: nowrap;
+}
+[data-slide="08"] .s08-node::before {
+  content: ""; position: absolute; inset: 2.5px; z-index: -1; border-radius: 42px; background: var(--lime);
+  opacity: 0; transition: opacity .3s ease;
+}
+[data-slide="08"] .s08-node.is-live::before,
+[data-slide="08"] .s08-node.is-decided::before { opacity: 1; }
+[data-slide="08"] .s08-node__sock {
+  width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--slide-bg); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+[data-slide="08"] .s08-node__sock .ic { width: 44px; height: 44px; color: var(--ink); }
+[data-slide="08"] .s08-node__q {
+  font-family: var(--f-display); font-weight: 800; font-size: 44px; letter-spacing: -.035em; line-height: 1;
+  color: var(--ink);
+}
+[data-slide="08"] .s08-badges { position: absolute; right: 20px; top: -22px; display: flex; gap: 8px; }
+[data-slide="08"] .s08-badge {
+  height: 44px; min-width: 44px; box-sizing: border-box; border-radius: 22px; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 0 0 3px var(--slide-bg), 0 6px 14px -6px rgba(12, 12, 13, .4);
+  transition: opacity .3s ease;
+}
+[data-slide="08"] .s08-badge img { width: 28px; height: 28px; object-fit: contain; display: block; }
+[data-slide="08"] .s08-badge--time { padding: 0 16px 0 9px; }
+[data-slide="08"] .s08-clock {
+  font-family: var(--f-mono); font-size: 18px; font-weight: 500; letter-spacing: .02em; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-slide="08"] .s08-thx.is-silent { opacity: .32; }
+
+/* the 2.5 s deadline: a gauge of 25 ticks (0.1 s each) round the quality socket, open toward the question;
+   the ticks go out only when the AI is late */
+[data-slide="08"] .s08-ring {
+  position: absolute; left: -16px; top: -16px; width: 120px; height: 120px; z-index: 1;
+  overflow: visible; pointer-events: none;
+}
+[data-slide="08"] .s08-ring line { stroke: var(--ink); stroke-width: 2.75; stroke-linecap: round; transition: opacity .12s linear; }
+[data-slide="08"] .s08-ring line.is-gone { opacity: .14; }
+
+/* ---------- the answers ---------- */
+[data-slide="08"] .s08-ans { position: absolute; left: 904px; height: 36px; z-index: 4; }
+[data-slide="08"] .s08-ans > .chip {
+  position: absolute; left: 0; top: 0;
+  opacity: 0; transform: translateX(-12px); transition: opacity .25s ease, transform .45s var(--ease-out);
+}
+[data-slide="08"] .s08-ans > .chip.is-on { opacity: 1; transform: none; }
+/* a comparison reads "rConfidence [>= 0.6]": no "=" */
+[data-slide="08"] .s08-cmp .chip__name::after { content: none; }
+
+/* ---------- bins (engine .bin-glyph, drawn in two halves so a part drops between them) ---------- */
+[data-slide="08"] .s08-mouths,
+[data-slide="08"] .s08-parts,
+[data-slide="08"] .s08-fronts { position: absolute; inset: 0; pointer-events: none; }
+[data-slide="08"] .s08-mouths { z-index: 2; }
+[data-slide="08"] .s08-parts { z-index: 5; }
+[data-slide="08"] .s08-fronts { z-index: 6; }
+[data-slide="08"] .s08-mouths .bin-glyph,
+[data-slide="08"] .s08-fronts .bin-glyph { position: absolute; top: 712px; }
+/* the count: a round tag on the rim's far corner, rolled by Deck.count */
+[data-slide="08"] .s08-n {
+  position: absolute; left: 202px; top: -22px; width: 46px; height: 46px; box-sizing: border-box;
+  display: grid; place-items: center; border-radius: 50%; background: var(--paper);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+  font-family: var(--f-display); font-weight: 800; font-size: 26px; font-style: normal; line-height: 1;
+  letter-spacing: -.02em; color: var(--ink);
+  opacity: 0; transform: scale(.6); transition: opacity .25s ease, transform .45s var(--ease-snap);
+}
+[data-slide="08"] .bin-glyph.has-n .s08-n { opacity: 1; transform: none; }
+
+/* ---------- the part (rider) and the last part in each bin ---------- */
+[data-slide="08"] .s08-rider,
+[data-slide="08"] .s08-tok {
+  position: absolute; left: 0; top: 0; width: 80px; height: 80px; opacity: 0;
+}
+[data-slide="08"] .s08-rider { will-change: transform; }
+[data-slide="08"] .s08-rider.is-on,
+[data-slide="08"] .s08-tok.is-on { opacity: 1; }
+[data-slide="08"] .s08-tok { transition: opacity .3s ease; }
+[data-slide="08"] .s08-rider__in,
+[data-slide="08"] .s08-tok__in { position: absolute; inset: 0; }
+[data-slide="08"] .s08-rider img,
+[data-slide="08"] .s08-tok img {
+  position: absolute; inset: 0; margin: auto; display: block;
+  width: auto; height: auto; max-width: 68px; max-height: 68px;
+}
+/* contact shadow (cheap): an ellipse under the part */
+[data-slide="08"] .s08-rider__in::before {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 12px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(12, 12, 13, .3), rgba(12, 12, 13, 0));
+}
+/* no vision or low confidence: the PLC does not know what this is */
+[data-slide="08"] .s08-rider i,
+[data-slide="08"] .s08-tok i {
+  position: absolute; right: 2px; top: 0; width: 30px; height: 30px; border-radius: 50%;
+  display: none; place-items: center; background: var(--ink); color: var(--lime);
+  font-family: var(--f-display); font-weight: 800; font-size: 20px; font-style: normal; line-height: 1;
+}
+[data-slide="08"] .is-unknown i { display: grid; }
+[data-slide="08"] .is-unknown img { opacity: .55; }
+
+/* ---------- step 6: the sorting on the line slides over the tree (16:9, its foot level with the picker) ---------- */
+[data-slide="08"] .s08-film {
+  position: absolute; left: 836px; top: 84px; width: 988px; height: 556px; z-index: 7; margin: 0;
+}
+[data-slide="08"] .s08-film[data-step] {
+  transform: translateX(96px);
+  transition: opacity .45s ease, transform .8s var(--ease-out);
+}
+[data-slide="08"] .s08-film[data-step].is-on { transform: none; }
+
+/* the film covers the tree: what would peek out from under it steps back */
+[data-slide="08"] .s08-node,
+[data-slide="08"] .s08-ans { transition: opacity .4s ease; }
+[data-slide="08"][data-at="6"] .s08-node,
+[data-slide="08"][data-at="6"] .s08-ans { opacity: 0; }
+/* the bins now count the twin's run, not the picked parts */
+[data-slide="08"][data-at="6"] .s08-tok.is-on { opacity: 0; }
+
+/* ---------- entrance (the element's own style is the final state; html.static skips it) ---------- */
+@keyframes s08-rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes s08-pop { from { opacity: 0; transform: scale(.88); } }
+@keyframes s08-fade { from { opacity: 0; } }
+
+[data-slide="08"].is-active .s08-pick { animation: s08-rise .9s var(--ease-out) .08s backwards; }
+[data-slide="08"].is-active .s08-cell { animation: s08-pop .6s var(--ease-out) backwards; }
+[data-slide="08"].is-active .s08-cell:nth-child(1) { animation-delay: .22s; }
+[data-slide="08"].is-active .s08-cell:nth-child(2) { animation-delay: .26s; }
+[data-slide="08"].is-active .s08-cell:nth-child(3) { animation-delay: .30s; }
+[data-slide="08"].is-active .s08-cell:nth-child(4) { animation-delay: .30s; }
+[data-slide="08"].is-active .s08-cell:nth-child(5) { animation-delay: .34s; }
+[data-slide="08"].is-active .s08-cell:nth-child(6) { animation-delay: .38s; }
+[data-slide="08"].is-active .s08-cell:nth-child(7) { animation-delay: .38s; }
+[data-slide="08"].is-active .s08-cell:nth-child(8) { animation-delay: .42s; }
+[data-slide="08"].is-active .s08-cell:nth-child(9) { animation-delay: .46s; }
+[data-slide="08"].is-active .s08-mods,
+[data-slide="08"].is-active .s08-cols { animation: s08-fade .7s ease .4s backwards; }
+[data-slide="08"].is-active .s08-target { animation: s08-fade .7s ease .55s backwards; }
+[data-slide="08"].is-active .s08-node { transform-origin: 44px 44px; animation: s08-pop .8s var(--ease-out) backwards; }
+[data-slide="08"].is-active .s08-node[data-node="1"] { animation-delay: .22s; }
+[data-slide="08"].is-active .s08-node[data-node="2"] { animation-delay: .32s; }
+[data-slide="08"].is-active .s08-node[data-node="3"] { animation-delay: .42s; }
+[data-slide="08"].is-active .s08-wires { animation: s08-fade .8s ease .45s backwards; }
+[data-slide="08"].is-active .s08-mouths .bin-glyph,
+[data-slide="08"].is-active .s08-fronts .bin-glyph { animation: s08-rise .8s var(--ease-out) backwards; }
+[data-slide="08"].is-active [data-bin="A"] { animation-delay: .30s; }
+[data-slide="08"].is-active [data-bin="B"] { animation-delay: .35s; }
+[data-slide="08"].is-active [data-bin="C"] { animation-delay: .40s; }
+[data-slide="08"].is-active [data-bin="R"] { animation-delay: .45s; }
+[data-slide="08"].is-active [data-bin="S"] { animation-delay: .50s; }
+[data-slide="08"].is-active [data-bin="Q"] { animation-delay: .55s; }
