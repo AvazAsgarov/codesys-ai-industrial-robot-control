@@ -1,0 +1,117 @@
+<section class="slide" data-slide="03b" data-state="Starting" data-steps="5" data-title="What the cell measures">
+  <h2 class="h-display h-m s3m-title"><span class="ln"><span style="--d:.05s">What does the</span></span><span class="ln"><span style="--d:.12s">cell measure?</span></span></h2>
+
+  <!-- The recorder: five quantities of one recorded run on one time axis. The traces are drawn by the JS from
+       assets/video/measure.timing.json (tools/twin/render_measure.py); the footage on the right is the same
+       15 s. A click on a row or a pin goes to its step. The lit row is the slide's one ink element. -->
+  <div class="s3m-rec panel rv" style="--d:.22s">
+    <button type="button" class="s3m-row" data-k="1" data-goto-step="1">
+      <b class="s3m-n">1</b>
+      <span class="s3m-q">Part presence<em>Light beam</em></span>
+      <span class="s3m-plot" data-plot="pe"></span>
+      <span class="s3m-val s3m-val--2"><i data-v="pe1">PE1 TRUE</i><i data-v="pe2">PE2 FALSE</i></span>
+    </button>
+    <button type="button" class="s3m-row" data-k="2" data-goto-step="2">
+      <b class="s3m-n">2</b>
+      <span class="s3m-q">Part position, yaw<em>Camera image</em></span>
+      <span class="s3m-plot" data-plot="pose"></span>
+      <span class="s3m-val s3m-val--2"><i data-v="y">−14.3 mm</i><i data-v="yaw">22.25°</i></span>
+    </button>
+    <button type="button" class="s3m-row" data-k="3" data-goto-step="3">
+      <b class="s3m-n">3</b>
+      <span class="s3m-q">Belt position<em>Drive axis</em></span>
+      <span class="s3m-plot" data-plot="belt"></span>
+      <span class="s3m-val"><i data-v="belt">41 717 mm</i></span>
+    </button>
+    <button type="button" class="s3m-row" data-k="4" data-goto-step="4">
+      <b class="s3m-n">4</b>
+      <span class="s3m-q">Joint angle<em>Encoder feedback</em></span>
+      <span class="s3m-plot" data-plot="joint"></span>
+      <span class="s3m-val"><i data-v="j1">−16.7°</i></span>
+    </button>
+    <button type="button" class="s3m-row" data-k="5" data-goto-step="5">
+      <b class="s3m-n">5</b>
+      <span class="s3m-q">Vacuum at the cup<em>Vacuum switch</em></span>
+      <span class="s3m-plot" data-plot="vac"></span>
+      <span class="s3m-val"><i data-v="vac">TRUE</i></span>
+    </button>
+    <div class="s3m-axis" aria-hidden="true"><i>0</i><i>5</i><i>10</i><i>15 s</i></div>
+    <div class="s3m-cursor" aria-hidden="true"><i></i></div>
+  </div>
+
+  <figure class="video-frame s3m-frame rv-fade" style="--d:.1s">
+    <video class="vid" data-src="assets/video/measure.mp4" poster="assets/video/measure.jpg" muted playsinline loop data-autoplay
+           aria-label="The sorting cell in the digital twin: a box passes the first photo-eye and the camera, rides the belt and is lifted by the robot's suction cup"></video>
+
+    <!-- what each sensor sees, pinned on the footage (px of the 988 x 852 frame) -->
+    <svg class="s3m-over" viewBox="0 0 988 852" aria-hidden="true">
+      <g data-k="1">
+        <path class="s3m-case" data-o="beam1"/><path class="s3m-line" data-o="beam1"/>
+        <path class="s3m-case" data-o="beam2"/><path class="s3m-line" data-o="beam2"/>
+        <circle class="s3m-hit" data-o="hit1" r="13"/><circle class="s3m-hit" data-o="hit2" r="13"/>
+      </g>
+      <g data-k="2">
+        <path class="s3m-cone" data-o="cone"/><path class="s3m-case" data-o="view"/><path class="s3m-line" data-o="view"/>
+      </g>
+      <g data-k="3">
+        <path class="s3m-case" data-o="ruler"/><path class="s3m-line" data-o="ruler"/>
+        <circle class="s3m-dot" data-o="zero" r="8"/><circle class="s3m-dot" data-o="end" r="8"/>
+      </g>
+      <g data-k="4">
+        <path class="s3m-case" data-o="arm"/><path class="s3m-line" data-o="arm"/>
+        <circle class="s3m-dot" data-o="a0" r="10"/><circle class="s3m-dot" data-o="a1" r="10"/>
+        <circle class="s3m-dot" data-o="a2" r="10"/><circle class="s3m-dot" data-o="a3" r="10"/>
+      </g>
+      <g data-k="5"><circle class="s3m-cup" data-o="cup" r="30"/></g>
+    </svg>
+    <span class="s3m-travel" aria-hidden="true">975 mm since PE1</span>
+
+    <button type="button" class="s3m-pin" data-k="1" data-goto-step="1" aria-label="Part presence">1</button>
+    <button type="button" class="s3m-pin" data-k="2" data-goto-step="2" aria-label="Part position and yaw">2</button>
+    <button type="button" class="s3m-pin" data-k="3" data-goto-step="3" aria-label="Belt position">3</button>
+    <button type="button" class="s3m-pin" data-k="4" data-goto-step="4" aria-label="Joint angle">4</button>
+    <button type="button" class="s3m-pin" data-k="5" data-goto-step="5" aria-label="Vacuum at the cup">5</button>
+
+    <span class="s3m-twin"><svg class="ic" aria-hidden="true"><use href="assets/icons/icons.svg#twin"/></svg>Sensors simulated in the twin</span>
+
+    <!-- the reading card: principle -> PLC tags -->
+    <div class="s3m-card" data-k="0">
+      <p class="s3m-run"><b>15 s</b> of a recorded run, one box from belt to bin</p>
+    </div>
+    <div class="s3m-card" data-k="1">
+      <p class="s3m-how">Beam broken<i></i><em>BOOL</em></p>
+      <span class="chip is-ok" data-c="pe1" data-name="xPE1" data-val="TRUE"></span>
+      <span class="chip is-off" data-c="pe2" data-name="xPE2" data-val="FALSE"></span>
+    </div>
+    <div class="s3m-card s3m-card--cam" data-k="2">
+      <p class="s3m-how">Image to pose<i></i><em>mm, deg</em></p>
+      <div class="s3m-pose">
+        <span class="s3m-crop"><img data-part="40" src="assets/renders/measure/part_40_crop.png" alt=""><img data-part="41" class="is-now" src="assets/renders/measure/part_41_crop.png" alt="The camera's crop of the part it measured last"><img data-part="42" src="assets/renders/measure/part_42_crop.png" alt=""></span>
+        <span class="s3m-tags">
+          <span class="chip chip--sm is-ok" data-c="x" data-name="lrX" data-val="236.2"></span>
+          <span class="chip chip--sm is-ok" data-c="y" data-name="lrY" data-val="−14.3"></span>
+          <span class="chip chip--sm is-ok" data-c="yaw" data-name="lrTheta" data-val="22.25"></span>
+        </span>
+      </div>
+      <p class="s3m-acc"><span><b>2.0</b> mm<em>mean error</em></span><span><b>3.1</b> mm<em>p95 error</em></span></p>
+    </div>
+    <div class="s3m-card" data-k="3">
+      <p class="s3m-how">Virtual axis<i></i><em>mm</em></p>
+      <span class="chip is-ok" data-c="belt" data-name="lrBeltPos" data-val="41 717"></span>
+      <span class="chip is-ok" data-name="lrBeltVel" data-val="100 mm/s"></span>
+    </div>
+    <div class="s3m-card" data-k="4">
+      <p class="s3m-how">Six joints<i></i><em>deg</em></p>
+      <span class="chip chip--sm is-ok" data-c="j1" data-name="aJointPosFb[1]" data-val="−16.7"></span>
+      <span class="chip chip--sm is-ok" data-c="j2" data-name="aJointPosFb[2]" data-val="−52.0"></span>
+      <span class="chip chip--sm is-ok" data-c="j3" data-name="aJointPosFb[3]" data-val="−13.2"></span>
+    </div>
+    <div class="s3m-card" data-k="5">
+      <p class="s3m-how">Part held<i></i><em>BOOL</em></p>
+      <span class="chip is-ok" data-c="von" data-name="xVacuumOn" data-val="TRUE"></span>
+      <span class="chip is-ok" data-c="vac" data-name="xVacuumOk" data-val="TRUE"></span>
+    </div>
+  </figure>
+
+  <p class="sources">Parts: Google Scanned Objects (CC BY 4.0) · Pose error: YOLOE benchmark, 951 rendered parts</p>
+</section>

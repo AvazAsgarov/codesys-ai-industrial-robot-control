@@ -1,52 +1,37 @@
-/* 20 Live demo: the robot loop edge to edge, the robot in the middle, the camera slowly pushing in.
-   The dot of the i is the on-air light. One click: the footage sinks into the putty and the rail reaches
-   COMPLETE (20-demo.js), the hand-over to the live system. */
+/* 20 Live demo: the hand-over to the real system on the laptop. The title on the left, the whole robot in a
+   frame on the right: nothing overlaps, and the putty background fits any window shape.
+   The dot of the i is the on-air light. */
 
-[data-slide="20"] {
-  --d20-fs: 402px;                  /* the line runs from the safe edge to the safe edge: 96 .. 1822 */
-  background: #c7c3bb;              /* the render's sky, until the poster paints */
-}
+[data-slide="20"] { --d20-fs: 320px; }
 
-/* ---------- the footage: 1.45x, shifted so the robot's base column (x 1310 in the 1920 frame) sits at
-   x 1036 and the camera pole leaves the frame. The camera's orbit moves the horizon between y 440 and 542,
-   always under the title (bottom 414). .ken pushes in on the robot's head at the horizon, so the horizon
-   holds still while the robot grows. ---------- */
+/* the footage at .9x: the frame shows x 1000..1920 of the 1920 px loop, the full reach of the robot */
 [data-slide="20"] .d20-scene {
   position: absolute;
-  inset: 0;
+  left: 988px;
+  top: 72px;
+  width: 836px;
+  height: 872px;
+  border-radius: var(--r-xl);
   overflow: hidden;
+  isolation: isolate;
+  background: #c7c3bb;
 }
-
 [data-slide="20"] .d20-vid {
   position: absolute;
-  left: -864px;
-  top: -10px;
-  width: 2784px;
-  height: 1566px;
+  left: -892px;
+  top: -8px;
+  width: 1728px;
+  height: 972px;
   max-width: none;
   max-height: none;
   object-fit: cover;
-  --ken-origin: 1900px 450px;
 }
-
-/* ---------- the hand-over: the putty (and its grain) rises over the footage ---------- */
-[data-slide="20"] .d20-veil {
-  position: absolute;
-  inset: 0;
-  background-color: var(--slide-bg);
-  background-image: var(--grain, none);
-  opacity: 0;
-  transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1);
-  pointer-events: none;
-}
-
-[data-slide="20"][data-at="1"] .d20-veil { opacity: .86; }
 
 /* ---------- the title ---------- */
 [data-slide="20"] .d20-title {
   position: absolute;
   left: 96px;
-  top: 76px;                         /* the swatch starts at y 72 (.01em above the line box) */
+  top: 222px;
   margin: 0;
   font-family: var(--f-display);
   font-weight: 800;
@@ -61,6 +46,10 @@
 [data-slide="20"] .d20-line {
   display: block;
   clip-path: inset(-.3em -.3em 0 -.2em);
+}
+[data-slide="20"] .d20-line + .d20-line {
+  margin-top: .06em;
+  padding-left: .08em;
 }
 
 [data-slide="20"] .d20-word {

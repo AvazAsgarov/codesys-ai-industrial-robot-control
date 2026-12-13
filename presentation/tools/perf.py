@@ -60,7 +60,7 @@ def walk_plan(slides: list[dict], *, slides_only: bool) -> list[tuple[str, str, 
         plan = [("Shift+ArrowRight", s["id"], "") for s in slides[1:]]
         for a, b in zip(reversed(slides[:-1]), reversed(slides[1:])):
             # from step 0 of b, Left lands on a's last step (the real backward entry)
-            plan.append(("ArrowLeft", tag(a["id"], a["steps"]), f"Deck.go({int(b['id'])}, 0)"))
+            plan.append(("ArrowLeft", tag(a["id"], a["steps"]), f"Deck.go('{b['id']}', 0)"))
         return plan
     states = [tag(s["id"], k) for s in slides for k in range(s["steps"] + 1)]
     return [("ArrowRight", t, "") for t in states[1:]] + [

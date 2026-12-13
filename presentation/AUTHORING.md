@@ -16,6 +16,9 @@ and `src/slides/91-sample-flow.*`.
 - A slide agent edits **only its own three files**. Shared styles or engine features are a request to the
   orchestrator.
 - Slides are placed in `NN` order. `NN` is also the deep-link number: `#05` opens slide 05.
+- A slide inserted later takes a letter: `03b-measure.*` sits between 03 and 04 without renumbering. Its id is `03b`
+  everywhere (`data-slide="03b"`, `#03b.2`, `Deck.register('3b', ...)`, `Deck.go('03b')`, `shoot.py 03b.0-5`). The counter,
+  the overview (O) and typed jumps (`12` Enter) use the position, so `#04` shows 05 / 22.
 - Files starting with `_` are ignored by the build.
 - `90`+ are reference samples: they stay out of `index.html` (build them with `--only 90` or `--samples`).
 

@@ -51,6 +51,8 @@
     const pad = (n) => String(n).padStart(2, '0');
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const toNum = (v) => parseInt(String(v), 10);
+    /* slide key: '05', 5 -> '5'; an inserted slide keeps its letter: '03b' -> '3b' */
+    const toKey = (v) => { const t = /^0*(\d+[a-z]?)$/.exec(String(v).trim()); return t ? t[1] : ''; };
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const make = (tag, cls, html) => {
         const e = doc.createElement(tag);
@@ -126,21 +128,21 @@
     Deck.ready = new Promise((r) => { readyResolve = r; });
 
     function register(n, h) {
-        const key = toNum(n);
-        if (!Number.isFinite(key)) {
+        const key = toKey(n);
+        if (!key) {
             console.error('[deck] Deck.register needs a slide number, got', n);
             return;
         }
         hooks.set(key, h || {});
         if (booted) {
-            const m = slides.find((s) => s.n === key);
+            const m = slides.find((s) => s.key === key);
             if (m) m.steps = countSteps(m);
         }
     }
 
     /* Call a slide hook; an error in one slide never breaks the deck. */
     function call(m, name, ...args) {
-        const h = hooks.get(m.n);
+        const h = hooks.get(m.key);
         if (!h || typeof h[name] !== 'function') return;
         try {
             h[name].apply(h, args);
@@ -181,6 +183,7 @@
                 index,
                 id,
                 n: toNum(id),
+                key: toKey(id),
                 state: (el.dataset.state || '').trim(),
                 section: (el.dataset.section || '').trim(),
                 chrome: (el.dataset.chrome || '').trim(),
@@ -236,7 +239,7 @@
 
     /* The step count: the largest of data-steps, every data-step="k" and a hook's `steps`. */
     function countSteps(m) {
-        const h = hooks.get(m.n) || {};
+        const h = hooks.get(m.key) || {};
         let k = toNum(m.el.dataset.steps) || 0;
         m.stepEls.forEach((s) => { k = Math.max(k, s.k); });
         if (Number.isFinite(h.steps)) k = Math.max(k, h.steps);
@@ -613,7 +616,7 @@
     function indexOf(n) {
         const v = toNum(n);
         if (!Number.isFinite(v)) return -1;
-        const byNumber = slides.findIndex((m) => m.n === v);
+        const byNumber = slides.findIndex((m) => m.key === toKey(n));
         if (byNumber >= 0) return byNumber;
         return v >= 1 && v <= slides.length ? v - 1 : -1;
     }
@@ -625,7 +628,7 @@
     }
 
     function parseHash(hash) {
-        const mt = /^#(\d+)(?:\.(\d+))?$/.exec(hash || '');
+        const mt = /^#(\d+[a-z]?)(?:\.(\d+))?$/.exec(hash || '');
         if (!mt) return null;
         const i = indexOf(mt[1]);
         if (i < 0) return null;
@@ -1659,7 +1662,8 @@
     function jumpGo() {
         const [a, b] = jumpBuf.split('.');
         jumpClear();
-        const i = indexOf(a);
+        const v = toNum(a);                                 // the number on the counter = the position
+        const i = v >= 1 && v <= slides.length ? v - 1 : indexOf(a);
         if (i >= 0) show(i, b ? toNum(b) : 0, i >= cur ? 1 : -1, 'enter');
     }
 
@@ -1752,7 +1756,7 @@
             const b = make('button', '');
             b.type = 'button';
             Object.assign(b.style, { left: x + 'px', top: y + 'px', width: tw + 'px', height: th + 'px' });
-            b.innerHTML = `<span><b>${esc(m.id)}</b>${esc(m.title || (m.el.dataset.file || '').replace(/^\d+-/, '').replace(/-/g, ' '))}</span>`;
+            b.innerHTML = `<span><b>${pad(m.index + 1)}</b>${esc(m.title || (m.el.dataset.file || '').replace(/^\d+-/, '').replace(/-/g, ' '))}</span>`;
             b.addEventListener('click', (e) => { e.stopPropagation(); overview.pick = i; closeOverview(true); });
             b.addEventListener('mouseenter', () => {
                 if (!overview.armed) return;                 // only after the mouse really moved

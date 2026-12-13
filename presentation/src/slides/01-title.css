@@ -74,9 +74,9 @@
 [data-slide="01"] .t01-title .ln:nth-child(1) > span { --d: .35s; }
 [data-slide="01"] .t01-title .ln:nth-child(2) > span { --d: .5s; }
 
-/* ---------- live PLC chips, top right ---------- */
+/* ---------- live PLC chips, between the logo tab and the arm ---------- */
 [data-slide="01"] .t01-chips {
-  position: absolute; right: 96px; top: 72px;
+  position: absolute; left: 744px; top: 72px;   /* left of the arm: the gripper waves at x 1560..1840, y 90+ */
   display: grid; gap: 10px; justify-items: stretch;
 }
 [data-slide="01"] .t01-chip {

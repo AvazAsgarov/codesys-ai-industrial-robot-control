@@ -52,7 +52,7 @@ VENDOR_JS = (
 )
 TITLE = "Industrial Robot Control System"
 STATES = {"Stopped", "Resetting", "Idle", "Starting", "Execute", "Completing", "Complete"}
-SLIDE_FILE = re.compile(r"^(\d{2})-[A-Za-z0-9-]+\.html$")
+SLIDE_FILE = re.compile(r"^(\d{2}[a-z]?)-[A-Za-z0-9-]+\.html$")
 SPRITE_REF = re.compile(r"(?:\.\./)*assets/icons/icons\.svg#")
 REF_ATTRS = {"src", "poster", "data-src", "href", "xlink:href"}
 VOID = {
@@ -76,7 +76,7 @@ DATA_URL = re.compile(r"url\(\s*(['\"])data:.*?\1\s*\)|url\(\s*data:[^)]*\)", re
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
 KEYFRAMES = re.compile(r"@(?:-webkit-)?keyframes\s+([A-Za-z0-9_-]+)")
 MAX_LISTED = 8  # unscoped selectors listed per file
-REGISTER = re.compile(r"Deck\.register\(\s*['\"]?0*(\d+)")
+REGISTER = re.compile(r"Deck\.register\(\s*['\"]?0*(\d+[a-z]?)")
 SAMPLE_FROM = 90  # NN >= 90: reference samples, not part of the talk
 ASSETS = ROOT / "assets"
 ASSET_REF = re.compile(r"assets/[A-Za-z0-9_./-]+")
@@ -185,7 +185,7 @@ def find_slides(only: set[str] | None, report: Report, *, samples: bool = False)
         nn = m.group(1)
         if only is not None and nn not in only:
             continue
-        if only is None and not samples and int(nn) >= SAMPLE_FROM:
+        if only is None and not samples and int(nn[:2]) >= SAMPLE_FROM:
             continue
         stem = path.stem
         s = Slide(nn=nn, stem=stem, html=read(path))
@@ -328,7 +328,7 @@ def check_css(s: Slide, report: Report) -> None:
     if not s.css:
         return
     own = re.compile(rf"\[data-slide=(['\"]?){s.nn}\1\]")
-    any_slide = re.compile(r"\[data-slide=(['\"]?)(\d+)\1\]")
+    any_slide = re.compile(r"\[data-slide=(['\"]?)(\d+[a-z]?)\1\]")
     bad = []
     for sel in css_selectors(s.css):
         others = {m.group(2) for m in any_slide.finditer(sel)} - {s.nn}
@@ -345,7 +345,7 @@ def check_css(s: Slide, report: Report) -> None:
 def check_js(s: Slide, report: Report) -> None:
     """A slide's JS registers hooks for its own number only."""
     for m in REGISTER.finditer(s.js):
-        if m.group(1).zfill(2) != s.nn:
+        if m.group(1) != s.nn.lstrip("0"):
             report.warn(f"{s.js_name}: Deck.register({m.group(1)}) in the file of slide {s.nn}")
 
 

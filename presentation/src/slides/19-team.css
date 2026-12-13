@@ -1,12 +1,12 @@
 /* 19 Team. Three whole photos in one square frame (420 px: Kazim's source is 400 px, so no frame grows
-   past that), matted on paper prints of one size, names only.
+   past that), matted on paper prints of one size, a name and a role line.
    One light grade for all three, still in colour: a little less saturation, a faint warm putty multiply
    layer and a small contrast match, so the three backgrounds (marble, LED wall, studio grey) clash less;
    hover fades the untouched photo in (full natural colour) and lifts the print.
-   Geometry (stage px): title 96,72 · school block right-aligned at 1824 · row 96..1824 x 236..922,
+   Geometry (stage px): title 96,72 · school block right-aligned at 1824 · row 96..1824 x 236..940,
    three prints 544 wide, 48 apart; photo 420 square with a 62 px mat; names 56 px, left on the photo edge.
    Entrance: the title line rises, the swatch wipes, the prints rise one by one while each photo settles;
-   the JS pops confetti from the swatch once per entry (none in ?static, reduced motion or a restore). */
+   the JS lets snow fall over the slide, under the texts. */
 
 /* ---------- header ---------- */
 [data-slide="19"] .s19-title {
@@ -57,8 +57,8 @@
 [data-slide="19"] .s19-print {
   position: relative;
   box-sizing: border-box;
-  height: 686px;
-  padding: 62px 62px 0;
+  height: 704px;
+  padding: 48px 62px 0;
   border-radius: var(--r-lg);
   background: var(--paper);
   box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 34px -26px rgba(12, 12, 13, .5);
@@ -135,7 +135,7 @@
 
 /* ---------- the name ---------- */
 [data-slide="19"] .s19-name {
-  margin: 38px 0 0;
+  margin: 30px 0 0;
   font-family: var(--f-display);
   font-weight: 800;
   font-variation-settings: 'opsz' 48, 'wdth' 100;
@@ -162,6 +162,21 @@
   transform-origin: left center;
   transition: transform .5s var(--ease-out);
 }
+
+[data-slide="19"] .s19-role {
+  margin: 20px 0 0;
+  font-family: var(--f-text);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+[data-slide="19"] .s19-snow { position: absolute; inset: 0; z-index: 5; width: 1920px; height: 1080px; pointer-events: none; }
+
+/* the texts stay above the snow */
+[data-slide="19"] .s19-title,
+[data-slide="19"] .s19-school { z-index: 6; }
 
 /* ---------- hover: lift, colour back, swatch ---------- */
 [data-slide="19"] .s19-print:hover { transform: translateY(-10px); }
