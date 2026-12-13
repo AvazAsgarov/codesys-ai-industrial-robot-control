@@ -32,7 +32,7 @@ FLAGS = [
     "--force-device-scale-factor=1",
     "--window-size=1920,1080",
 ]
-STATE = re.compile(r"^(\d+)(?:\.(\d+)(?:-(\d+))?)?$")
+STATE = re.compile(r"^(\d+[a-z]?)(?:\.(\d+)(?:-(\d+))?)?$")
 
 
 def expand(specs: list[str]) -> list[tuple[str, int]]:
@@ -164,7 +164,7 @@ def main(argv: list[str]) -> int:
 
     html = (ROOT / args.html).resolve()
     if args.build:
-        m = re.fullmatch(r"_slide-([\d-]+)\.html", html.name)
+        m = re.fullmatch(r"_slide-([\da-z-]+)\.html", html.name)
         extra = ["--only", m.group(1).replace("-", ",")] if m else []
         subprocess.run(
             [sys.executable, "-I", str(ROOT / "build.py"), "--quiet", *extra], check=True
